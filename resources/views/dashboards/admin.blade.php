@@ -1437,7 +1437,7 @@ SCRIPTS CHART RESPONSIVE
 
 
 
-         courierCtx = document.getElementById('courierChart');
+        const courierCtx = document.getElementById('courierChart');
 
         new Chart(courierCtx,{
             type:'doughnut',

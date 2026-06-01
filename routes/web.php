@@ -55,7 +55,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth'])->group(function () {
 
     Route::post('/quotes/calculate',
-        [ShipmentQuoteController::class, 'calculate']
+        [QuoteController::class, 'calculate']
     )->name('quotes.calculate');
 
 });
@@ -96,7 +96,7 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:super_admin'])
+Route::middleware(['auth', 'role:super-admin'])
     ->group(function () {
 
         Route::get('/admin', function () {
@@ -128,3 +128,5 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+
