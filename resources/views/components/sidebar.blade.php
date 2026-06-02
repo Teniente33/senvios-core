@@ -85,11 +85,28 @@
     </nav>
 
     <div class="sidebar-user">
-        <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
-        <div>
-            <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
-            <small>{{ auth()->user()->email ?? 'admin@senvios.com' }}</small>
+
+        <div class="user-left">
+
+            <div class="avatar">
+                {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+            </div>
+
+            <div class="user-info">
+                <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
+                <small>{{ auth()->user()->email ?? 'admin@senvios.com' }}</small>
+            </div>
+
         </div>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+
+            <button type="submit" class="logout-icon">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </form>
+
     </div>
 
 </aside>
@@ -215,5 +232,71 @@
         .senvios-sidebar {
             display: none;
         }
+    }
+
+    .sidebar-user{
+        border-top:1px solid rgba(255,255,255,.08);
+        padding:16px;
+
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+    }
+
+    .user-left{
+        display:flex;
+        align-items:center;
+        gap:12px;
+    }
+
+    .sidebar-user .avatar{
+        width:34px;
+        height:34px;
+        border-radius:50%;
+        background:#0b1535;
+        border:1px solid var(--orange);
+
+        display:flex;
+        align-items:center;
+        justify-content:center;
+
+        font-weight:800;
+        flex-shrink:0;
+    }
+
+    .user-info strong{
+        display:block;
+        color:#fff;
+        font-size:14px;
+    }
+
+    .user-info small{
+        display:block;
+        color:var(--casper);
+        font-size:11px;
+    }
+
+    .logout-icon{
+        width:38px;
+        height:38px;
+
+        border:none;
+        border-radius:10px;
+
+        background:rgba(220,38,38,.15);
+        color:#ef4444;
+
+        cursor:pointer;
+
+        display:flex;
+        align-items:center;
+        justify-content:center;
+
+        transition:.2s ease;
+    }
+
+    .logout-icon:hover{
+        background:#dc2626;
+        color:white;
     }
 </style>
