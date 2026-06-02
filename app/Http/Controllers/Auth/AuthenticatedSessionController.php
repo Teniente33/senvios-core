@@ -28,7 +28,37 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin'));
+        $user = auth()->user();
+
+        if ($user->hasRole('super_admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->hasRole('admin_empresa')) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->hasRole('sucursal_admin')) {
+            return redirect()->route('branch.dashboard');
+        }
+
+        if ($user->hasRole('operador')) {
+            return redirect()->route('operator.dashboard');
+        }
+
+        if ($user->hasRole('cliente')) {
+            return redirect()->route('client.dashboard');
+        }
+
+        if ($user->hasRole('repartidor')) {
+            return redirect()->route('courier.dashboard');
+        }
+
+        if ($user->hasRole('partner')) {
+            return redirect()->route('partner.dashboard');
+        }
+
+        return redirect()->route('dashboard');
     }
 
     /**
