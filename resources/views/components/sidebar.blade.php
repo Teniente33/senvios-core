@@ -90,13 +90,6 @@
             <strong>{{ auth()->user()->name ?? 'Admin' }}</strong>
             <small>{{ auth()->user()->email ?? 'admin@senvios.com' }}</small>
         </div>
-        {{-- Botón de logout --}}
-        <form method="POST" action="{{ route('logout') }}" id="logoutForm">
-            @csrf
-            <button type="submit" class="logout-btn" title="Cerrar sesión">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            </button>
-        </form>
     </div>
 
 </aside>

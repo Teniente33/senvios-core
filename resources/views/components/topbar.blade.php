@@ -269,25 +269,6 @@
 </style>
 
 <script>
-
-
-    // Restaurar fullscreen si estaba activo
-    if (localStorage.getItem('vuela_fs') === '1') {
-        document.documentElement.requestFullscreen();
-        document.getElementById('fs-icon').className = 'ti ti-arrows-minimize'; // o fa-compress
-        document.getElementById('fs-btn').classList.add('active');
-        fsLocked = true;
-    }
-
-
-
-    document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement && fsLocked) {
-            document.documentElement.requestFullscreen(); // re-entra si no autorizó
-        }
-    });
-
-
     function toggleFullScreen() {
         if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen();
