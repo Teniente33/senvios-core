@@ -30,7 +30,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = auth()->user();
 
-        if ($user->hasRole('super_admin')) {
+        if ($user->hasRole('super-admin')) {
             return redirect()->route('admin.dashboard');
         }
 

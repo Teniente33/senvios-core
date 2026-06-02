@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
-
+//use App\Http\Controllers\Quotes\QuotePdfController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
@@ -134,6 +134,164 @@ Route::middleware('auth')->group(function () {
 
 });
 
+
+
+
+
+/*
+|--------------------------------------------------------------------------
+| Público
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Paneles / Dashboards
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/dashboard', function () {
+        return redirect()->route('admin.dashboard');
+    })->name('dashboard');
+
+    Route::middleware(['role:super-admin'])->group(function () {
+        Route::get('/admin', function () {
+            return view('dashboards.admin');
+        })->name('admin.dashboard');
+    });
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Módulo Cotizaciones
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/quotes', function () {
+        return view('quotes.index');
+    })->name('quotes.index');
+
+    Route::get('/quotes/create', function () {
+        return view('quotes.create');
+    })->name('quotes.create');
+
+    Route::get('/quotes/{quote}', function ($quote) {
+        return view('quotes.show', compact('quote'));
+    })->name('quotes.show');
+
+    Route::get('/quotes/{quote}/edit', function ($quote) {
+        return view('quotes.edit', compact('quote'));
+    })->name('quotes.edit');
+
+//    Route::get('/quotes/{quote}/pdf', [QuotePdfController::class, 'show'])
+//        ->name('quotes.pdf');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Módulo Envíos
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/shipments', [ShipmentController::class, 'index'])
+        ->name('shipments.index');
+
+    Route::get('/shipments/create', [ShipmentController::class, 'create'])
+        ->name('shipments.create');
+
+    Route::post('/shipments', [ShipmentController::class, 'store'])
+        ->name('shipments.store');
+
+    Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])
+        ->name('shipments.show');
+
+    Route::get('/shipments/{shipment}/edit', [ShipmentController::class, 'edit'])
+        ->name('shipments.edit');
+
+    Route::put('/shipments/{shipment}', [ShipmentController::class, 'update'])
+        ->name('shipments.update');
+
+    Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])
+        ->name('shipments.destroy');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Rastreo
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/tracking', function () {
+        return view('tracking.index');
+    })->name('tracking.index');
+
+    Route::post('/tracking/search', function () {
+        return back();
+    })->name('tracking.search');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Incidencias
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/incidents', function () {
+        return view('incidents.index');
+    })->name('incidents.index');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Configuración
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/settings', function () {
+        return view('settings.index');
+    })->name('settings.index');
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| Perfil Breeze
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
+
+});
 require __DIR__.'/auth.php';
 
 
