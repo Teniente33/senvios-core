@@ -31,21 +31,42 @@
             <i class="fas fa-expand-arrows-alt"></i>
         </button>
 
-        <div class="user-pill">
-            <span class="user-icon">
-                <i class="fas fa-user"></i>
-            </span>
+        <div class="user-dropdown">
 
-            <span class="user-name">
-                {{ auth()->user()->name ?? 'Administrator' }}
-            </span>
+            <button class="user-pill-btn" onclick="toggleUserMenu()" type="button">
+                <span class="user-icon">
+                    <i class="fas fa-user"></i>
+                </span>
+                <span class="user-name">
+                    {{ auth()->user()->name ?? 'Administrator' }}
+                </span>
+                <i class="fa-solid fa-chevron-down" style="font-size:11px;opacity:.6"></i>
+            </button>
 
-            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                @csrf
-                <button class="logout-btn" title="Cerrar sesión">
-                    <i class="fa-solid fa-power-off"></i>
-                </button>
-            </form>
+            <div class="user-menu" id="userMenu">
+
+                <a href="{{ route('profile.edit') }}">
+                    <i class="fa-regular fa-user"></i>
+                    Mi perfil
+                </a>
+
+                <a href="{{ route('profile.edit') }}">
+                    <i class="fa-solid fa-gear"></i>
+                    Configuración
+                </a>
+
+                <div class="menu-divider"></div>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="menu-logout" type="submit">
+                        <i class="fa-solid fa-power-off"></i>
+                        Cerrar sesión
+                    </button>
+                </form>
+
+            </div>
+
         </div>
 
     </div>
@@ -163,6 +184,71 @@
         display: none;
     }
 
+    .user-dropdown{
+        position:relative;
+    }
+
+    .user-pill-btn{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        border:none;
+        background:var(--loafer);
+        border:1px solid var(--deco);
+        padding:6px 12px;
+        border-radius:24px;
+        cursor:pointer;
+        font-weight:800;
+        color:var(--blue-zodiac);
+    }
+
+    .user-menu{
+        position:absolute;
+        top:60px;
+        right:0;
+        width:240px;
+        background:white;
+        border-radius:18px;
+        box-shadow:0 15px 40px rgba(0,0,0,.12);
+        border:1px solid #e2e8f0;
+        display:none;
+        overflow:hidden;
+        z-index:999;
+    }
+
+    .user-menu.show{
+        display:block;
+    }
+
+    .user-menu a,
+    .menu-logout{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        width:100%;
+        padding:14px 18px;
+        text-decoration:none;
+        color:#334155;
+        background:white;
+        border:none;
+        cursor:pointer;
+        font-size:14px;
+    }
+
+    .user-menu a:hover,
+    .menu-logout:hover{
+        background:#f8fafc;
+    }
+
+    .menu-divider{
+        height:1px;
+        background:#e2e8f0;
+    }
+
+    .menu-logout{
+        color:#dc2626;
+    }
+
     body.sidebar-hidden .app-main {
         margin-left: 0;
     }
@@ -216,4 +302,29 @@
 
     fetchFx();                          // al cargar la página
     setInterval(fetchFx, 5 * 60 * 1000); // refresca cada 5 min
+
+    function toggleUserMenu() {
+
+        document
+            .getElementById('userMenu')
+            .classList
+            .toggle('show');
+
+    }
+
+    document.addEventListener('click', function(e){
+
+        const dropdown =
+            document.querySelector('.user-dropdown');
+
+        if(!dropdown.contains(e.target)){
+
+            document
+                .getElementById('userMenu')
+                .classList
+                .remove('show');
+
+        }
+
+    });
 </script>

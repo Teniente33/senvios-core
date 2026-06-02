@@ -8,6 +8,13 @@ use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 
 
+
+Route::post(
+    '/shipments/from-quote',
+    [ShipmentController::class, 'fromQuote']
+)
+    ->name('shipments.from-quote');
+
 Route::get('/', function () {
     return view('welcome');
 });

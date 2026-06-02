@@ -36,4 +36,18 @@ class ShipmentController extends Controller
     {
         return view('shipments.show', compact('shipment'));
     }
+    public function fromQuote(Request $request)
+    {
+        $quoteResult = QuoteResult::with([
+            'quoteRequest',
+            'carrier'
+        ])->findOrFail(
+            $request->quote_result_id
+        );
+
+        return view(
+            'shipments.create',
+            compact('quoteResult')
+        );
+    }
 }
