@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@import './components/kpi-cards.css';
+@vite([
+'resources/css/app.css',
+'resources/js/app.js'
+])

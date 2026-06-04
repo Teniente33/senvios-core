@@ -234,15 +234,25 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
+/*
+|--------------------------------------------------------------------------
+| Rastreo
+|--------------------------------------------------------------------------
+*/
+
+use App\Modules\Tracking\Controllers\TrackingController;
+
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/tracking', function () {
-        return view('tracking.index');
-    })->name('tracking.index');
+    Route::get(
+        '/tracking',
+        [TrackingController::class, 'index']
+    )->name('tracking.index');
 
-    Route::post('/tracking/search', function () {
-        return back();
-    })->name('tracking.search');
+    Route::post(
+        '/tracking/search',
+        [TrackingController::class, 'search']
+    )->name('tracking.search');
 
 });
 

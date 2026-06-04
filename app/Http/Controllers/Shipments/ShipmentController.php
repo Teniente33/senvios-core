@@ -7,6 +7,7 @@ use App\Models\Shipment;
 
 class ShipmentController extends Controller
 {
+
     public function index()
     {
         $shipments = Shipment::latest()->paginate(20);
@@ -16,6 +17,60 @@ class ShipmentController extends Controller
 
     public function create()
     {
+        return view('shipments.create');
+    }
+
+    public function create()
+    {
+        $shipments = collect(range(1,25))
+            ->map(function($i){
+
+                return (object)[
+
+                    'tracking' =>
+                        'CVA20260604'.str_pad(
+                            $i,
+                            4,
+                            '0',
+                            STR_PAD_LEFT
+                        ),
+
+                    'carrier' =>
+                        collect([
+                            'COPA',
+                            'DHL',
+                            'FEDEX',
+                            'UPS',
+                            '123VUELA'
+                        ])->random(),
+
+                    'origin' =>
+                        collect([
+                            'Cuernavaca',
+                            'CDMX',
+                            'Monterrey',
+                            'Guadalajara'
+                        ])->random(),
+
+                    'destination' =>
+                        collect([
+                            'Miami',
+                            'Madrid',
+                            'Toronto',
+                            'Panamá'
+                        ])->random(),
+
+                    'status' =>
+                        collect([
+                            'IN_TRANSIT',
+                            'CUSTOMS',
+                            'DELIVERED',
+                            'PICKUP_PENDING'
+                        ])->random(),
+
+                ];
+
+            });
         return view('shipments.create');
     }
 

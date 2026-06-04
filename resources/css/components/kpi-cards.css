@@ -1,0 +1,64 @@
+.shipment-status-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.shipment-status-card{
+    background:#fff;
+    border:1px solid #dfe7f2;
+    border-radius:22px;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    transition:.2s ease;
+}
+
+.shipment-status-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(15,23,42,.08);
+}
+
+.status-icon{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    background:#eef7df;
+    color:#9ACD32;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+.status-info span{
+    display:block;
+    font-size:12px;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:#64748b;
+}
+
+.status-info strong{
+    display:block;
+    font-size:36px;
+    font-weight:900;
+    color:#081c3a;
+    line-height:1;
+    margin-top:4px;
+}
+
+@media(max-width:1200px){
+    .shipment-status-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:768px){
+    .shipment-status-grid{
+        grid-template-columns:1fr;
+    }
+}
