@@ -331,7 +331,7 @@
 
             try {
 
-                const response = await fetch('/fx/usd-mxn');
+                const response = await fetch('/fx/usd-mxn?t=' + Date.now());
 
                 if (!response.ok) {
                     throw new Error('No se pudo consultar Banxico');
@@ -342,15 +342,16 @@
                 if (json.success && json.data) {
 
                     const rate = Number(json.data.value);
+                    const updateDate = json.data.date;
 
                     fxValue.textContent =
                         '$' + rate.toFixed(4);
 
+                    fxPill.style.borderColor = '#92c832';
                     fxPill.title =
                         'Fuente: ' + json.data.source +
-                        '\nFecha: ' + json.data.date +
-                        '\nActualización automática';
-
+                        '\nFecha FIX Banxico: ' + updateDate +
+                        '\nActualización automática cada 5 minutos';
                 } else {
 
                     fxValue.textContent = 'N/D';
@@ -360,7 +361,7 @@
             } catch (error) {
 
                 console.error('Error FX:', error);
-
+                fxPill.style.borderColor = '#dc2626';
                 fxValue.textContent = 'Error';
 
             } finally {
