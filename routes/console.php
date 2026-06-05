@@ -2,6 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command(
+    'fx:sync-banxico'
+)->dailyAt('23:59');
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
