@@ -9,7 +9,8 @@ use App\Http\Controllers\ShipmentTrackingController;
 
 use App\Http\Controllers\Api\FxController;
 
-Route::get('/fx/usd-mxn', [FxController::class,'usdMxn']);
+Route::get('/fx/usd-mxn', [FxController::class, 'usdMxn'])->name('fx.usd-mxn');
+Route::get('/fx/convert/usd-mxn', [FxController::class, 'convertUsdToMxn'])->name('fx.convert.usd-mxn');
 
 Route::post(
     '/shipments/from-quote',
