@@ -17,6 +17,7 @@
             {{ now()->toDateString() }}
         </span>
 
+
         <span class="fx-pill" id="fx-pill" title="Tipo de cambio USD/MXN">
             <i class="fa-solid fa-dollar-sign"></i>
             USD/MXN: <strong id="fx-value">...</strong>
@@ -327,4 +328,32 @@
         }
 
     });
+</script>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        try {
+
+            const response = await fetch('/api/fx/usd-mxn');
+            const data = await response.json();
+
+            if(data.usd_mxn){
+
+                document.getElementById('fx-value').innerHTML =
+                    '$' + parseFloat(data.usd_mxn).toFixed(4);
+
+            }
+
+        } catch(error){
+
+            console.error(error);
+
+            document.getElementById('fx-value').innerHTML = 'N/D';
+
+        }
+
+    });
+
 </script>

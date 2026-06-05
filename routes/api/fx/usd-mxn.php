@@ -7,23 +7,30 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 
 Route::get('/fx/usd-mxn', function () {
-    $data = Cache::remember('fx_usd_mxn', 300, function () {   // caché 5 min
-        $response = Http::timeout(15)->get('https://dolarapi.com/v1/cotizaciones/usd');
+
+    return Cache::remember('banxico_usd_mxn', 3600, function () {
+
+        $response = Http::withHeaders([
+            'Bmx-Token' => env('BANXICO_TOKEN')
+        ])->get(
+            'https://www.banxico.org.mx/SieAPIRest/service/v1/series/SF43718/datos/oportuno'
+        );
 
         if ($response->failed()) {
-            return null;
+            return response()->json([
+                'error' => 'No se pudo consultar Banxico'
+            ], 500);
         }
 
-        return $response->json();
+        $json = $response->json();
+
+        $dato = $json['bmx']['series'][0]['datos'][0] ?? null;
+
+        return [
+            'usd_mxn' => $dato['dato'] ?? null,
+            'fecha'   => $dato['fecha'] ?? null,
+            'fuente'  => 'Banxico FIX'
+        ];
     });
 
-    if (!$data) {
-        return response()->json(['error' => 'No se pudo obtener el tipo de cambio'], 502);
-    }
-
-    return response()->json([
-        'compra' => $data['compra'] ?? null,
-        'venta'  => $data['venta']  ?? null,
-        'fecha'  => $data['fechaActualizacion'] ?? null,
-    ]);
 });
