@@ -20,8 +20,11 @@
 
         <span class="fx-pill" id="fx-pill" title="Tipo de cambio USD/MXN">
             <i class="fa-solid fa-dollar-sign"></i>
-            USD/MXN: <strong id="fx-value">...</strong>
+            USD/MXN <strong id="fx-value">$0.0000</strong>
         </span>
+
+
+
 
         <span class="credits-pill">
             <i class="fas fa-coins"></i>
@@ -270,90 +273,109 @@
 </style>
 
 <script>
-    function toggleFullScreen() {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
-        } else if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
-    }
+    document.addEventListener('DOMContentLoaded', () => {
 
-    // ── FX USD/MXN ────────────────────────────────────────────────
-    const fxPill  = document.getElementById('fx-pill');
-    const fxValue = document.getElementById('fx-value');
+        // =====================================================
+        // Pantalla completa
+        // =====================================================
+        window.toggleFullScreen = function () {
 
-    async function fetchFx() {
-        fxPill.classList.add('loading');
-        try {
-            const res  = await fetch('/api/fx/usd-mxn');
-            const data = await res.json();
-
-            if (data.venta) {
-                fxValue.textContent = parseFloat(data.venta).toFixed(2);
-                fxPill.title = `Compra: ${data.compra} | Venta: ${data.venta}\nActualizado: ${data.fecha ?? '—'}`;
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
             } else {
-                fxValue.textContent = 'N/D';
+                document.exitFullscreen();
             }
-        } catch {
-            fxValue.textContent = 'error';
-        } finally {
-            fxPill.classList.remove('loading');
-        }
-    }
 
-    fetchFx();                          // al cargar la página
-    setInterval(fetchFx, 5 * 60 * 1000); // refresca cada 5 min
+        };
 
-    function toggleUserMenu() {
-
-        document
-            .getElementById('userMenu')
-            .classList
-            .toggle('show');
-
-    }
-
-    document.addEventListener('click', function(e){
-
-        const dropdown =
-            document.querySelector('.user-dropdown');
-
-        if(!dropdown.contains(e.target)){
+        // =====================================================
+        // Menú usuario
+        // =====================================================
+        window.toggleUserMenu = function () {
 
             document
                 .getElementById('userMenu')
                 .classList
-                .remove('show');
+                .toggle('show');
 
-        }
+        };
 
-    });
-</script>
+        document.addEventListener('click', function (e) {
 
-<script>
+            const dropdown = document.querySelector('.user-dropdown');
 
-    document.addEventListener('DOMContentLoaded', async () => {
+            if (dropdown && !dropdown.contains(e.target)) {
 
-        try {
-
-            const response = await fetch('/api/fx/usd-mxn');
-            const data = await response.json();
-
-            if(data.usd_mxn){
-
-                document.getElementById('fx-value').innerHTML =
-                    '$' + parseFloat(data.usd_mxn).toFixed(4);
+                document
+                    .getElementById('userMenu')
+                    ?.classList
+                    .remove('show');
 
             }
 
-        } catch(error){
+        });
 
-            console.error(error);
+        // =====================================================
+        // Tipo de cambio Banxico USD/MXN
+        // =====================================================
+        const fxPill  = document.getElementById('fx-pill');
+        const fxValue = document.getElementById('fx-value');
 
-            document.getElementById('fx-value').innerHTML = 'N/D';
+        async function fetchFx() {
+
+            if (!fxPill || !fxValue) {
+                return;
+            }
+
+            fxPill.classList.add('loading');
+
+            try {
+
+                const response = await fetch('/fx/usd-mxn');
+
+                if (!response.ok) {
+                    throw new Error('No se pudo consultar Banxico');
+                }
+
+                const json = await response.json();
+
+                if (json.success && json.data) {
+
+                    const rate = Number(json.data.value);
+
+                    fxValue.textContent =
+                        '$' + rate.toFixed(4);
+
+                    fxPill.title =
+                        'Fuente: ' + json.data.source +
+                        '\nFecha: ' + json.data.date +
+                        '\nActualización automática';
+
+                } else {
+
+                    fxValue.textContent = 'N/D';
+
+                }
+
+            } catch (error) {
+
+                console.error('Error FX:', error);
+
+                fxValue.textContent = 'Error';
+
+            } finally {
+
+                fxPill.classList.remove('loading');
+
+            }
 
         }
 
-    });
+        // Primera carga
+        fetchFx();
 
+        // Actualización cada 5 minutos
+        setInterval(fetchFx, 300000);
+
+    });
 </script>

@@ -7,7 +7,9 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 
+use App\Http\Controllers\Api\FxController;
 
+Route::get('/fx/usd-mxn', [FxController::class,'usdMxn']);
 
 Route::post(
     '/shipments/from-quote',
