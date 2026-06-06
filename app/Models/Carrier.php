@@ -22,4 +22,13 @@ class Carrier extends Model
             CarrierAccount::class
         );
     }
+    public function credentials()
+    {
+        return $this->hasManyThrough(
+            CarrierCredential::class,
+            CarrierAccount::class,
+            'carrier_id',
+            'carrier_account_id'
+        );
+    }
 }

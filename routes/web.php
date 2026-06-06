@@ -6,6 +6,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\Quotes\QuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
+use App\Http\Controllers\Admin\CarrierController;
+
 
 
 
@@ -13,6 +15,27 @@ use App\Http\Controllers\Api\FxController;
 
 Route::get('/fx/usd-mxn', [FxController::class, 'usdMxn'])->name('fx.usd-mxn');
 Route::get('/fx/convert/usd-mxn', [FxController::class, 'convertUsdToMxn'])->name('fx.convert.usd-mxn');
+
+Route::get(
+    '/admin/carriers/{carrier}/credentials',
+    [CarrierController::class,'credentials']
+)->name(
+    'admin.carriers.credentials'
+);
+Route::middleware([
+    'auth',
+    'role:super-admin'
+])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::resource(
+            'carriers',
+            \App\Http\Controllers\Admin\CarrierController::class
+        );
+
+    });
 
 Route::post(
     '/shipments/from-quote',
@@ -110,6 +133,20 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::get('/admin', function () {
             return view('dashboard.index');
         })->name('admin.dashboard');
+
+    });
+Route::middleware([
+    'auth',
+    'role:super-admin'
+])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::resource(
+            'carriers',
+            CarrierController::class
+        );
 
     });
 

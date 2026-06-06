@@ -4,7 +4,12 @@ namespace App\Services\Carriers;
 
 use App\Services\Carriers\Drivers\ZRDriver;
 use App\Services\Carriers\Drivers\FedExDriver;
-
+use App\Services\Carriers\Drivers\DHLDriver;
+use App\Services\Carriers\Drivers\UPSDriver;
+use App\Services\Carriers\Drivers\EstafetaDriver;
+use App\Services\Carriers\Drivers\PaquetexpressDriver;
+use App\Services\Carriers\Drivers\CopaCargoDriver;
+use App\Services\Carriers\Drivers\CopaCourierDriver;
 class CarrierManager
 {
     protected array $drivers = [];
@@ -14,7 +19,20 @@ class CarrierManager
         $this->drivers = [
 
             new ZRDriver(),
-            new FedExDriver(),
+
+            new FedexDriver(),
+
+            new DHLDriver(),
+
+            new EstafetaDriver(),
+
+            new UPSDriver(),
+
+            new PaquetexpressDriver(),
+
+            new CopaCargoDriver(),
+
+            new CopaCourierDriver(),
 
         ];
     }

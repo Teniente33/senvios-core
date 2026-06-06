@@ -17,10 +17,20 @@ class CarrierAccount extends Model
 
     ];
 
+    public function carrier()
+    {
+        return $this->belongsTo(
+            Carrier::class
+        );
+    }
+
+
     public function credentials()
     {
         return $this->hasMany(
             CarrierCredential::class
         );
     }
+
+
 }

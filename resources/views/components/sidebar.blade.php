@@ -72,7 +72,7 @@
             <span>Catalogos</span>
         </a>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('admin.carriers.index') }}" class="side-link" {{ request()->is('carriers/create') ? 'active' : '' }}>
             <i class="fa-solid fa-plug"></i>
             <span>Integraciones</span>
         </a>
