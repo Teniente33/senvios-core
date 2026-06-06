@@ -703,210 +703,210 @@
     </style>
 @endpush
 
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
+{{--@push('scripts')--}}
+{{--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>--}}
+{{--    <script>--}}
 
-        /* ── shared palette ── */
-        const BD   = '#0c2d67';
-        const GRN  = '#64ef52';
-        const GRNA = 'rgba(100,239,82,';
+{{--        /* ── shared palette ── */--}}
+{{--        const BD   = '#0c2d67';--}}
+{{--        const GRN  = '#64ef52';--}}
+{{--        const GRNA = 'rgba(100,239,82,';--}}
 
-        Chart.defaults.font.family = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
-        Chart.defaults.color       = '#6a7b97';
+{{--        Chart.defaults.font.family = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";--}}
+{{--        Chart.defaults.color       = '#6a7b97';--}}
 
-        /* ─────────────────────────────────────────
-           1. ENVÍOS POR DÍA — area + average line
-        ───────────────────────────────────────── */
-        (() => {
-            const labels = ['19 may','20 may','21 may','22 may','23 may','24 may','25 may',
-                '26 may','27 may','28 may','29 may','30 may','31 may','1 jun'];
-            const data   = [3,5,4,7,6,9,8,11,7,10,13,9,12,14];
-            const avg    = Array(data.length).fill(data.reduce((a,b)=>a+b,0)/data.length);
+{{--        /* ─────────────────────────────────────────--}}
+{{--           1. ENVÍOS POR DÍA — area + average line--}}
+{{--        ───────────────────────────────────────── */--}}
+{{--        (() => {--}}
+{{--            const labels = ['19 may','20 may','21 may','22 may','23 may','24 may','25 may',--}}
+{{--                '26 may','27 may','28 may','29 may','30 may','31 may','1 jun'];--}}
+{{--            const data   = [3,5,4,7,6,9,8,11,7,10,13,9,12,14];--}}
+{{--            const avg    = Array(data.length).fill(data.reduce((a,b)=>a+b,0)/data.length);--}}
 
-            new Chart(document.getElementById('shipmentsChart'),{
-                type:'line',
-                data:{
-                    labels,
-                    datasets:[
-                        {
-                            label:'Envíos',
-                            data,
-                            borderColor: GRN,
-                            backgroundColor: ctx => {
-                                const g = ctx.chart.ctx.createLinearGradient(0,0,0,280);
-                                g.addColorStop(0, GRNA+'0.35)');
-                                g.addColorStop(1, GRNA+'0)');
-                                return g;
-                            },
-                            fill:true,
-                            tension:.45,
-                            pointRadius:4,
-                            pointBackgroundColor:GRN,
-                            pointBorderColor:'#fff',
-                            pointBorderWidth:2,
-                            borderWidth:2.5
-                        },
-                        {
-                            label:'Promedio',
-                            data:avg,
-                            borderColor: BD,
-                            borderDash:[6,4],
-                            borderWidth:1.5,
-                            pointRadius:0,
-                            fill:false,
-                            tension:0
-                        }
-                    ]
-                },
-                options:{
-                    responsive:true,
-                    maintainAspectRatio:false,
-                    interaction:{ mode:'index', intersect:false },
-                    plugins:{
-                        legend:{ display:false },
-                        tooltip:{
-                            backgroundColor:BD,
-                            titleColor:'#fff',
-                            bodyColor:GRNA+'0.9)',
-                            padding:12,
-                            cornerRadius:10,
-                            callbacks:{
-                                label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} envíos`
-                            }
-                        }
-                    },
-                    scales:{
-                        x:{
-                            grid:{ display:false },
-                            ticks:{ maxTicksLimit:7 }
-                        },
-                        y:{
-                            beginAtZero:true,
-                            grid:{ color:'#e9eef5' },
-                            ticks:{ stepSize:2 }
-                        }
-                    }
-                }
-            });
-        })();
+{{--            new Chart(document.getElementById('shipmentsChart'),{--}}
+{{--                type:'line',--}}
+{{--                data:{--}}
+{{--                    labels,--}}
+{{--                    datasets:[--}}
+{{--                        {--}}
+{{--                            label:'Envíos',--}}
+{{--                            data,--}}
+{{--                            borderColor: GRN,--}}
+{{--                            backgroundColor: ctx => {--}}
+{{--                                const g = ctx.chart.ctx.createLinearGradient(0,0,0,280);--}}
+{{--                                g.addColorStop(0, GRNA+'0.35)');--}}
+{{--                                g.addColorStop(1, GRNA+'0)');--}}
+{{--                                return g;--}}
+{{--                            },--}}
+{{--                            fill:true,--}}
+{{--                            tension:.45,--}}
+{{--                            pointRadius:4,--}}
+{{--                            pointBackgroundColor:GRN,--}}
+{{--                            pointBorderColor:'#fff',--}}
+{{--                            pointBorderWidth:2,--}}
+{{--                            borderWidth:2.5--}}
+{{--                        },--}}
+{{--                        {--}}
+{{--                            label:'Promedio',--}}
+{{--                            data:avg,--}}
+{{--                            borderColor: BD,--}}
+{{--                            borderDash:[6,4],--}}
+{{--                            borderWidth:1.5,--}}
+{{--                            pointRadius:0,--}}
+{{--                            fill:false,--}}
+{{--                            tension:0--}}
+{{--                        }--}}
+{{--                    ]--}}
+{{--                },--}}
+{{--                options:{--}}
+{{--                    responsive:true,--}}
+{{--                    maintainAspectRatio:false,--}}
+{{--                    interaction:{ mode:'index', intersect:false },--}}
+{{--                    plugins:{--}}
+{{--                        legend:{ display:false },--}}
+{{--                        tooltip:{--}}
+{{--                            backgroundColor:BD,--}}
+{{--                            titleColor:'#fff',--}}
+{{--                            bodyColor:GRNA+'0.9)',--}}
+{{--                            padding:12,--}}
+{{--                            cornerRadius:10,--}}
+{{--                            callbacks:{--}}
+{{--                                label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} envíos`--}}
+{{--                            }--}}
+{{--                        }--}}
+{{--                    },--}}
+{{--                    scales:{--}}
+{{--                        x:{--}}
+{{--                            grid:{ display:false },--}}
+{{--                            ticks:{ maxTicksLimit:7 }--}}
+{{--                        },--}}
+{{--                        y:{--}}
+{{--                            beginAtZero:true,--}}
+{{--                            grid:{ color:'#e9eef5' },--}}
+{{--                            ticks:{ stepSize:2 }--}}
+{{--                        }--}}
+{{--                    }--}}
+{{--                }--}}
+{{--            });--}}
+{{--        })();--}}
 
-        /* ─────────────────────────────────────────
-           2. DISTRIBUCIÓN COURIER — doughnut mejorado
-        ───────────────────────────────────────── */
-        (() => {
-            new Chart(document.getElementById('courierChart'),{
-                type:'doughnut',
-                data:{
-                    labels:['DHL','FedEx','UPS','Estafeta'],
-                    datasets:[{
-                        data:[40,30,20,10],
-                        backgroundColor:['#ffcc00','#4d148c','#5b2c18',GRN],
-                        borderWidth:3,
-                        borderColor:'#fff',
-                        hoverBorderWidth:0,
-                        hoverOffset:8
-                    }]
-                },
-                options:{
-                    responsive:true,
-                    maintainAspectRatio:false,
-                    cutout:'74%',
-                    plugins:{
-                        legend:{
-                            position:'bottom',
-                            labels:{
-                                padding:16,
-                                usePointStyle:true,
-                                pointStyleWidth:10,
-                                font:{ weight:'700', size:13 }
-                            }
-                        },
-                        tooltip:{
-                            backgroundColor:BD,
-                            titleColor:'#fff',
-                            bodyColor:'rgba(255,255,255,.85)',
-                            padding:12,
-                            cornerRadius:10,
-                            callbacks:{
-                                label: ctx => `  ${ctx.label}: ${ctx.parsed}%`
-                            }
-                        }
-                    }
-                },
-                plugins:[{
-                    id:'centerText',
-                    afterDraw(chart){
-                        const { ctx, chartArea:{ width, height, top } } = chart;
-                        ctx.save();
-                        ctx.font = 'bold 28px system-ui';
-                        ctx.fillStyle = BD;
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('100', width/2, top + height/2 - 10);
-                        ctx.font = '500 13px system-ui';
-                        ctx.fillStyle = '#6a7b97';
-                        ctx.fillText('envíos', width/2, top + height/2 + 16);
-                        ctx.restore();
-                    }
-                }]
-            });
-        })();
+{{--        /* ─────────────────────────────────────────--}}
+{{--           2. DISTRIBUCIÓN COURIER — doughnut mejorado--}}
+{{--        ───────────────────────────────────────── */--}}
+{{--        (() => {--}}
+{{--            new Chart(document.getElementById('courierChart'),{--}}
+{{--                type:'doughnut',--}}
+{{--                data:{--}}
+{{--                    labels:['DHL','FedEx','UPS','Estafeta'],--}}
+{{--                    datasets:[{--}}
+{{--                        data:[40,30,20,10],--}}
+{{--                        backgroundColor:['#ffcc00','#4d148c','#5b2c18',GRN],--}}
+{{--                        borderWidth:3,--}}
+{{--                        borderColor:'#fff',--}}
+{{--                        hoverBorderWidth:0,--}}
+{{--                        hoverOffset:8--}}
+{{--                    }]--}}
+{{--                },--}}
+{{--                options:{--}}
+{{--                    responsive:true,--}}
+{{--                    maintainAspectRatio:false,--}}
+{{--                    cutout:'74%',--}}
+{{--                    plugins:{--}}
+{{--                        legend:{--}}
+{{--                            position:'bottom',--}}
+{{--                            labels:{--}}
+{{--                                padding:16,--}}
+{{--                                usePointStyle:true,--}}
+{{--                                pointStyleWidth:10,--}}
+{{--                                font:{ weight:'700', size:13 }--}}
+{{--                            }--}}
+{{--                        },--}}
+{{--                        tooltip:{--}}
+{{--                            backgroundColor:BD,--}}
+{{--                            titleColor:'#fff',--}}
+{{--                            bodyColor:'rgba(255,255,255,.85)',--}}
+{{--                            padding:12,--}}
+{{--                            cornerRadius:10,--}}
+{{--                            callbacks:{--}}
+{{--                                label: ctx => `  ${ctx.label}: ${ctx.parsed}%`--}}
+{{--                            }--}}
+{{--                        }--}}
+{{--                    }--}}
+{{--                },--}}
+{{--                plugins:[{--}}
+{{--                    id:'centerText',--}}
+{{--                    afterDraw(chart){--}}
+{{--                        const { ctx, chartArea:{ width, height, top } } = chart;--}}
+{{--                        ctx.save();--}}
+{{--                        ctx.font = 'bold 28px system-ui';--}}
+{{--                        ctx.fillStyle = BD;--}}
+{{--                        ctx.textAlign = 'center';--}}
+{{--                        ctx.textBaseline = 'middle';--}}
+{{--                        ctx.fillText('100', width/2, top + height/2 - 10);--}}
+{{--                        ctx.font = '500 13px system-ui';--}}
+{{--                        ctx.fillStyle = '#6a7b97';--}}
+{{--                        ctx.fillText('envíos', width/2, top + height/2 + 16);--}}
+{{--                        ctx.restore();--}}
+{{--                    }--}}
+{{--                }]--}}
+{{--            });--}}
+{{--        })();--}}
 
-        /* ─────────────────────────────────────────
-           3. INGRESOS — horizontal bar mejorado
-        ───────────────────────────────────────── */
-        (() => {
-            new Chart(document.getElementById('incomeChart'),{
-                type:'bar',
-                data:{
-                    labels:['DHL','UPS','FedEx'],
-                    datasets:[{
-                        label:'MXN',
-                        data:[2800,1400,2500],
-                        backgroundColor: ctx => {
-                            const g = ctx.chart.ctx.createLinearGradient(0,0,ctx.chart.width,0);
-                            g.addColorStop(0, BD);
-                            g.addColorStop(1, GRN);
-                            return g;
-                        },
-                        borderRadius:10,
-                        borderSkipped:false
-                    }]
-                },
-                options:{
-                    indexAxis:'y',
-                    responsive:true,
-                    maintainAspectRatio:false,
-                    plugins:{
-                        legend:{ display:false },
-                        tooltip:{
-                            backgroundColor:BD,
-                            titleColor:'#fff',
-                            bodyColor:'rgba(255,255,255,.85)',
-                            padding:12,
-                            cornerRadius:10,
-                            callbacks:{
-                                label: ctx => `  $${ctx.parsed.x.toLocaleString()} MXN`
-                            }
-                        }
-                    },
-                    scales:{
-                        x:{
-                            beginAtZero:true,
-                            grid:{ color:'#e9eef5' },
-                            ticks:{
-                                callback: v => `$${(v/1000).toFixed(0)}k`
-                            }
-                        },
-                        y:{
-                            grid:{ display:false },
-                            ticks:{ font:{ weight:'700', size:14 }, color:BD }
-                        }
-                    }
-                }
-            });
-        })();
+{{--        /* ─────────────────────────────────────────--}}
+{{--           3. INGRESOS — horizontal bar mejorado--}}
+{{--        ───────────────────────────────────────── */--}}
+{{--        (() => {--}}
+{{--            new Chart(document.getElementById('incomeChart'),{--}}
+{{--                type:'bar',--}}
+{{--                data:{--}}
+{{--                    labels:['DHL','UPS','FedEx'],--}}
+{{--                    datasets:[{--}}
+{{--                        label:'MXN',--}}
+{{--                        data:[2800,1400,2500],--}}
+{{--                        backgroundColor: ctx => {--}}
+{{--                            const g = ctx.chart.ctx.createLinearGradient(0,0,ctx.chart.width,0);--}}
+{{--                            g.addColorStop(0, BD);--}}
+{{--                            g.addColorStop(1, GRN);--}}
+{{--                            return g;--}}
+{{--                        },--}}
+{{--                        borderRadius:10,--}}
+{{--                        borderSkipped:false--}}
+{{--                    }]--}}
+{{--                },--}}
+{{--                options:{--}}
+{{--                    indexAxis:'y',--}}
+{{--                    responsive:true,--}}
+{{--                    maintainAspectRatio:false,--}}
+{{--                    plugins:{--}}
+{{--                        legend:{ display:false },--}}
+{{--                        tooltip:{--}}
+{{--                            backgroundColor:BD,--}}
+{{--                            titleColor:'#fff',--}}
+{{--                            bodyColor:'rgba(255,255,255,.85)',--}}
+{{--                            padding:12,--}}
+{{--                            cornerRadius:10,--}}
+{{--                            callbacks:{--}}
+{{--                                label: ctx => `  $${ctx.parsed.x.toLocaleString()} MXN`--}}
+{{--                            }--}}
+{{--                        }--}}
+{{--                    },--}}
+{{--                    scales:{--}}
+{{--                        x:{--}}
+{{--                            beginAtZero:true,--}}
+{{--                            grid:{ color:'#e9eef5' },--}}
+{{--                            ticks:{--}}
+{{--                                callback: v => `$${(v/1000).toFixed(0)}k`--}}
+{{--                            }--}}
+{{--                        },--}}
+{{--                        y:{--}}
+{{--                            grid:{ display:false },--}}
+{{--                            ticks:{ font:{ weight:'700', size:14 }, color:BD }--}}
+{{--                        }--}}
+{{--                    }--}}
+{{--                }--}}
+{{--            });--}}
+{{--        })();--}}
 
-    </script>
-@endpush
+{{--    </script>--}}
+{{--@endpush--}}

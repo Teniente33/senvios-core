@@ -320,20 +320,3 @@ text-decoration:none;
 
     </style>
 @endpush
-
-@push('scripts')
-    <script>
-public function index()
-{
-$shipments = Shipment::query()
-->latest()
-->take(20)
-->get();
-    dd($shipments->count());
-return view(
-'tracking.index',
-compact('shipments')
-);
-}
-    </script>
-@endpush
