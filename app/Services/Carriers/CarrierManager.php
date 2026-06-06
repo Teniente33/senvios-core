@@ -46,7 +46,9 @@ class CarrierManager
     {
         usort($quotes, function ($a, $b) {
 
-            return $a->price <=> $b->price;
+            return ($a['price'] ?? 0)
+                <=>
+                ($b['price'] ?? 0);
 
         });
 

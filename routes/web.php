@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 //use App\Http\Controllers\Quotes\QuotePdfController;
 use App\Http\Controllers\ShipmentController;
-use App\Http\Controllers\ShipmentQuoteController;
+use App\Http\Controllers\Quotes\QuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
+
+
 
 use App\Http\Controllers\Api\FxController;
 
@@ -62,13 +64,10 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])->group(function () {
-
-    Route::post('/quotes/calculate',
-        [QuoteController::class, 'calculate']
-    )->name('quotes.calculate');
-
-});
+Route::post(
+    '/quotes/calculate',
+    [QuoteController::class, 'calculate']
+)->name('quotes.calculate');
 
 Route::middleware(['auth'])->group(function () {
 
@@ -76,9 +75,8 @@ Route::middleware(['auth'])->group(function () {
         return view('quotes.create');
     })->name('quotes.create');
 
-    Route::post('/quotes/calculate',
-        [ShipmentQuoteController::class, 'calculate']
-    )->name('quotes.calculate');
+
+
 
 });
 
