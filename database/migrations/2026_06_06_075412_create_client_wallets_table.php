@@ -11,9 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tracking_events', function (Blueprint $table) {
+        Schema::create('client_wallets', function (Blueprint $table) {
+
             $table->id();
+
+            $table->foreignId(
+                'client_id'
+            );
+
+            $table->decimal(
+                'balance',
+                14,
+                2
+            )->default(0);
+
             $table->timestamps();
+
         });
     }
 
@@ -22,6 +35,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tracking_events');
+        Schema::dropIfExists('client_wallets');
     }
 };
