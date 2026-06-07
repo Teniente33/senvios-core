@@ -3,32 +3,35 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Wallet extends Model
 {
     protected $fillable = [
+        'company_id',
         'user_id',
-        'balance',
+        'wallet_number',
+        'name',
         'currency',
-        'status',
+        'balance',
+        'status'
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'balance' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'balance' => 'decimal:2'
+    ];
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function transactions(): HasMany
+    public function transactions()
     {
         return $this->hasMany(WalletTransaction::class);
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
