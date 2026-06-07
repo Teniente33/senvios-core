@@ -7,12 +7,16 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "akaunting/laravel-money": "^6.0",
         "barryvdh/laravel-dompdf": "^3.1",
+        "bavix/laravel-wallet": "^11.4",
         "guzzlehttp/guzzle": "^7.10",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^1.1",
+        "owen-it/laravel-auditing": "^14.0",
         "predis/predis": "^3.4",
+        "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-permission": "^6.25"
     },
     "require-dev": {
