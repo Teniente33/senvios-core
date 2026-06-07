@@ -22,9 +22,14 @@
             USD/MXN: <strong id="fx-value">...</strong>
         </span>
 
-        <span class="credits-pill">
+        <button class="wallet-pill" onclick="openWalletModal()" >
             <i class="fas fa-coins"></i>
             ${{ number_format((float) optional(auth()->user()?->wallet)->balance, 2) }}
+        </button>
+
+        <span class="wallet-pill"   >
+            <i class="fas fa-coins"></i>
+
         </span>
 
         <button class="top-icon-btn" onclick="toggleFullScreen()" title="Pantalla completa">
@@ -212,7 +217,7 @@
         cursor: pointer;
     }
 
-    .credits-pill,
+    .wallet-pill,
     .fx-pill,
     .date-pill {
         background: linear-gradient(135deg, rgba(146,200,50,.15), rgba(146,200,50,.05));
@@ -292,7 +297,7 @@
     }
 
     @media(max-width: 768px) {
-        .credits-pill,
+        .wallet-pill,
         .user-name {
             display: none;
         }

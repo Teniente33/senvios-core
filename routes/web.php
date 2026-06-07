@@ -138,6 +138,34 @@ Route::middleware(['auth', 'role:super-admin'])
 
     });
 
+
+/*
+|--------------------------------------------------------------------------
+| WALLET
+|--------------------------------------------------------------------------
+*/
+
+
+Route::middleware(['auth'])
+    ->prefix('wallet')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [WalletController::class, 'index']
+        )->name('wallet.index');
+
+        Route::get(
+            '/recharges',
+            [WalletController::class, 'recharges']
+        )->name('wallet.recharges');
+
+        Route::get(
+            '/transactions',
+            [WalletController::class, 'transactions']
+        )->name('wallet.transactions');
+
+    });
 /*
 |--------------------------------------------------------------------------
 | PROFILE
