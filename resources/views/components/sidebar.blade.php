@@ -13,7 +13,7 @@
 
     <nav class="side-nav">
 
-        <a href="/admin" class="side-link {{ request()->is('admin') ? 'active' : '' }}">
+        <a href="/dashboard" class="side-link {{ request()->is('admin') ? 'active' : '' }}">
             <i class="fa-solid fa-table-cells-large"></i>
             <span>Dashboard</span>
         </a>
@@ -45,7 +45,7 @@
             <span>Wallet</span>
         </a>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('recharges.index') }}" class="side-link {{ request()->is('recargas*') ? 'active' : '' }}">
             <i class="fa-solid fa-coins"></i>
             <span>Recargas</span>
         </a>

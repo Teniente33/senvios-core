@@ -15,9 +15,9 @@ class RolesAndUsersSeeder extends Seeder
         // =========================
 
         $roles = [
-            'super_admin',
-            'admin_empresa',
-            'sucursal_admin',
+            'super-admin',
+            'admin-empresa',
+            'sucursal-admin',
             'operador',
             'cajero',
             'cliente',
@@ -45,7 +45,7 @@ class RolesAndUsersSeeder extends Seeder
             ]
         );
 
-        $superAdmin->assignRole('super_admin');
+        $superAdmin->assignRole('super-admin');
 
         // =========================
         // OPERADOR

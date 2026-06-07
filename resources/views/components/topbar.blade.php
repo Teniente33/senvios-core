@@ -24,28 +24,72 @@
 
         <span class="credits-pill">
             <i class="fas fa-coins"></i>
-            $0.00
+            ${{ number_format((float) optional(auth()->user()?->wallet)->balance, 2) }}
         </span>
 
         <button class="top-icon-btn" onclick="toggleFullScreen()" title="Pantalla completa">
             <i class="fas fa-expand-arrows-alt"></i>
         </button>
 
-        <div class="user-pill">
-            <span class="user-icon">
-                <i class="fas fa-user"></i>
-            </span>
+        <div class="user-dropdown">
 
-            <span class="user-name">
-                {{ auth()->user()->name ?? 'Administrator' }}
-            </span>
+            <button
+                type="button"
+                class="user-pill"
+                onclick="toggleUserMenu()">
 
-            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                @csrf
-                <button class="logout-btn" title="Cerrar sesión">
-                    <i class="fa-solid fa-power-off"></i>
-                </button>
-            </form>
+        <span class="user-icon">
+            <i class="fas fa-user"></i>
+        </span>
+
+                <span class="user-name">
+            {{ auth()->user()->name }}
+        </span>
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="user-menu" id="userMenu">
+
+                <a href="{{ route('profile.edit') }}">
+                    <i class="fa-solid fa-user"></i>
+                    Mi Perfil
+                </a>
+
+                <a href="#">
+                    <i class="fa-solid fa-gear"></i>
+                    Configuración
+                </a>
+
+                <a href="#">
+                    <i class="fa-solid fa-bell"></i>
+                    Notificaciones
+                </a>
+
+                <a href="#">
+                    <i class="fa-solid fa-ticket"></i>
+                    Soporte
+                </a>
+
+                <hr>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="logout-link">
+
+                        <i class="fa-solid fa-power-off"></i>
+                        Cerrar sesión
+
+                    </button>
+
+                </form>
+
+            </div>
+
         </div>
 
     </div>
@@ -53,6 +97,79 @@
 </header>
 
 <style>
+
+    .user-dropdown{
+        position:relative;
+    }
+
+    .user-menu{
+        position:absolute;
+        right:0;
+        top:58px;
+        width:240px;
+        background:white;
+        border:1px solid #e5e7eb;
+        border-radius:18px;
+        box-shadow:0 20px 45px rgba(0,0,0,.12);
+        display:none;
+        overflow:hidden;
+        z-index:999;
+    }
+
+    .user-menu.show{
+        display:block;
+    }
+
+    .user-menu a,
+    .user-dropdown{
+        position:relative;
+    }
+
+    .user-menu{
+        position:absolute;
+        right:0;
+        top:58px;
+        width:240px;
+        background:white;
+        border:1px solid #e5e7eb;
+        border-radius:18px;
+        box-shadow:0 20px 45px rgba(0,0,0,.12);
+        display:none;
+        overflow:hidden;
+        z-index:999;
+    }
+
+    .user-menu.show{
+        display:block;
+    }
+
+    .user-menu a,
+    .logout-link{
+        width:100%;
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:14px 18px;
+        border:none;
+        background:white;
+        color:#081c3a;
+        text-decoration:none;
+        cursor:pointer;
+    }
+    .logout-link:hover{
+        background:#fef2f2;
+        color:#b91c1c;
+    }
+
+
+    .user-menu a:hover,
+
+
+    .user-menu hr{
+        border:none;
+        border-top:1px solid #eef2f7;
+        margin:0;
+    }
     .topbar-vuela {
         height: 66px;
         background: white;
@@ -201,9 +318,12 @@
             const res  = await fetch('/api/fx/usd-mxn');
             const data = await res.json();
 
-            if (data.venta) {
-                fxValue.textContent = parseFloat(data.venta).toFixed(2);
-                fxPill.title = `Compra: ${data.compra} | Venta: ${data.venta}\nActualizado: ${data.fecha ?? '—'}`;
+            const fx = data.data ?? data;
+            const value = fx.value ?? fx.venta;
+
+            if (value) {
+                fxValue.textContent = parseFloat(value).toFixed(2);
+                fxPill.title = `Fuente: ${fx.source ?? 'N/D'}\nActualizado: ${fx.date ?? fx.fecha ?? '—'}`;
             } else {
                 fxValue.textContent = 'N/D';
             }
@@ -216,4 +336,33 @@
 
     fetchFx();                          // al cargar la página
     setInterval(fetchFx, 5 * 60 * 1000); // refresca cada 5 min
+
+
+
+
+
+    function toggleUserMenu() {
+
+        document
+            .getElementById('userMenu')
+            .classList
+            .toggle('show');
+    }
+
+    document.addEventListener('click', function (e) {
+
+        const dropdown =
+            document.querySelector('.user-dropdown');
+
+        if (
+            dropdown &&
+            !dropdown.contains(e.target)
+        ) {
+            document
+                .getElementById('userMenu')
+                ?.classList
+                .remove('show');
+        }
+
+    });
 </script>

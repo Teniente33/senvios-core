@@ -22,3 +22,12 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Proyecto API separado
+senvios-core-API/
+
+# SQLite
+*.sqlite
+
+# Entornos
+.env
+.env.*

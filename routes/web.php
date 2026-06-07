@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 
+use App\Http\Controllers\RechargesController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
@@ -17,6 +18,20 @@ Route::get('/', function () {
 | DASHBOARD
 |--------------------------------------------------------------------------
 */
+
+Route::get('/whoami', function () {
+
+    if (!auth()->check()) {
+        return 'No autenticado';
+    }
+
+    return [
+        'id'    => auth()->user()->id,
+        'email' => auth()->user()->email,
+        'roles' => auth()->user()->getRoleNames(),
+    ];
+
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
@@ -74,6 +89,24 @@ Route::middleware(['auth'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| RECHARGES
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/recargas',
+        [RechargesController::class, 'index']
+    )->name('recharges.index');
+
+    Route::post('/recargas',
+        [RechargesController::class, 'store']
+    )->name('recharges.store');
+
+});
+
+/*
+|--------------------------------------------------------------------------
 | TRACKING
 |--------------------------------------------------------------------------
 */
@@ -96,10 +129,10 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:super_admin'])
+Route::middleware(['auth', 'role:super-admin'])
     ->group(function () {
 
-        Route::get('/admin', function () {
+        Route::get('/dasboard', function () {
             return view('dashboards.admin');
         });
 
