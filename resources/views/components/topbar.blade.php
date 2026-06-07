@@ -196,22 +196,40 @@
     const fxValue = document.getElementById('fx-value');
 
     async function fetchFx() {
-        fxPill.classList.add('loading');
-        try {
-            const res  = await fetch('/api/fx/usd-mxn');
-            const data = await res.json();
 
-            if (data.venta) {
-                fxValue.textContent = parseFloat(data.venta).toFixed(2);
-                fxPill.title = `Compra: ${data.compra} | Venta: ${data.venta}\nActualizado: ${data.fecha ?? '—'}`;
+        fxPill.classList.add('loading');
+
+        try {
+
+            const response = await fetch('/api/fx/usd-mxn');
+            const json = await response.json();
+
+            if (json.success && json.data) {
+
+                fxValue.textContent =
+                    parseFloat(json.data.value).toFixed(4);
+
+                fxPill.title =
+                    `Fuente: ${json.data.source}
+Fecha: ${json.data.date}`;
+
             } else {
+
                 fxValue.textContent = 'N/D';
+
             }
-        } catch {
+
+        } catch (error) {
+
+            console.error(error);
             fxValue.textContent = 'error';
+
         } finally {
+
             fxPill.classList.remove('loading');
+
         }
+
     }
 
     fetchFx();                          // al cargar la página

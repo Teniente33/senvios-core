@@ -1,31 +1,24 @@
-<div class="shipment-status-grid">
+﻿<form method="GET" action="{{ route('clients.index') }}" class="clients-filter-box">
+    <input
+        type="text"
+        name="search"
+        value="{{ request('search') }}"
+        placeholder="Buscar cliente, RFC, email o teléfono"
+    >
 
-    <div class="shipment-status-card">
-        <h3>
-            {{ \App\Models\Client::count() }}
-        </h3>
-        <span>Total Clientes</span>
-    </div>
+    <select name="client_type">
+        <option value="">Tipo</option>
+        <option value="individual" @selected(request('client_type') === 'individual')>Persona física</option>
+        <option value="business" @selected(request('client_type') === 'business')>Persona moral</option>
+    </select>
 
-    <div class="shipment-status-card">
-        <h3>
-            {{ \App\Models\Client::where('status','active')->count() }}
-        </h3>
-        <span>Activos</span>
-    </div>
+    <select name="status">
+        <option value="">Estatus</option>
+        <option value="active" @selected(request('status') === 'active')>Activo</option>
+        <option value="inactive" @selected(request('status') === 'inactive')>Inactivo</option>
+    </select>
 
-    <div class="shipment-status-card">
-        <h3>
-            {{ \App\Models\Client::where('client_type','corporate')->count() }}
-        </h3>
-        <span>Corporativos</span>
-    </div>
+    <button type="submit">Filtrar</button>
 
-    <div class="shipment-status-card">
-        <h3>
-            {{ \App\Models\Client::where('client_type','agent')->count() }}
-        </h3>
-        <span>Agentes</span>
-    </div>
-
-</div>
+    <a href="{{ route('clients.index') }}">Limpiar</a>
+</form>

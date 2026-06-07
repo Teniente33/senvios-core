@@ -14,6 +14,11 @@ return [
     |
     */
 
+
+    'banxico' => [
+        'token' => env('BANXICO_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

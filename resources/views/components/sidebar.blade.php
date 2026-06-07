@@ -52,7 +52,10 @@
 
         <div class="side-section">Administración</div>
 
-        <a href="#" class="side-link">
+        <a
+            href="{{ route('clients.index') }}"
+            class="side-link {{ request()->is('clients*') ? 'active' : '' }}"
+        >
             <i class="fa-solid fa-users"></i>
             <span>Clientes</span>
         </a>
@@ -72,6 +75,8 @@
             <span>Catalogos</span>
         </a>
 
+        <div class="side-section">Configuración</div>
+
         <a href="#" class="side-link">
             <i class="fa-solid fa-plug"></i>
             <span>Integraciones</span>
@@ -80,6 +85,16 @@
         <a href="#" class="side-link">
             <i class="fa-solid fa-user-shield"></i>
             <span>Usuarios</span>
+        </a>
+
+        <a href="#" class="side-link">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Reportes</span>
+        </a>
+
+        <a href="#" class="side-link">
+            <i class="fa-solid fa-book"></i>
+            <span>Catálogos</span>
         </a>
 
     </nav>

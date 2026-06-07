@@ -1,60 +1,69 @@
-<?php
+﻿<?php
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+
 class Client extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
-
-        'client_code',
-
-        'person_type',
-
-        'business_name',
-
-        'first_name',
-
-        'last_name',
-
-        'rfc',
-
-        'email',
-
-        'phone',
-
+        'company_id',
         'client_type',
-
+        'legal_name',
+        'tax_id',
+        'email',
+        'phone',
+        'default_rate_tier_id',
         'status',
-
-        'current_balance',
-
-        'credit_limit',
-
     ];
 
     public function contacts()
     {
-        return $this->hasMany(
-            ClientContact::class
-        );
+        return $this->hasMany(ClientContact::class);
+    }
+
+    public function clientAddresses()
+    {
+        return $this->hasMany(ClientAddress::class);
     }
 
     public function addresses()
     {
-        return $this->hasMany(
-            ClientAddress::class
-        );
+        return $this->belongsToMany(Address::class, 'client_addresses')
+            ->withPivot(['label', 'is_default'])
+            ->withTimestamps();
+    }
+    public function shipments()
+    {
+        return $this->hasMany(Shipment::class);
     }
 
-    public function wallet()
+    public function scopeActive($query)
     {
-        return $this->hasOne(
-            ClientWallet::class
-        );
+        return $query->where('status', 'active');
+    }
+
+    public function getTaxIdFormattedAttribute()
+    {
+        return strtoupper($this->tax_id ?? '');
+    }
+    public function documents()
+    {
+        return $this->hasMany(ClientDocument::class);
+    }
+
+    public function getTypeLabelAttribute(): string
+    {
+        return $this->client_type === 'business' ? 'Persona Moral' : 'Persona Física';
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->status === 'active' ? 'Activo' : 'Inactivo';
     }
 }

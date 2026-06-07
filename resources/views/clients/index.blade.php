@@ -1,38 +1,41 @@
-@extends('layouts.app')
+﻿<x-app-layout>
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/modules/clients.css') }}">
+    @endpush
 
-@section('content')
+    <div class="clients-shell">
+        <div class="clients-header">
+            <div>
+                <div class="clients-kicker">SENVIOS · CLIENTES</div>
+                <h1>Clientes</h1>
+                <p>Maestro operativo, fiscal y logístico para CFDI 4.0, cotizaciones, envíos, contactos y direcciones.</p>
+            </div>
 
-    <div class="section-kicker">
-        CLIENTES
+            <a href="{{ route('clients.create') }}" class="senvios-btn-primary">
+                + Nuevo cliente
+            </a>
+        </div>
+
+        @if(session('success'))
+            <div class="senvios-alert-success">{{ session('success') }}</div>
+        @endif
+
+        @include('clients.partials.kpis')
+        @include('clients.partials.filters')
+
+        <div class="clients-grid">
+            @forelse($clients as $client)
+                @include('clients.partials.card', ['client' => $client])
+            @empty
+                <div class="clients-empty">
+                    <h3>No hay clientes registrados</h3>
+                    <p>Crea tu primer cliente operativo para comenzar a cotizar y generar envíos.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div class="clients-pagination">
+            {{ $clients->links() }}
+        </div>
     </div>
-
-    <h1 class="page-title">
-        Clientes
-    </h1>
-
-    @include('clients.partials.kpis')
-
-    @include('clients.partials.filters')
-
-    <div class="mb-4">
-
-        <a
-            href="{{ route('clients.create') }}"
-            class="btn btn-primary">
-
-            Nuevo Cliente
-
-        </a>
-
-    </div>
-
-    @foreach($clients as $client)
-
-        @include(
-            'clients.partials.card',
-            compact('client')
-        )
-
-    @endforeach
-
-@endsection
+</x-app-layout>

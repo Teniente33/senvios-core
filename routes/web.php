@@ -10,6 +10,14 @@ use App\Http\Controllers\ShipmentTrackingController;
 
 use App\Http\Controllers\ClientController;
 
+Route::get('/test-fx', function () {
+    return 'ok';
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::resource('clients', ClientController::class);
+});
+
 Route::middleware(['auth'])
     ->group(function () {
 
@@ -107,7 +115,7 @@ Route::middleware(['auth'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:super_admin'])
+Route::middleware(['auth', 'role:super-admin'])
     ->group(function () {
 
         Route::get('/admin', function () {
