@@ -2,63 +2,64 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use Illuminate\Http\Request;
 
 class ClientController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $clients = Client::latest()->paginate(20);
+
+        return view(
+            'clients.index',
+            compact('clients')
+        );
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('clients.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $client = Client::create([
+
+            'client_code' => 'CLI-'.time(),
+
+            'person_type' => $request->person_type,
+
+            'business_name' => $request->business_name,
+
+            'first_name' => $request->first_name,
+
+            'last_name' => $request->last_name,
+
+            'rfc' => $request->rfc,
+
+            'email' => $request->email,
+
+            'phone' => $request->phone,
+
+            'client_type' => $request->client_type,
+
+            'status' => 'active',
+
+        ]);
+
+        return redirect()
+            ->route(
+                'clients.show',
+                $client
+            );
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Client $client)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view(
+            'clients.show',
+            compact('client')
+        );
     }
 }

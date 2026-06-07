@@ -7,6 +7,7 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 
+
 use App\Http\Controllers\ClientController;
 
 Route::middleware(['auth'])
