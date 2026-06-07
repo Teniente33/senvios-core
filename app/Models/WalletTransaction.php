@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class WalletTransaction extends Model
+class rechargesTransaction extends Model
 {
     protected $fillable = [
-        'wallet_id',
+        'recharges_id',
         'created_by',
         'type',
         'direction',
@@ -32,9 +32,9 @@ class WalletTransaction extends Model
         ];
     }
 
-    public function wallet(): BelongsTo
+    public function recharges(): BelongsTo
     {
-        return $this->belongsTo(Wallet::class);
+        return $this->belongsTo(recharges::class);
     }
 
     public function creator(): BelongsTo

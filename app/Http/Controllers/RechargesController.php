@@ -2,27 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Wallet;
-use App\Models\WalletTransaction;
+use App\Models\recharges;
+use App\Models\rechargesTransaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-class RechargesController extends Controller
+class recharges
+sController extends Controller
 {
     public function index(Request $request): View
     {
-        $wallet = $this->walletFor($request->user());
+        $recharges = $this->rechargesFor($request->user());
 
-        $recharges = $wallet->transactions()
-            ->where('type', 'recharge')
+        $recharges
+s = $recharges->transactions()
+            ->where('type', 'recharges
+')
             ->latest()
             ->paginate(10);
 
-        return view('recharges.index', [
-            'wallet' => $wallet,
+        return view('recharges
+s.index', [
             'recharges' => $recharges,
+            'recharges
+s' => $recharges
+s,
             'methods' => $this->methods(),
         ]);
     }
@@ -37,12 +43,12 @@ class RechargesController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $validated): void {
-            $wallet = Wallet::where('user_id', $request->user()->id)
+            $recharges = recharges::where('user_id', $request->user()->id)
                 ->lockForUpdate()
                 ->first();
 
-            if (! $wallet) {
-                $wallet = Wallet::create([
+            if (! $recharges) {
+                $recharges = recharges::create([
                     'user_id' => $request->user()->id,
                     'balance' => 0,
                     'currency' => 'MXN',
@@ -51,22 +57,23 @@ class RechargesController extends Controller
             }
 
             $amount = round((float) $validated['amount'], 2);
-            $balanceBefore = (float) $wallet->balance;
+            $balanceBefore = (float) $recharges->balance;
             $balanceAfter = round($balanceBefore + $amount, 2);
 
-            $wallet->update([
+            $recharges->update([
                 'balance' => $balanceAfter,
             ]);
 
-            WalletTransaction::create([
-                'wallet_id' => $wallet->id,
+            rechargesTransaction::create([
+                'recharges_id' => $recharges->id,
                 'created_by' => $request->user()->id,
-                'type' => 'recharge',
+                'type' => 'recharges
+',
                 'direction' => 'credit',
                 'amount' => $amount,
                 'balance_before' => $balanceBefore,
                 'balance_after' => $balanceAfter,
-                'currency' => $wallet->currency,
+                'currency' => $recharges->currency,
                 'method' => $validated['method'],
                 'reference' => $validated['reference'] ?? null,
                 'notes' => $validated['notes'] ?? null,
@@ -74,13 +81,14 @@ class RechargesController extends Controller
         });
 
         return redirect()
-            ->route('recharges.index')
+            ->route('recharges
+s.index')
             ->with('status', 'Recarga registrada correctamente.');
     }
 
-    private function walletFor($user): Wallet
+    private function rechargesFor($user): recharges
     {
-        return Wallet::firstOrCreate(
+        return recharges::firstOrCreate(
             ['user_id' => $user->id],
             ['balance' => 0, 'currency' => 'MXN', 'status' => 'active']
         );

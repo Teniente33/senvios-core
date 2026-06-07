@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="recharges-page">
+    <div class="recharges
+s-page">
         <div class="page-heading">
             <div>
                 <span class="eyebrow">Finanzas</span>
@@ -10,7 +11,7 @@
 
             <div class="balance-box">
                 <span>Saldo disponible</span>
-                <strong>${{ number_format((float) $wallet->balance, 2) }} {{ $wallet->currency }}</strong>
+                <strong>${{ number_format((float) $recharges->balance, 2) }} {{ $recharges->currency }}</strong>
             </div>
         </div>
 
@@ -28,8 +29,10 @@
             </div>
         @endif
 
-        <div class="recharges-grid">
-            <section class="panel recharge-form-panel">
+        <div class="recharges
+s-grid">
+            <section class="panel recharges
+-form-panel">
                 <div class="panel-header">
                     <div>
                         <h2>Nueva recarga</h2>
@@ -37,7 +40,9 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('recharges.store') }}" class="recharge-form">
+                <form method="POST" action="{{ route('recharges
+s.store') }}" class="recharges
+-form">
                     @csrf
 
                     <label>
@@ -106,23 +111,33 @@
                 </div>
 
                 <div class="history-list">
-                    @forelse ($recharges as $recharge)
+                    @forelse ($recharges
+s as $recharges
+)
                         <article class="history-row">
                             <div class="history-icon">
                                 <i class="fa-solid fa-coins"></i>
                             </div>
 
                             <div class="history-main">
-                                <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>
-                                <span>{{ $methods[$recharge->method] ?? ucfirst((string) $recharge->method) }}</span>
-                                @if ($recharge->reference)
-                                    <small>Ref. {{ $recharge->reference }}</small>
+                                <strong>${{ number_format((float) $recharges
+->amount, 2) }} {{ $recharges
+->currency }}</strong>
+                                <span>{{ $methods[$recharges
+->method] ?? ucfirst((string) $recharges
+->method) }}</span>
+                                @if ($recharges
+->reference)
+                                    <small>Ref. {{ $recharges
+->reference }}</small>
                                 @endif
                             </div>
 
                             <div class="history-meta">
-                                <span>{{ $recharge->created_at->format('d/m/Y') }}</span>
-                                <small>{{ $recharge->created_at->format('H:i') }}</small>
+                                <span>{{ $recharges
+->created_at->format('d/m/Y') }}</span>
+                                <small>{{ $recharges
+->created_at->format('H:i') }}</small>
                             </div>
                         </article>
                     @empty
@@ -134,7 +149,8 @@
                     @endforelse
                 </div>
 
-                {{ $recharges->links() }}
+                {{ $recharges
+s->links() }}
             </section>
         </div>
     </div>
@@ -142,7 +158,8 @@
 
 @push('styles')
     <style>
-        .recharges-page {
+        .recharges
+s-page {
             display: grid;
             gap: 18px;
         }
@@ -214,7 +231,8 @@
             border: 1px solid #fecdd3;
         }
 
-        .recharges-grid {
+        .recharges
+s-grid {
             display: grid;
             grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
             gap: 18px;
@@ -248,25 +266,31 @@
             font-size: 13px;
         }
 
-        .recharge-form {
+        .recharges
+-form {
             display: grid;
             gap: 14px;
         }
 
-        .recharge-form label {
+        .recharges
+-form label {
             display: grid;
             gap: 7px;
         }
 
-        .recharge-form label > span {
+        .recharges
+-form label > span {
             color: var(--blue-zodiac);
             font-size: 13px;
             font-weight: 800;
         }
 
-        .recharge-form input,
-        .recharge-form select,
-        .recharge-form textarea {
+        .recharges
+-form input,
+        .recharges
+-form select,
+        .recharges
+-form textarea {
             width: 100%;
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -276,14 +300,18 @@
             outline: none;
         }
 
-        .recharge-form input:focus,
-        .recharge-form select:focus,
-        .recharge-form textarea:focus {
+        .recharges
+-form input:focus,
+        .recharges
+-form select:focus,
+        .recharges
+-form textarea:focus {
             border-color: var(--atlantis);
             box-shadow: 0 0 0 3px rgba(146, 200, 50, .16);
         }
 
-        .recharge-form small {
+        .recharges
+-form small {
             color: #be123c;
             font-weight: 700;
         }
@@ -386,7 +414,8 @@
 
         @media(max-width: 900px) {
             .page-heading,
-            .recharges-grid {
+            .recharges
+s-grid {
                 grid-template-columns: 1fr;
             }
 

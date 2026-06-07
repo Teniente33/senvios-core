@@ -26,7 +26,7 @@ mkdir app\Modules\Quotes -Force
 mkdir app\Modules\Shipments -Force
 mkdir app\Modules\Tracking -Force
 mkdir app\Modules\Carriers -Force
-mkdir app\Modules\Wallets -Force
+mkdir app\Modules\rechargess -Force
 mkdir app\Modules\Billing -Force
 mkdir app\Modules\Branches -Force
 mkdir app\Modules\Customers -Force

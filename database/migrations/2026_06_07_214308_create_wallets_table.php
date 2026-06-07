@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('wallet_recharges', function (Blueprint $table) {
+        Schema::create('recharges_recharges
+s', function (Blueprint $table) {
 
             $table->id();
 
-            $table->foreignId('wallet_id')
+            $table->foreignId('recharges_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
@@ -52,6 +53,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('wallets');
+        Schema::dropIfExists('rechargess');
     }
 };

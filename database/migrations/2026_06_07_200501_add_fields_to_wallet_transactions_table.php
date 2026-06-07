@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('wallet_transactions', function (Blueprint $table) {
-            $table->foreignId('wallet_id')->after('id')->constrained()->cascadeOnDelete();
-            $table->foreignId('created_by')->after('wallet_id')->nullable()->constrained('users')->nullOnDelete();
+        Schema::table('recharges_transactions', function (Blueprint $table) {
+            $table->foreignId('recharges_id')->after('id')->constrained()->cascadeOnDelete();
+            $table->foreignId('created_by')->after('recharges_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('type')->after('created_by')->index();
             $table->string('direction')->after('type');
             $table->decimal('amount', 12, 2)->after('direction');
@@ -22,16 +22,16 @@ return new class extends Migration
             $table->text('notes')->after('reference')->nullable();
             $table->json('metadata')->after('notes')->nullable();
 
-            $table->index(['wallet_id', 'type']);
+            $table->index(['recharges_id', 'type']);
         });
     }
 
     public function down(): void
     {
-        Schema::table('wallet_transactions', function (Blueprint $table) {
-            $table->dropIndex(['wallet_id', 'type']);
+        Schema::table('recharges_transactions', function (Blueprint $table) {
+            $table->dropIndex(['recharges_id', 'type']);
             $table->dropIndex(['type']);
-            $table->dropConstrainedForeignId('wallet_id');
+            $table->dropConstrainedForeignId('recharges_id');
             $table->dropConstrainedForeignId('created_by');
             $table->dropColumn([
                 'type',

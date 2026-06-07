@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Wallet extends Model
+class recharges extends Model
 {
     protected $fillable = [
         'user_id',
@@ -29,6 +29,6 @@ class Wallet extends Model
 
     public function transactions(): HasMany
     {
-        return $this->hasMany(WalletTransaction::class);
+        return $this->hasMany(rechargesTransaction::class);
     }
 }

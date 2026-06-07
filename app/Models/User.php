@@ -49,8 +49,8 @@ class User extends Authenticatable
         ];
     }
 
-    public function wallet(): HasOne
+    public function recharges(): HasOne
     {
-        return $this->hasOne(Wallet::class);
+        return $this->hasOne(recharges::class);
     }
 }
