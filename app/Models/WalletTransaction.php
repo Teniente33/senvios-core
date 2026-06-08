@@ -11,6 +11,7 @@ class WalletTransaction extends Model
         'created_by',
         'transaction_number',
         'type',
+        'direction',
         'amount',
         'balance_before',
         'balance_after',

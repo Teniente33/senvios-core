@@ -20,6 +20,11 @@ class Wallet extends Model
         'balance' => 'decimal:2'
     ];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function transactions()
     {
         return $this->hasMany(WalletTransaction::class);
@@ -30,8 +35,5 @@ class Wallet extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
+
 }

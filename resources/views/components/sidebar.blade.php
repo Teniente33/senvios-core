@@ -40,15 +40,14 @@
 
         <div class="side-section">Finanzas</div>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('wallet.index') }}" class="side-link">
             <i class="fa-solid fa-wallet"></i>
             <span>Wallet</span>
         </a>
 
-        <a href="{{ route('recharges.index') }}" class="side-link {{ request()->is('recargas*') ? 'active' : '' }}">
-            <i class="fa-solid fa-coins"></i>
-            <span>Recargas</span>
-        </a>
+
+
+
 
         <div class="side-section">Administración</div>
 

@@ -5,22 +5,21 @@ namespace App\Services;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class WalletService
 {
     public function credit(
         Wallet $wallet,
         float $amount,
-        string $type = 'credit',
-        ?string $description = null
-    ): WalletTransaction {
-
+        string $type,
+        ?string $notes = null
+    )
+    {
         return DB::transaction(function () use (
             $wallet,
             $amount,
             $type,
-            $description
+            $notes
         ) {
 
             $before = $wallet->balance;
@@ -34,12 +33,13 @@ class WalletService
             return WalletTransaction::create([
                 'wallet_id' => $wallet->id,
                 'created_by' => auth()->id(),
-                'transaction_number' => strtoupper(Str::random(16)),
                 'type' => $type,
+                'direction' => 'credit',
+                'currency'  => $wallet->currency,
                 'amount' => $amount,
                 'balance_before' => $before,
                 'balance_after' => $after,
-                'description' => $description
+                'notes' => $notes,
             ]);
         });
     }

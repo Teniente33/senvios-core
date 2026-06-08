@@ -8,6 +8,31 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 
+use App\Http\Controllers\WalletController;
+
+
+
+Route::get('/wallet', [WalletController::class, 'index'])
+    ->middleware('auth')
+    ->name('wallet.index');
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::prefix('wallet')
+        ->name('wallet.')
+        ->group(function () {
+
+            Route::get('/', [WalletController::class, 'index'])
+                ->name('index');
+
+            Route::get('/transactions', [WalletController::class, 'transactions'])
+                ->name('transactions');
+
+            Route::get('/recharges', [WalletController::class, 'recharges'])
+                ->name('recharges');
+
+        });
+});
 
 Route::get('/', function () {
     return view('welcome');
