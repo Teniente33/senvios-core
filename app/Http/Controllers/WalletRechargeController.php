@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WalletRechargeRequest;
 use App\Models\WalletRecharge;
 use Illuminate\Http\Request;
-
+use App\Models\User;
+use App\Notifications\WalletRechargeRequested;
 class WalletRechargeController extends Controller
 {
     public function index()
@@ -32,6 +33,9 @@ class WalletRechargeController extends Controller
     public function store(
         WalletRechargeRequest $request
     )
+
+
+
     {
         $user = auth()->user();
 

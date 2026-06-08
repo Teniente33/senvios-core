@@ -90,14 +90,73 @@ class FinanceController extends Controller
 
     public function showWallet(Wallet $wallet)
     {
-        $wallet->load(['user', 'transactions' => function ($query) {
-            $query->latest();
-        }]);
+        $wallet->load([
+            'user.roles',
+            'company',
+            'latestTransaction',
+            'latestRechargeTransaction',
+        ]);
 
         $transactions = $wallet->transactions()
+            ->with('creator')
             ->latest()
-            ->paginate(25);
+            ->paginate(20);
 
-        return view('admin.finance.show', compact('wallet', 'transactions'));
+        $recharges = $wallet->recharges()
+            ->with(['user', 'approver'])
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        $stats = [
+            'current_balance' => $wallet->balance,
+
+            'total_credits' => $wallet->transactions()
+                ->where('direction', 'credit')
+                ->sum('amount'),
+
+            'total_debits' => $wallet->transactions()
+                ->where('direction', 'debit')
+                ->sum('amount'),
+
+            'movements_count' => $wallet->transactions()
+                ->count(),
+
+            'recharges_count' => $wallet->recharges()
+                ->count(),
+
+            'pending_recharges_count' => $wallet->recharges()
+                ->where('status', 'pending')
+                ->count(),
+
+            'pending_recharges_amount' => $wallet->recharges()
+                ->where('status', 'pending')
+                ->sum('amount'),
+
+            'approved_recharges_amount' => $wallet->recharges()
+                ->where('status', 'approved')
+                ->sum('amount'),
+
+            'last_recharge' => $wallet->transactions()
+                ->where('type', 'recharge')
+                ->where('direction', 'credit')
+                ->latest()
+                ->first(),
+
+            'last_debit' => $wallet->transactions()
+                ->where('direction', 'debit')
+                ->latest()
+                ->first(),
+        ];
+
+        return view(
+            'admin.finance.show',
+            compact(
+                'wallet',
+                'transactions',
+                'recharges',
+                'stats'
+            )
+        );
     }
 }

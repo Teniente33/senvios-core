@@ -10,7 +10,32 @@ use App\Http\Controllers\WalletRechargeController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\FinanceTransactionController;
 use App\Http\Controllers\Admin\FinanceRechargeController;
+use App\Http\Controllers\NotificationController;
 
+
+
+/*
+|--------------------------------------------------------------------------
+| NOTIFICATIONS
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])
+    ->prefix('notifications')
+    ->name('notifications.')
+    ->group(function () {
+
+        Route::post(
+            '/{notification}/read',
+            [NotificationController::class, 'markAsRead']
+        )->name('read');
+
+        Route::post(
+            '/read-all',
+            [NotificationController::class, 'markAllAsRead']
+        )->name('read-all');
+
+    });
 /*
 |--------------------------------------------------------------------------
 | PUBLIC

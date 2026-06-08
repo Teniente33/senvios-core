@@ -27,6 +27,166 @@
             ${{ number_format((float) optional(auth()->user()?->wallet)->balance, 2) }}
         </span>
 
+        @auth
+            @php
+                $unreadNotifications = auth()->user()
+                    ->unreadNotifications()
+                    ->latest()
+                    ->limit(6)
+                    ->get();
+
+                $unreadCount = auth()->user()
+                    ->unreadNotifications()
+                    ->count();
+            @endphp
+
+            <div class="notification-wrapper" style="position:relative;">
+
+                <button
+                    type="button"
+                    onclick="document.getElementById('notificationsDropdown').classList.toggle('show')"
+                    style="
+                height:48px;
+                width:48px;
+                border-radius:16px;
+                border:1px solid #dbe5f0;
+                background:#fff;
+                position:relative;
+                font-weight:900;
+            "
+                >
+                    🔔
+
+                    @if($unreadCount > 0)
+                        <span style="
+                    position:absolute;
+                    top:-6px;
+                    right:-6px;
+                    min-width:22px;
+                    height:22px;
+                    background:#ef4444;
+                    color:#fff;
+                    border-radius:999px;
+                    font-size:12px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    font-weight:900;
+                ">
+                    {{ $unreadCount }}
+                </span>
+                    @endif
+                </button>
+
+                <div
+                    id="notificationsDropdown"
+                    style="
+                display:none;
+                position:absolute;
+                right:0;
+                top:58px;
+                width:360px;
+                background:#fff;
+                border:1px solid #e7edf5;
+                border-radius:20px;
+                box-shadow:0 18px 40px rgba(15,23,42,.16);
+                z-index:9999;
+                overflow:hidden;
+            "
+                >
+                    <div style="
+                padding:16px 18px;
+                border-bottom:1px solid #edf2f7;
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+            ">
+                        <strong style="color:#081c3a;">
+                            Notificaciones
+                        </strong>
+
+                        @if($unreadCount > 0)
+                            <form method="POST" action="{{ route('notifications.read-all') }}">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    style="
+                                border:none;
+                                background:transparent;
+                                color:#ff6b00;
+                                font-size:12px;
+                                font-weight:900;
+                            "
+                                >
+                                    Marcar todas
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+
+                    @forelse($unreadNotifications as $notification)
+                        <form
+                            method="POST"
+                            action="{{ route('notifications.read', $notification->id) }}"
+                            style="margin:0;"
+                        >
+                            @csrf
+
+                            <button
+                                type="submit"
+                                style="
+                            width:100%;
+                            text-align:left;
+                            padding:15px 18px;
+                            border:none;
+                            background:#fff;
+                            border-bottom:1px solid #f1f5f9;
+                        "
+                            >
+                                <div style="
+                            font-weight:900;
+                            color:#081c3a;
+                            margin-bottom:4px;
+                        ">
+                                    {{ $notification->data['title'] ?? 'Notificación' }}
+                                </div>
+
+                                <div style="
+                            color:#64748b;
+                            font-size:13px;
+                            line-height:1.4;
+                        ">
+                                    {{ $notification->data['message'] ?? '' }}
+                                </div>
+
+                                <div style="
+                            color:#94a3b8;
+                            font-size:12px;
+                            margin-top:6px;
+                        ">
+                                    {{ $notification->created_at?->diffForHumans() }}
+                                </div>
+                            </button>
+                        </form>
+                    @empty
+                        <div style="
+                    padding:24px;
+                    text-align:center;
+                    color:#64748b;
+                ">
+                            No tienes notificaciones nuevas.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+
+            <style>
+                #notificationsDropdown.show{
+                    display:block !important;
+                }
+            </style>
+        @endauth
+
         <button class="top-icon-btn" onclick="toggleFullScreen()" title="Pantalla completa">
             <i class="fas fa-expand-arrows-alt"></i>
         </button>
