@@ -3,12 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 
-use App\Http\Controllers\RechargesController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 
 use App\Http\Controllers\WalletController;
+use App\Http\Controllers\WalletRechargeController;
 
 
 use App\Http\Controllers\Admin\WalletAdminController;
@@ -98,8 +98,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/transactions', [WalletController::class, 'transactions'])
                 ->name('transactions');
 
-            Route::get('/recharges', [WalletController::class, 'recharges'])
+            Route::get('/recharges', [WalletRechargeController::class, 'index'])
                 ->name('recharges');
+
+            Route::post('/recharges', [WalletRechargeController::class, 'store'])
+                ->name('recharges.store');
 
         });
 });
@@ -179,24 +182,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/quotes/calculate',
         [ShipmentQuoteController::class, 'calculate']
     )->name('quotes.calculate');
-
-});
-
-/*
-|--------------------------------------------------------------------------
-| RECHARGES
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth'])->group(function () {
-
-    Route::get('/recargas',
-        [RechargesController::class, 'index']
-    )->name('recharges.index');
-
-    Route::post('/recargas',
-        [RechargesController::class, 'store']
-    )->name('recharges.store');
 
 });
 

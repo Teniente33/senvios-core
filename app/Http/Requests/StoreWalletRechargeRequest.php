@@ -12,7 +12,7 @@ class StoreWalletRechargeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user() !== null;
     }
 
     /**
@@ -23,7 +23,11 @@ class StoreWalletRechargeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'amount' => ['required', 'numeric', 'min:1', 'max:999999.99'],
+            'method' => ['required', 'string', 'in:spei,transfer,card,cash'],
+            'reference' => ['nullable', 'string', 'max:120'],
+            'receipt_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
     }
 }
