@@ -13,7 +13,19 @@ use App\Http\Controllers\WalletController;
 
 use App\Http\Controllers\Admin\WalletAdminController;
 use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\FinanceTransactionController;
 
+
+
+Route::middleware(['auth', 'role:super-admin'])
+    ->prefix('admin/finance')
+    ->name('admin.finance.')
+    ->group(function () {
+        Route::get('/', [FinanceController::class, 'dashboard'])->name('dashboard');
+        Route::get('/wallets', [FinanceController::class, 'wallets'])->name('wallets');
+        Route::get('/wallets/{wallet}', [FinanceController::class, 'showWallet'])->name('wallets.show');
+        Route::get('/movements', [FinanceTransactionController::class, 'index'])->name('movements');
+    });
 
 
 /*

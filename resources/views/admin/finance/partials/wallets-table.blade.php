@@ -1,91 +1,56 @@
 <div class="card">
+    <div class="card-header">
+        Control global de wallets
+    </div>
 
     <div class="table-responsive">
-
-        <table class="table table-hover">
-
+        <table class="table table-hover align-middle">
             <thead>
-
             <tr>
-
                 <th>ID</th>
                 <th>Usuario</th>
                 <th>Email</th>
                 <th>Saldo</th>
-                <th>Recargado</th>
-                <th>Consumido</th>
+                <th>Total Recargado</th>
+                <th>Total Consumido</th>
                 <th>Última Recarga</th>
-
+                <th>Estado</th>
+                <th>Creada</th>
+                <th></th>
             </tr>
-
             </thead>
 
             <tbody>
-
-            @foreach($wallets as $wallet)
-
+            @forelse($wallets as $wallet)
                 <tr>
-
+                    <td>#{{ $wallet->id }}</td>
+                    <td>{{ $wallet->user?->name ?? 'Sin usuario' }}</td>
+                    <td>{{ $wallet->user?->email ?? '-' }}</td>
+                    <td>${{ number_format($wallet->balance, 2) }}</td>
+                    <td>${{ number_format($wallet->totalCredits(), 2) }}</td>
+                    <td>${{ number_format($wallet->totalDebits(), 2) }}</td>
                     <td>
-                        {{ $wallet->id }}
+                        @php($lastRecharge = $wallet->lastRecharge())
+                        {{ $lastRecharge ? $lastRecharge->created_at->format('d/m/Y H:i') : '-' }}
                     </td>
-
+                    <td>{{ ucfirst($wallet->status) }}</td>
+                    <td>{{ $wallet->created_at?->format('d/m/Y') }}</td>
                     <td>
-                        {{ $wallet->user?->name }}
+                        <a href="{{ route('admin.finance.wallets.show', $wallet) }}" class="btn btn-sm btn-primary">
+                            Ver detalle
+                        </a>
                     </td>
-
-                    <td>
-                        {{ $wallet->user?->email }}
-                    </td>
-
-                    <td>
-                        ${{ number_format(
-                            $wallet->balance,
-                            2
-                        ) }}
-                    </td>
-
-                    <td>
-                        ${{ number_format(
-                            $wallet->total_credits,
-                            2
-                        ) }}
-                    </td>
-
-                    <td>
-                        ${{ number_format(
-                            $wallet->total_debits,
-                            2
-                        ) }}
-                    </td>
-
-                    <td>
-
-                        @if($wallet->last_recharge)
-
-                            {{
-                                $wallet
-                                ->last_recharge
-                                ->created_at
-                                ->format('d/m/Y')
-                            }}
-
-                        @else
-
-                            -
-
-                        @endif
-
-                    </td>
-
                 </tr>
-
-            @endforeach
-
+            @empty
+                <tr>
+                    <td colspan="10">No hay wallets registradas.</td>
+                </tr>
+            @endforelse
             </tbody>
-
         </table>
-
     </div>
+</div>
 
+<div class="mt-3">
+    {{ $wallets->links() }}
 </div>

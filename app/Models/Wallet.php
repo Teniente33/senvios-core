@@ -65,4 +65,33 @@ class Wallet extends Model
             ->first();
     }
 
+    public function totalCredits()
+    {
+        return $this->transactions()
+            ->where('direction', 'credit')
+            ->sum('amount');
+    }
+
+    public function totalDebits()
+    {
+        return $this->transactions()
+            ->where('direction', 'debit')
+            ->sum('amount');
+    }
+
+    public function lastRecharge()
+    {
+        return $this->transactions()
+            ->where('type', 'recharge')
+            ->latest()
+            ->first();
+    }
+
+    public function lastMovement()
+    {
+        return $this->transactions()
+            ->latest()
+            ->first();
+    }
+
 }

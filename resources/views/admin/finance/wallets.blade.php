@@ -1,17 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-
     <div class="container-fluid">
 
-        <h1>
-            Wallets
-        </h1>
+        <h1 class="mb-4">Wallets de la Plataforma</h1>
 
-        @include(
-            'admin.finance.partials.wallets-table'
-        )
+        @include('admin.finance.partials.wallets-table')
 
     </div>
-
 @endsection
