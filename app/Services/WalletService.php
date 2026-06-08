@@ -43,4 +43,56 @@ class WalletService
             ]);
         });
     }
+
+    public function debit(
+        Wallet $wallet,
+        float $amount,
+        string $type,
+        ?string $notes = null
+    )
+    {
+        return DB::transaction(function () use (
+            $wallet,
+            $amount,
+            $type,
+            $notes
+        ) {
+
+            if ($wallet->balance < $amount) {
+
+                throw new \Exception(
+                    'Saldo insuficiente'
+                );
+            }
+
+            $before = $wallet->balance;
+
+            $after = $before - $amount;
+
+            $wallet->update([
+                'balance' => $after
+            ]);
+
+            return WalletTransaction::create([
+
+                'wallet_id' => $wallet->id,
+
+                'created_by' => auth()->id(),
+
+                'type' => $type,
+
+                'direction' => 'debit',
+
+                'currency' => $wallet->currency,
+
+                'amount' => $amount,
+
+                'balance_before' => $before,
+
+                'balance_after' => $after,
+
+                'notes' => $notes,
+            ]);
+        });
+    }
 }
