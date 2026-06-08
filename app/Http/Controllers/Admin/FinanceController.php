@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Wallet;
+use App\Services\FinanceAnalyticsService;
+
+class FinanceController extends Controller
+{
+    public function dashboard(
+        FinanceAnalyticsService $analytics
+    )
+    {
+        $stats = $analytics->stats();
+
+        return view(
+            'admin.finance.dashboard',
+            compact('stats')
+        );
+    }
+
+    public function wallets()
+    {
+        $wallets = Wallet::with('user')
+            ->latest()
+            ->paginate(20);
+
+        return view(
+            'admin.finance.wallets',
+            compact('wallets')
+        );
+    }
+}

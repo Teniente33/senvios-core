@@ -11,10 +11,68 @@ use App\Http\Controllers\ShipmentTrackingController;
 use App\Http\Controllers\WalletController;
 
 
+use App\Http\Controllers\Admin\WalletAdminController;
+use App\Http\Controllers\Admin\FinanceController;
 
-Route::get('/wallet', [WalletController::class, 'index'])
-    ->middleware('auth')
-    ->name('wallet.index');
+
+
+/*
+|--------------------------------------------------------------------------
+| FINANCE MANAGEMENT
+|--------------------------------------------------------------------------
+*/
+Route::middleware([
+    'auth',
+    'role:super-admin'
+])
+    ->prefix('admin/finance')
+    ->name('admin.finance.')
+    ->group(function () {
+
+        Route::get(
+            '/',
+            [FinanceController::class, 'dashboard']
+        )->name('dashboard');
+
+        Route::get(
+            '/wallets',
+            [FinanceController::class, 'wallets']
+        )->name('wallets');
+
+    });
+
+/*
+|--------------------------------------------------------------------------
+| WALLET MANAGEMENT
+|--------------------------------------------------------------------------
+*/
+
+
+Route::middleware([
+    'auth',
+    'role:super-admin'
+])
+    ->prefix('admin/wallets')
+    ->name('admin.wallets.')
+    ->group(function () {
+
+        Route::get('/wallet', [WalletController::class, 'index'])
+            ->middleware('auth')
+            ->name('wallet.index');
+
+        Route::get(
+            '/{wallet}',
+            [WalletAdminController::class, 'show']
+        )->name('show');
+
+        Route::get(
+            '/wallets',
+            [FinanceController::class, 'wallets']
+        )->name('wallets');
+    });
+
+
+
 
 Route::middleware(['auth'])->group(function () {
 

@@ -35,5 +35,34 @@ class Wallet extends Model
         return $this->belongsTo(Company::class);
     }
 
+    public function getTotalCreditsAttribute()
+    {
+        return $this->transactions()
+            ->where(
+                'direction',
+                'credit'
+            )
+            ->sum('amount');
+    }
+    public function getTotalDebitsAttribute()
+    {
+        return $this->transactions()
+            ->where(
+                'direction',
+                'debit'
+            )
+            ->sum('amount');
+    }
+
+    public function getLastRechargeAttribute()
+    {
+        return $this->transactions()
+            ->where(
+                'type',
+                'recharge'
+            )
+            ->latest()
+            ->first();
+    }
 
 }

@@ -61,7 +61,7 @@
             <span>Reportes</span>
         </a>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('admin.finance.dashboard') }}"class="side-link">
             <i class="fa-solid fa-users"></i>
             <span>Finanzas</span>
         </a>
