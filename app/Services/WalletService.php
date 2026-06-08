@@ -12,22 +12,27 @@ class WalletService
         Wallet $wallet,
         float $amount,
         string $type,
-        ?string $notes = null
-    )
-    {
+        ?string $notes = null,
+        ?string $reference = null,
+        ?string $method = null,
+        ?array $metadata = null
+    ) {
         return DB::transaction(function () use (
             $wallet,
             $amount,
             $type,
-            $notes
+            $notes,
+            $reference,
+            $method,
+            $metadata
         ) {
+            $wallet->refresh();
 
-            $before = $wallet->balance;
-
+            $before = (float) $wallet->balance;
             $after = $before + $amount;
 
             $wallet->update([
-                'balance' => $after
+                'balance' => $after,
             ]);
 
             return WalletTransaction::create([
@@ -35,11 +40,14 @@ class WalletService
                 'created_by' => auth()->id(),
                 'type' => $type,
                 'direction' => 'credit',
-                'currency'  => $wallet->currency,
+                'currency' => $wallet->currency,
+                'method' => $method,
+                'reference' => $reference,
                 'amount' => $amount,
                 'balance_before' => $before,
                 'balance_after' => $after,
                 'notes' => $notes,
+                'metadata' => $metadata,
             ]);
         });
     }
@@ -48,50 +56,48 @@ class WalletService
         Wallet $wallet,
         float $amount,
         string $type,
-        ?string $notes = null
-    )
-    {
+        ?string $notes = null,
+        ?string $reference = null,
+        ?string $method = null,
+        ?array $metadata = null
+    ) {
         return DB::transaction(function () use (
             $wallet,
             $amount,
             $type,
-            $notes
+            $notes,
+            $reference,
+            $method,
+            $metadata
         ) {
+            $wallet->refresh();
 
-            if ($wallet->balance < $amount) {
-
+            if ((float) $wallet->balance < $amount) {
                 throw new \Exception(
                     'Saldo insuficiente'
                 );
             }
 
-            $before = $wallet->balance;
-
+            $before = (float) $wallet->balance;
             $after = $before - $amount;
 
             $wallet->update([
-                'balance' => $after
+                'balance' => $after,
             ]);
 
             return WalletTransaction::create([
-
                 'wallet_id' => $wallet->id,
-
                 'created_by' => auth()->id(),
-
                 'type' => $type,
-
                 'direction' => 'debit',
-
                 'currency' => $wallet->currency,
-
+                'method' => $method,
+                'reference' => $reference,
                 'amount' => $amount,
-
                 'balance_before' => $before,
-
                 'balance_after' => $after,
-
                 'notes' => $notes,
+                'metadata' => $metadata,
             ]);
         });
     }
