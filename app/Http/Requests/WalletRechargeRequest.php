@@ -1,29 +1,30 @@
-<?php
-
-namespace App\Http\Requests;
-
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
-
-class WalletRechargeRequest extends FormRequest
+public function rules(): array
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
+return [
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
-    public function rules(): array
-    {
-        return [
-            //
-        ];
-    }
+'amount' => [
+'required',
+'numeric',
+'min:100'
+],
+
+'reference' => [
+'nullable',
+'string',
+'max:255'
+],
+
+'receipt_file' => [
+'nullable',
+'file',
+'mimes:jpg,jpeg,png,pdf',
+'max:5120'
+],
+
+'notes' => [
+'nullable',
+'string'
+]
+
+];
 }

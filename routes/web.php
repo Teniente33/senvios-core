@@ -2,110 +2,20 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
-
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
-
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WalletRechargeController;
-
-
-use App\Http\Controllers\Admin\WalletAdminController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\FinanceTransactionController;
-
-
-
-Route::middleware(['auth', 'role:super-admin'])
-    ->prefix('admin/finance')
-    ->name('admin.finance.')
-    ->group(function () {
-        Route::get('/', [FinanceController::class, 'dashboard'])->name('dashboard');
-        Route::get('/wallets', [FinanceController::class, 'wallets'])->name('wallets');
-        Route::get('/wallets/{wallet}', [FinanceController::class, 'showWallet'])->name('wallets.show');
-        Route::get('/movements', [FinanceTransactionController::class, 'index'])->name('movements');
-    });
-
+use App\Http\Controllers\Admin\FinanceRechargeController;
 
 /*
 |--------------------------------------------------------------------------
-| FINANCE MANAGEMENT
+| PUBLIC
 |--------------------------------------------------------------------------
 */
-Route::middleware([
-    'auth',
-    'role:super-admin'
-])
-    ->prefix('admin/finance')
-    ->name('admin.finance.')
-    ->group(function () {
-
-        Route::get(
-            '/',
-            [FinanceController::class, 'dashboard']
-        )->name('dashboard');
-
-        Route::get(
-            '/wallets',
-            [FinanceController::class, 'wallets']
-        )->name('wallets');
-
-    });
-
-/*
-|--------------------------------------------------------------------------
-| WALLET MANAGEMENT
-|--------------------------------------------------------------------------
-*/
-
-
-Route::middleware([
-    'auth',
-    'role:super-admin'
-])
-    ->prefix('admin/wallets')
-    ->name('admin.wallets.')
-    ->group(function () {
-
-        Route::get('/wallet', [WalletController::class, 'index'])
-            ->middleware('auth')
-            ->name('wallet.index');
-
-        Route::get(
-            '/{wallet}',
-            [WalletAdminController::class, 'show']
-        )->name('show');
-
-        Route::get(
-            '/wallets',
-            [FinanceController::class, 'wallets']
-        )->name('wallets');
-    });
-
-
-
-
-Route::middleware(['auth'])->group(function () {
-
-    Route::prefix('wallet')
-        ->name('wallet.')
-        ->group(function () {
-
-            Route::get('/', [WalletController::class, 'index'])
-                ->name('index');
-
-            Route::get('/transactions', [WalletController::class, 'transactions'])
-                ->name('transactions');
-
-            Route::get('/recharges', [WalletRechargeController::class, 'index'])
-                ->name('recharges');
-
-            Route::post('/recharges', [WalletRechargeController::class, 'store'])
-                ->name('recharges.store');
-
-        });
-});
 
 Route::get('/', function () {
     return view('welcome');
@@ -117,27 +27,74 @@ Route::get('/', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/whoami', function () {
-
-    if (!auth()->check()) {
-        return 'No autenticado';
-    }
-
-    return [
-        'id'    => auth()->user()->id,
-        'email' => auth()->user()->email,
-        'roles' => auth()->user()->getRoleNames(),
-    ];
-
-});
-
 Route::middleware(['auth', 'verified'])->group(function () {
-
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
-
 });
+
+/*
+|--------------------------------------------------------------------------
+| FINANZAS - SUPER ADMIN
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:super-admin'])
+    ->prefix('admin/finance')
+    ->name('admin.finance.')
+    ->group(function () {
+
+        Route::get('/', [FinanceController::class, 'dashboard'])
+            ->name('dashboard');
+
+        Route::get('/wallets', [FinanceController::class, 'wallets'])
+            ->name('wallets');
+
+        Route::get('/wallets/{wallet}', [FinanceController::class, 'showWallet'])
+            ->name('wallets.show');
+
+        Route::get('/movements', [FinanceTransactionController::class, 'index'])
+            ->name('movements');
+
+        Route::get('/recharges', [FinanceRechargeController::class, 'index'])
+            ->name('recharges.index');
+
+        Route::get('/recharges/{recharge}', [FinanceRechargeController::class, 'show'])
+            ->name('recharges.show');
+
+        Route::post('/recharges/{recharge}/approve', [FinanceRechargeController::class, 'approve'])
+            ->name('recharges.approve');
+
+        Route::post('/recharges/{recharge}/reject', [FinanceRechargeController::class, 'reject'])
+            ->name('recharges.reject');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| MI WALLET - USUARIO
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])
+    ->prefix('wallet')
+    ->name('wallet.')
+    ->group(function () {
+
+        Route::get('/', [WalletController::class, 'index'])
+            ->name('index');
+
+        Route::get('/transactions', [WalletController::class, 'transactions'])
+            ->name('transactions');
+
+        Route::get('/recharges', [WalletRechargeController::class, 'index'])
+            ->name('recharges.index');
+
+        Route::get('/recharges/create', [WalletRechargeController::class, 'create'])
+            ->name('recharges.create');
+
+        Route::post('/recharges', [WalletRechargeController::class, 'store'])
+            ->name('recharges.store');
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -146,17 +103,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 */
 
 Route::middleware(['auth'])->group(function () {
-
-
-
-    Route::middleware(['auth'])->group(function () {
-
-        Route::resource(
-            'shipments',
-            ShipmentController::class
-        );
-
-    });
+    Route::resource('shipments', ShipmentController::class);
 });
 
 /*
@@ -167,22 +114,12 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
-    Route::post('/quotes/calculate',
-        [ShipmentQuoteController::class, 'calculate']
-    )->name('quotes.calculate');
-
-});
-
-Route::middleware(['auth'])->group(function () {
-
     Route::get('/quotes/create', function () {
         return view('quotes.create');
     })->name('quotes.create');
 
-    Route::post('/quotes/calculate',
-        [ShipmentQuoteController::class, 'calculate']
-    )->name('quotes.calculate');
-
+    Route::post('/quotes/calculate', [ShipmentQuoteController::class, 'calculate'])
+        ->name('quotes.calculate');
 });
 
 /*
@@ -193,30 +130,30 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/tracking',
-        [ShipmentTrackingController::class, 'index']
-    )->name('tracking.index');
+    Route::get('/tracking', [ShipmentTrackingController::class, 'index'])
+        ->name('tracking.index');
 
-    Route::post('/tracking/search',
-        [ShipmentTrackingController::class, 'search']
-    )->name('tracking.search');
-
+    Route::post('/tracking/search', [ShipmentTrackingController::class, 'search'])
+        ->name('tracking.search');
 });
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN
+| DEBUG TEMPORAL
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:super-admin'])
-    ->group(function () {
+Route::get('/whoami', function () {
+    if (! auth()->check()) {
+        return 'No autenticado';
+    }
 
-        Route::get('/dasboard', function () {
-            return view('dashboards.admin');
-        });
-
-    });
+    return [
+        'id' => auth()->user()->id,
+        'email' => auth()->user()->email,
+        'roles' => auth()->user()->getRoleNames(),
+    ];
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -226,18 +163,14 @@ Route::middleware(['auth', 'role:super-admin'])
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/profile',
-        [ProfileController::class, 'edit']
-    )->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
-    Route::patch('/profile',
-        [ProfileController::class, 'update']
-    )->name('profile.update');
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
-    Route::delete('/profile',
-        [ProfileController::class, 'destroy']
-    )->name('profile.destroy');
-
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

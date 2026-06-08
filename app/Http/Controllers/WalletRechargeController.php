@@ -2,81 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreWalletRechargeRequest;
-use App\Models\Wallet;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Str;
-use Illuminate\View\View;
+use App\Http\Requests\WalletRechargeRequest;
+use App\Models\WalletRecharge;
+use Illuminate\Http\Request;
 
 class WalletRechargeController extends Controller
 {
-    public function index(): View
+    public function index()
     {
-        $wallet = $this->walletFor(auth()->user());
-
-        $recharges = $wallet->recharges()
+        $recharges = auth()
+            ->user()
+            ->recharges()
             ->latest()
-            ->paginate(10);
+            ->paginate(20);
 
-        return view('wallet.recharges', [
-            'wallet' => $wallet,
-            'recharges' => $recharges,
-            'methods' => $this->methods(),
-        ]);
-    }
-
-    public function store(StoreWalletRechargeRequest $request): RedirectResponse
-    {
-        $wallet = $this->walletFor($request->user());
-        $validated = $request->validated();
-
-        if ($request->hasFile('receipt_file')) {
-            $validated['receipt_file'] = $request
-                ->file('receipt_file')
-                ->store('wallet-recharges', 'public');
-        }
-
-        $wallet->recharges()->create([
-            'user_id' => $request->user()->id,
-            'amount' => $validated['amount'],
-            'method' => $validated['method'],
-            'reference' => $validated['reference'] ?? null,
-            'receipt_file' => $validated['receipt_file'] ?? null,
-            'status' => 'pending',
-            'notes' => $validated['notes'] ?? null,
-        ]);
-
-        return redirect()
-            ->route('wallet.recharges')
-            ->with('status', 'Solicitud de recarga enviada para revision.');
-    }
-
-    private function walletFor($user): Wallet
-    {
-        return Wallet::firstOrCreate(
-            ['user_id' => $user->id],
-            [
-                'wallet_number' => $this->walletNumber($user->id),
-                'name' => 'Wallet '.$user->name,
-                'currency' => 'MXN',
-                'balance' => 0,
-                'status' => 'active',
-            ]
+        return view(
+            'wallet.recharges.index',
+            compact('recharges')
         );
     }
 
-    private function walletNumber(int $userId): string
+    public function create()
     {
-        return 'WALLET-'.str_pad((string) $userId, 6, '0', STR_PAD_LEFT);
+        return view(
+            'wallet.recharges.create'
+        );
     }
 
-    private function methods(): array
+    public function store(
+        WalletRechargeRequest $request
+    )
     {
-        return [
-            'spei' => 'SPEI',
-            'transfer' => 'Transferencia',
-            'card' => 'Tarjeta',
-            'cash' => 'Efectivo',
-        ];
+        $user = auth()->user();
+
+        $receiptFile = null;
+
+        if (
+            $request->hasFile(
+                'receipt_file'
+            )
+        ) {
+            $receiptFile = $request
+                ->file('receipt_file')
+                ->store(
+                    'wallet-recharges',
+                    'public'
+                );
+        }
+
+        WalletRecharge::create([
+
+            'wallet_id' =>
+                $user->wallet->id,
+
+            'user_id' =>
+                $user->id,
+
+            'amount' =>
+                $request->amount,
+
+            'method' =>
+                'spei',
+
+            'reference' =>
+                $request->reference,
+
+            'receipt_file' =>
+                $receiptFile,
+
+            'status' =>
+                'pending',
+
+            'notes' =>
+                $request->notes
+
+        ]);
+
+        return redirect()
+            ->route(
+                'wallet.recharges.index'
+            )
+            ->with(
+                'success',
+                'Solicitud enviada correctamente'
+            );
     }
 }
