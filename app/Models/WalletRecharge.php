@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class WalletRecharge extends Model
 {
     protected $fillable = [
-
+        'recharge_number',
         'wallet_id',
         'user_id',
         'amount',

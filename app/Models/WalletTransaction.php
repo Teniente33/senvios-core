@@ -15,10 +15,11 @@ class WalletTransaction extends Model
         'amount',
         'balance_before',
         'balance_after',
-        'reference_type',
-        'reference_id',
-        'description',
-        'metadata'
+        'currency',
+        'method',
+        'reference',
+        'notes',
+        'metadata',
     ];
 
     protected $casts = [
