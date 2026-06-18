@@ -944,7 +944,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 // ══════════════════════════════════════════════════════════════════════════
 const SENVIOS = {
   csrfToken:      '{{ csrf_token() }}',
-  quotesEndpoint: '{{ route("quotations.calculate") }}',
+  quotesEndpoint: '{{ route("quotes.calculate") }}',
   shipmentsUrl:   '{{ route("shipments.create") }}',
 
   // Perfil del usuario autenticado (desde pricing_profiles JSON)
@@ -1245,8 +1245,24 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
     // ─────────────────────────────────────────────────────────────────────
 
     // ── MOCK: simula latencia de API ─────────────────────────────────────
-    await new Promise(r => setTimeout(r, 800));
-    const quotes = MOCK_QUOTES;
+      const formData = new FormData(this);
+
+      const res = await fetch(SENVIOS.quotesEndpoint, {
+          method: 'POST',
+          headers: {
+              'X-CSRF-TOKEN': SENVIOS.csrfToken,
+              'Accept': 'application/json',
+          },
+          body: formData,
+      });
+
+      if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      const quotes = data.results || [];
     // ─────────────────────────────────────────────────────────────────────
 
     showResultSections();

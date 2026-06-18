@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Quote extends Model
 {
+    public function results()
+    {
+        return $this->hasMany(
+            QuoteResult::class
+        );
+    }
     protected $fillable = [
 
         'quote_number',

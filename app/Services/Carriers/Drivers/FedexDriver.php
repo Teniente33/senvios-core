@@ -2,33 +2,28 @@
 
 namespace App\Services\Carriers\Drivers;
 
+use App\DTOs\QuoteResultDTO;
 use App\Services\Carriers\Contracts\CarrierInterface;
-use App\Services\Carriers\DTOs\QuoteResultDTO;
 
 class FedExDriver implements CarrierInterface
 {
     public function quote(array $payload): array
     {
         return [
-
             new QuoteResultDTO(
-
+                carrierId: 3,
                 carrier: 'FedEx',
-
+                providerId: null,
+                provider: 'Direct',
+                serviceCode: 'PRIORITY_OVERNIGHT',
                 service: 'Priority Overnight',
-
-                price: 490,
-
-                delivery_time: '24h',
-
-                delivery_type: 'Express',
-
+                cost: 490,
+                salePrice: 0,
+                deliveryDays: 1,
+                currency: 'MXN',
                 badge: 'Premium',
-
                 logo: 'fedex.png'
-
-            )
-
+            ),
         ];
     }
 
