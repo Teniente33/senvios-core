@@ -13,7 +13,9 @@ class ShipmentQuoteController extends Controller
         Request $request,
         QuoteAggregatorService $aggregator,
         QuotePersistenceService $persistence
-    ) {
+    )
+
+    {
 
         $quoteRequest = new QuoteRequestDTO(
 
@@ -74,7 +76,24 @@ class ShipmentQuoteController extends Controller
 
                     'badgeType' => 'best',
 
-                    'logoClass' => 'logo-fedex',
+                    'logoClass' => match (strtolower($quoteResult->carrier)) {
+
+                        'fedex'         => 'logo-fedex',
+
+                        'dhl'           => 'logo-dhl',
+
+                        'ups'           => 'logo-ups',
+
+                        'estafeta'      => 'logo-estafeta',
+
+                        'redpack'       => 'logo-redpack',
+
+                        'paquetexpress' => 'logo-paq',
+
+                        '123vuela'      => 'logo-vuela',
+
+                        default         => 'logo-vuela',
+                    },
                 ];
             })
             ->values();

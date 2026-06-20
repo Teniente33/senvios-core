@@ -11,6 +11,144 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
+    .cp-colony{
+        cursor:pointer;
+        border:none;
+        transition:.2s;
+    }
+
+    .cp-colony:hover{
+        transform:translateY(-1px);
+    }
+
+    .cp-colony.active{
+        background:#4caf22;
+        color:#fff;
+    }
+    .package-builder{
+        display:flex;
+        gap:20px;
+        align-items:center;
+
+        border:1px solid #e5e7eb;
+
+        border-radius:16px;
+
+        padding:20px;
+
+        margin-top:20px;
+    }
+
+    .package-left{
+        width:340px;
+    }
+
+    .package-select{
+        width:100%;
+    }
+
+    .package-divider{
+        width:1px;
+        align-self:stretch;
+        background:#e5e7eb;
+    }
+
+    .dimensions-grid{
+        flex:1;
+
+        display:grid;
+
+        grid-template-columns:
+        repeat(5,1fr);
+
+        gap:15px;
+    }
+
+    .dimension-item{
+        position:relative;
+    }
+
+    .dimension-item span{
+
+        position:absolute;
+
+        right:12px;
+
+        bottom:14px;
+
+        color:#64748b;
+
+        font-size:12px;
+    }
+
+    .quote-toolbar{
+
+        display:flex;
+
+        justify-content:space-between;
+
+        align-items:center;
+
+        margin-top:18px;
+    }
+
+    .quote-metrics{
+
+        display:flex;
+
+        gap:20px;
+
+        align-items:center;
+    }
+
+    .billable-pill{
+
+        background:#ede9fe;
+
+        color:#4f46e5;
+
+        padding:8px 14px;
+
+        border-radius:999px;
+
+        font-weight:700;
+    }
+
+    .btn-add-package{
+
+        border:1px solid #dbe2ec;
+
+        background:white;
+
+        padding:10px 16px;
+
+        border-radius:10px;
+    }
+
+    .btn-cotizar{
+
+        background:#4ade80;
+
+        color:white;
+
+        border:none;
+
+        padding:14px 24px;
+
+        border-radius:12px;
+
+        font-weight:700;
+    }
+    .main-content{
+        margin-left:260px;
+        min-height:100vh;
+    }
+
+    @media(max-width:1200px){
+        .main-content{
+            margin-left:0;
+        }
+    }
 /* ══════════════════════════════════════════════════════════════════
    SENVIOS · MOTOR DE COTIZACIÓN · create.blade.php
    ══════════════════════════════════════════════════════════════════ */
@@ -651,6 +789,10 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 </head>
 <body>
 
+<x-sidebar />
+
+<div class="main-content">
+
 {{-- ══════════════════════════════════════════════════════════════
      TOPBAR
      ══════════════════════════════════════════════════════════════ --}}
@@ -802,36 +944,193 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
           <div class="cp-colonies" id="destination_colonies"></div>
         </div>
 
-      </div>{{-- /location-grid --}}
-
-      <div class="package-grid">
-        <div>
-          <label>Largo (cm)</label>
-          <input id="length" name="length" type="number" value="30" min="1" max="270">
-        </div>
-        <div>
-          <label>Ancho (cm)</label>
-          <input id="width" name="width" type="number" value="20" min="1" max="270">
-        </div>
-        <div>
-          <label>Altura (cm)</label>
-          <input id="height" name="height" type="number" value="15" min="1" max="270">
-        </div>
-        <div>
-          <label>Peso (kg)</label>
-          <input id="weight" name="weight" type="number" value="5" min="0.1" max="500" step="0.1">
-        </div>
-        <div>
-          <label>Valor declarado</label>
-          <input id="declared_value" name="declared_value" type="number" value="200" min="0">
-        </div>
-        <div class="action-cell">
-          <button type="submit" id="btnCotizar">
-            <i class="fa-solid fa-calculator"></i>
-            Cotizar
-          </button>
-        </div>
       </div>
+
+        {{-- /location-grid --}}
+
+        {{-- PAQUETE + DIMENSIONES --}}
+        <div class="package-builder">
+
+            <div class="package-left">
+
+                <label>Paquete</label>
+
+                <select
+                    name="shipment_type"
+                    id="shipment_type"
+                    class="package-select"
+                >
+                    <option value="package">
+                        Caja de cartón
+                    </option>
+
+                    <option value="document">
+                        Documento
+                    </option>
+
+                    <option value="envelope">
+                        Sobre
+                    </option>
+
+                    <option value="pallet">
+                        Tarima
+                    </option>
+
+                    <option value="international">
+                        Internacional
+                    </option>
+
+                    <option value="ltl">
+                        Carga Consolidada LTL
+                    </option>
+
+                    <option value="air_cargo">
+                        Carga Aérea
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="package-divider"></div>
+
+            <div class="dimensions-grid">
+
+                <div class="dimension-item">
+                    <label>Largo</label>
+
+                    <input
+                        id="length"
+                        name="length"
+                        type="number"
+                        value="30"
+                        min="1"
+                        max="270"
+                    >
+
+                    <span>cm</span>
+                </div>
+
+                <div class="dimension-item">
+
+                    <label>Ancho</label>
+
+                    <input
+                        id="width"
+                        name="width"
+                        type="number"
+                        value="20"
+                        min="1"
+                        max="270"
+                    >
+
+                    <span>cm</span>
+
+                </div>
+
+                <div class="dimension-item">
+
+                    <label>Alto</label>
+
+                    <input
+                        id="height"
+                        name="height"
+                        type="number"
+                        value="15"
+                        min="1"
+                        max="270"
+                    >
+
+                    <span>cm</span>
+
+                </div>
+
+                <div class="dimension-item">
+
+                    <label>Peso</label>
+
+                    <input
+                        id="weight"
+                        name="weight"
+                        type="number"
+                        value="5"
+                        min="0.1"
+                        max="500"
+                        step="0.1"
+                    >
+
+                    <span>kg</span>
+
+                </div>
+
+                <div class="dimension-item">
+
+                    <label>Valor declarado</label>
+
+                    <input
+                        id="declared_value"
+                        name="declared_value"
+                        type="number"
+                        value="200"
+                        min="0"
+                    >
+
+                    <span>MXN</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {{-- FOOTER --}}
+        <div class="quote-toolbar">
+
+            <button
+                type="button"
+                class="btn-add-package"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Agregar paquete
+            </button>
+
+            <div class="quote-metrics">
+
+        <span>
+            Peso masa:
+            <strong id="massWeight">
+                5 kg
+            </strong>
+        </span>
+
+                <span>
+            Peso volumétrico:
+            <strong id="volumetricWeight">
+                1.8 kg
+            </strong>
+        </span>
+
+                <span class="billable-pill">
+
+            Peso a cotizar:
+
+            <strong id="billableWeight">
+                5 kg
+            </strong>
+
+        </span>
+
+            </div>
+
+            <button
+                type="submit"
+                id="btnCotizar"
+                class="btn-cotizar"
+            >
+                <i class="fa-solid fa-calculator"></i>
+                Cotizar envío
+            </button>
+
+        </div>
 
     </form>
   </section>
@@ -1204,15 +1503,146 @@ function sortQuotes(type, source) {
   });
   renderQuotes(items);
 }
-
-// ── Crear envío ──────────────────────────────────────────────────────────
 function createShipment(quote) {
-  selectedQuote = { ...quote, created_at: new Date().toISOString() };
-  showToast(`Envío creado: ${quote.carrier} — ${quote.service}`);
-  // En producción:
-  // window.location.href = `${SENVIOS.shipmentsUrl}?quote_ulid=${quote.ulid}`;
-}
 
+    const volumetricWeight =
+        (
+            parseFloat(
+                document.getElementById('length').value || 0
+            )
+            *
+            parseFloat(
+                document.getElementById('width').value || 0
+            )
+            *
+            parseFloat(
+                document.getElementById('height').value || 0
+            )
+        )
+        / 5000;
+
+    const billableWeight =
+        Math.max(
+            parseFloat(
+                document.getElementById('weight').value || 0
+            ),
+            volumetricWeight
+        );
+
+    const params = new URLSearchParams({
+
+        quote_id:
+            quote.quote_id ?? '',
+
+        quote_number:
+            quote.quote_number ?? '',
+
+        carrier:
+            quote.carrier ?? '',
+
+        provider:
+            quote.provider ?? '',
+
+        service:
+            quote.service ?? '',
+
+        service_code:
+            quote.service_code ?? '',
+
+        price:
+            quote.price ?? '',
+
+        cost:
+            quote.cost ?? '',
+
+        eta:
+            quote.eta ?? '',
+
+        eta_hours:
+            quote.eta_hours ?? '',
+
+        currency:
+            quote.currency ?? 'MXN',
+
+        weight:
+        document.getElementById('weight').value,
+
+        length:
+        document.getElementById('length').value,
+
+        width:
+        document.getElementById('width').value,
+
+        height:
+        document.getElementById('height').value,
+
+        declared_value:
+        document.getElementById('declared_value').value,
+
+        origin_zip:
+        document.getElementById('origin_zip').value,
+
+        destination_zip:
+        document.getElementById('destination_zip').value,
+
+        origin_country:
+        document.getElementById('origin_country').value,
+
+        destination_country:
+        document.getElementById('destination_country').value,
+
+        volumetric_weight:
+        volumetricWeight,
+
+        billable_weight:
+        billableWeight
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | ORIGEN
+    |--------------------------------------------------------------------------
+    */
+
+    params.append(
+        'origin_colony',
+        window.selectedOriginColony || ''
+    );
+
+    params.append(
+        'origin_city',
+        window.selectedOriginCity || ''
+    );
+
+    params.append(
+        'origin_state',
+        window.selectedOriginState || ''
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | DESTINO
+    |--------------------------------------------------------------------------
+    */
+
+    params.append(
+        'destination_colony',
+        window.selectedDestinationColony || ''
+    );
+
+    params.append(
+        'destination_city',
+        window.selectedDestinationCity || ''
+    );
+
+    params.append(
+        'destination_state',
+        window.selectedDestinationState || ''
+    );
+
+    window.location.href =
+        `${SENVIOS.shipmentsUrl}?${params.toString()}`;
+}
 // ── Mostrar secciones de resultados ─────────────────────────────────────
 function showResultSections() {
   ['resultToolbar','quoteMetrics','quickFilters','compareBox'].forEach(id => {
@@ -1257,12 +1687,46 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
       });
 
       if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+
+          const errorText = await res.text();
+
+          console.error(errorText);
+
+          throw new Error(errorText);
       }
 
       const data = await res.json();
 
       const quotes = data.results || [];
+
+      const realWeight =
+          parseFloat(
+              document.getElementById('weight').value || 0
+          );
+
+      const length =
+          parseFloat(
+              document.getElementById('length').value || 0
+          );
+
+      const width =
+          parseFloat(
+              document.getElementById('width').value || 0
+          );
+
+      const height =
+          parseFloat(
+              document.getElementById('height').value || 0
+          );
+
+      const volumetricWeight =
+          (length * width * height) / 5000;
+
+      const billableWeight =
+          Math.max(
+              realWeight,
+              volumetricWeight
+          );
     // ─────────────────────────────────────────────────────────────────────
 
     showResultSections();
@@ -1411,13 +1875,76 @@ const PostalLookup = (() => {
     span.textContent = text;
   }
 
-  function setColonies(prefix, colonias) {
-    const el = document.getElementById(`${prefix}_colonies`);
-    if (!colonias?.length) { el.innerHTML = ''; return; }
-    el.innerHTML = colonias
-      .map(c => `<span class="cp-colony" title="${c}">${c}</span>`)
-      .join('');
-  }
+    function setColonies(prefix, colonias, city = '', state = '') {
+
+        const el =
+            document.getElementById(
+                `${prefix}_colonies`
+            );
+
+        if (!colonias?.length) {
+
+            el.innerHTML = '';
+
+            return;
+        }
+
+        el.innerHTML = colonias.map(colony => {
+
+            return `
+            <button
+                type="button"
+                class="cp-colony"
+                data-prefix="${prefix}"
+                data-colony="${colony}"
+                data-city="${city}"
+                data-state="${state}"
+            >
+                ${colony}
+            </button>
+        `;
+
+        }).join('');
+
+        el.querySelectorAll('.cp-colony')
+            .forEach(btn => {
+
+                btn.addEventListener('click', () => {
+
+                    if (prefix === 'origin') {
+
+                        window.selectedOriginColony =
+                            btn.dataset.colony;
+
+                        window.selectedOriginCity =
+                            btn.dataset.city;
+
+                        window.selectedOriginState =
+                            btn.dataset.state;
+
+                    } else {
+
+                        window.selectedDestinationColony =
+                            btn.dataset.colony;
+
+                        window.selectedDestinationCity =
+                            btn.dataset.city;
+
+                        window.selectedDestinationState =
+                            btn.dataset.state;
+
+                    }
+
+                    el.querySelectorAll('.cp-colony')
+                        .forEach(c =>
+                            c.classList.remove('active')
+                        );
+
+                    btn.classList.add('active');
+                });
+
+            });
+    }
 
   function attachInput(zipId, countryId, prefix) {
     const zipInput = document.getElementById(zipId);
@@ -1432,7 +1959,12 @@ const PostalLookup = (() => {
       try {
         const result = await lookup(cp, country);
         setStatus(prefix, 'ok', `✓ ${result.label}`);
-        setColonies(prefix, result.colonias);
+          setColonies(
+              prefix,
+              result.colonias,
+              result.city,
+              result.state
+          );
       } catch (err) {
         const msg = err.message === 'empty' ? '' : err.message;
         setStatus(prefix, 'error', msg ? `⚠ ${msg}` : 'CP no encontrado');
@@ -1618,6 +2150,70 @@ const FX = (() => {
 
 FX.load();
 
+
 </script>
+
+
+</div>
+
 </body>
 </html>
+<script>
+    function calculateVolumetricWeight(){
+
+        const l =
+            parseFloat(
+                document.getElementById('length').value || 0
+            );
+
+        const w =
+            parseFloat(
+                document.getElementById('width').value || 0
+            );
+
+        const h =
+            parseFloat(
+                document.getElementById('height').value || 0
+            );
+
+        const realWeight =
+            parseFloat(
+                document.getElementById('weight').value || 0
+            );
+
+        const volumetric =
+            (l * w * h) / 5000;
+
+        const billable =
+            Math.max(realWeight, volumetric);
+
+        document.getElementById(
+            'massWeight'
+        ).innerText =
+            realWeight.toFixed(2) + ' kg';
+
+        document.getElementById(
+            'volumetricWeight'
+        ).innerText =
+            volumetric.toFixed(2) + ' kg';
+
+        document.getElementById(
+            'billableWeight'
+        ).innerText =
+            billable.toFixed(2) + ' kg';
+    }
+
+    ['length','width','height','weight']
+        .forEach(id => {
+
+            document
+                .getElementById(id)
+                .addEventListener(
+                    'input',
+                    calculateVolumetricWeight
+                );
+
+        });
+
+    calculateVolumetricWeight();
+</script>

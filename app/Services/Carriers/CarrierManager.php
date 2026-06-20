@@ -2,6 +2,7 @@
 
 namespace App\Services\Carriers;
 
+use App\DTOs\QuoteRequestDTO;
 use App\Services\Carriers\Drivers\ZRDriver;
 use App\Services\Carriers\Drivers\FedExDriver;
 
@@ -14,42 +15,39 @@ class CarrierManager
         $this->drivers = [
 
             new ZRDriver(),
+
             new FedExDriver(),
 
         ];
     }
 
-    public function quote(array $payload): array
-    {
+    public function quote(
+        QuoteRequestDTO $request
+    ): array {
+
         $results = [];
 
         foreach ($this->drivers as $driver) {
 
             try {
 
-                $quotes = $driver->quote($payload);
+                $quotes =
+                    $driver->quote($request);
 
-                $results = array_merge($results, $quotes);
+                $results = array_merge(
+                    $results,
+                    $quotes
+                );
 
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
 
-                logger()->error($e->getMessage());
-
+                logger()->error(
+                    '[CarrierManager] ' .
+                    $e->getMessage()
+                );
             }
-
         }
 
-        return $this->sortQuotes($results);
-    }
-
-    protected function sortQuotes(array $quotes): array
-    {
-        usort($quotes, function ($a, $b) {
-
-            return $a->cost <=> $b->cost;
-
-        });
-
-        return $quotes;
+        return $results;
     }
 }

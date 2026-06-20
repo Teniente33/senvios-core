@@ -133,25 +133,28 @@
                                 <input type="text">
                             </div>
 
-                            <div>
-                                <label>Colonia</label>
-                                <input type="text">
-                            </div>
+                            <label>Colonia</label>
 
                             <div>
                                 <label>Código Postal</label>
-                                <input type="text">
+                                <input type="text" value="{{ request('origin_zip') }}">
                             </div>
 
-                            <div>
-                                <label>Ciudad / Municipio</label>
-                                <input type="text">
-                            </div>
+                            <label>Ciudad / Municipio</label>
 
-                            <div>
-                                <label>Estado</label>
-                                <input type="text">
-                            </div>
+                            <input
+                                type="text"
+                                name="receiver_city"
+                                value="{{ request('destination_city') }}"
+                            >
+
+                            <label>Estado</label>
+
+                            <input
+                                type="text"
+                                name="receiver_state"
+                                value="{{ request('destination_state') }}"
+                            >
 
                             <div>
                                 <label>País</label>
@@ -248,23 +251,34 @@
 
                             <div>
                                 <label>Colonia</label>
-                                <input type="text">
+
+                                <input
+                                    type="text"
+                                    name="sender_colony"
+                                    value="{{ request('origin_colony') }}"
+                                >
                             </div>
 
                             <div>
                                 <label>Código Postal</label>
-                                <input type="text">
+                                <input type="text" value="{{ request('destination_zip') }}">
                             </div>
 
-                            <div>
-                                <label>Ciudad / Municipio</label>
-                                <input type="text">
-                            </div>
+                            <label>Ciudad / Municipio</label>
 
-                            <div>
-                                <label>Estado</label>
-                                <input type="text">
-                            </div>
+                            <input
+                                type="text"
+                                name="sender_city"
+                                value="{{ request('origin_city') }}"
+                            >
+
+                            <label>Estado</label>
+
+                            <input
+                                type="text"
+                                name="sender_state"
+                                value="{{ request('origin_state') }}"
+                            >
 
                             <div>
                                 <label>País</label>
@@ -299,44 +313,148 @@
                         <div>
                             <label>Tipo</label>
 
-                            <select>
-                                <option>Documento</option>
-                                <option>Sobre</option>
-                                <option>Paquete</option>
-                                <option>Carga ligera</option>
-                                <option>Tarima</option>
-                                <option>Otro</option>
+                            <select name="package_type">
+
+                                <option
+                                    value="document"
+                                    {{ request('shipment_type') == 'document' ? 'selected' : '' }}
+                                >
+                                    Documento
+                                </option>
+
+                                <option
+                                    value="envelope"
+                                    {{ request('shipment_type') == 'envelope' ? 'selected' : '' }}
+                                >
+                                    Sobre
+                                </option>
+
+                                <option
+                                    value="package"
+                                    {{ request('shipment_type') == 'package' ? 'selected' : '' }}
+                                >
+                                    Paquete
+                                </option>
+
+                                <option
+                                    value="pallet"
+                                    {{ request('shipment_type') == 'pallet' ? 'selected' : '' }}
+                                >
+                                    Tarima
+                                </option>
+
                             </select>
                         </div>
 
                         <div>
                             <label>Peso kg</label>
-                            <input type="number">
+                            <input
+                                type="number"
+                                name="weight"
+                                value="{{ request('weight') }}"
+                            >
                         </div>
 
                         <div>
                             <label>Largo</label>
-                            <input type="number">
+                            <input
+                                type="number"
+                                name="length"
+                                value="{{ request('length') }}"
+                            >
                         </div>
 
                         <div>
                             <label>Ancho</label>
-                            <input type="number">
+                            <input
+                                type="number"
+                                name="width"
+                                value="{{ request('width') }}"
+                            >
                         </div>
 
                         <div>
                             <label>Altura</label>
-                            <input type="number">
+                            <input
+                                type="number"
+                                name="height"
+                                value="{{ request('height') }}"
+                            >
                         </div>
 
                         <div>
                             <label>Valor declarado</label>
-                            <input type="number">
+                            <input
+                                type="number"
+                                name="declared_value"
+                                value="{{ request('declared_value') }}"
+                            >
                         </div>
 
                     </div>
 
                 </div>
+
+
+
+                @if(isset($quote))
+
+                    <div class="quote-summary">
+
+                        <div class="summary-header">
+
+                            <h4>Cotización Seleccionada</h4>
+
+                        </div>
+
+                        <div class="summary-grid">
+
+
+                            <div>
+                                <span>CP Origen</span>
+                                <strong>{{ request('origin_zip') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>CP Destino</span>
+                                <strong>{{ request('destination_zip') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Peso</span>
+                                <strong>{{ request('weight') }} kg</strong>
+                            </div>
+
+                            <div>
+                                <span>Tipo</span>
+                                <strong>{{ request('shipment_type') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Carrier</span>
+                                <strong>{{ request('carrier') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Proveedor</span>
+                                <strong>{{ request('provider') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Servicio</span>
+                                <strong>{{ request('service') }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Precio</span>
+                                <strong>${{ request('price') }}</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                @endif
 
                 {{-- ACTIONS --}}
                 <div class="shipment-actions">
@@ -365,6 +483,45 @@
 
 @endsection
 <style>
+
+    .quote-summary{
+
+        margin-top:24px;
+
+        border:1px solid #edf2f7;
+
+        border-radius:20px;
+
+        padding:24px;
+
+        background:#fafcff;
+    }
+
+    .summary-grid{
+
+        display:grid;
+
+        grid-template-columns:
+        repeat(4,1fr);
+
+        gap:20px;
+    }
+
+    .summary-grid span{
+
+        display:block;
+
+        color:#64748b;
+
+        font-size:12px;
+    }
+
+    .summary-grid strong{
+
+        font-size:16px;
+
+        color:#081c3a;
+    }
     .page-title{
         font-size:52px;
         font-weight:900;
@@ -455,7 +612,7 @@
         gap:16px;
     }
 
-    PHP ARTISAN SERVE,
+   input,
     select{
         width:100%;
         height:50px;

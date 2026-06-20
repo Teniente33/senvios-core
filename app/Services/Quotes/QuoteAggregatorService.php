@@ -17,22 +17,51 @@ class QuoteAggregatorService
         QuoteRequestDTO $request
     ): array {
 
-        $results = $this->carrierManager->quote([
-            'origin_postal_code'      => $request->originPostalCode,
-            'destination_postal_code' => $request->destinationPostalCode,
-            'weight'                  => $request->weight,
-            'length'                  => $request->length,
-            'width'                   => $request->width,
-            'height'                  => $request->height,
-        ]);
+        $quotes = $this->carrierManager->quote(
+            $request
+        );
 
-        foreach ($results as $result) {
+        /*
+        |--------------------------------------------------------------------------
+        | Temporal
+        |--------------------------------------------------------------------------
+        | Después leeremos de pricing_settings
+        | y rate_tiers
+        */
 
-            $result->salePrice = $this->pricingEngine->calculate(
-                $result->cost
-            );
+        $factor = 1.90;
+
+        $rateTier = 'C';
+
+        $zone = 'E';
+
+        foreach ($quotes as $quote) {
+
+            $pricing =
+                $this->pricingEngine->calculate(
+
+                    carrierCost: $quote->cost,
+
+                    factor: $factor,
+
+                    rateTier: $rateTier,
+
+                    zone: $zone
+                );
+
+            $quote->salePrice =
+                $pricing->total;
+
+            $quote->metadata['pricing'] =
+                $pricing;
         }
 
-        return $results;
+        usort(
+            $quotes,
+            fn($a, $b)
+            => $a->salePrice <=> $b->salePrice
+        );
+
+        return $quotes;
     }
 }

@@ -11,9 +11,17 @@ use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\FinanceTransactionController;
 use App\Http\Controllers\Admin\FinanceRechargeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\QuoteShipmentController;
 
 
 
+
+Route::get(
+    '/quotes/{quote}/create-shipment',
+    [QuoteShipmentController::class, 'create']
+)->name(
+    'quotes.create-shipment'
+);
 /*
 |--------------------------------------------------------------------------
 | NOTIFICATIONS

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Models;
 
@@ -7,9 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 class Shipment extends Model
 {
     protected $fillable = [
+        'quote_id',
+        'quote_number',
+
         'shipment_number',
         'tracking_number',
         'status',
+
+        'carrier',
+        'provider',
+        'service_code',
+        'delivery_days',
+        'carrier_cost',
 
         'sender_name',
         'sender_company',
@@ -51,6 +60,9 @@ class Shipment extends Model
     ];
 
     protected $casts = [
+        'quote_id' => 'integer',
+        'delivery_days' => 'integer',
+        'carrier_cost' => 'decimal:2',
         'weight' => 'decimal:2',
         'length' => 'decimal:2',
         'width' => 'decimal:2',
@@ -64,4 +76,12 @@ class Shipment extends Model
         return $this->shipment_number
             ?? 'SHP-' . now()->format('Ymd') . '-' . str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
     }
+
+    public function quote()
+    {
+        return $this->belongsTo(
+            Quote::class
+        );
+    }
 }
+

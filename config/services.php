@@ -39,4 +39,12 @@ return [
         ],
     ],
 
+    'zr' => [
+
+        'api_key' => env('ZR_API_KEY'),
+
+        'api_url' => env('ZR_API_URL'),
+
+    ],
+
 ];

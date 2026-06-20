@@ -22,9 +22,18 @@ class ShipmentController extends Controller
         );
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('shipments.create');
+        return view(
+            'shipments.create',
+            [
+                'quoteId' => $request->quote,
+                'carrier' => $request->carrier,
+                'provider' => $request->provider,
+                'service' => $request->service,
+                'price' => $request->price,
+            ]
+        );
     }
 
     public function store(
