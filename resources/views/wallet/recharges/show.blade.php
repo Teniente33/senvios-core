@@ -104,7 +104,7 @@
 
                     <p class="muted">Esta página se actualiza sola cuando se confirma la recarga.</p>
 
-                    @if (config('services.stp.mode', 'sandbox') !== 'production' && ! app()->environment('production'))
+                    @if (config('services.stp.mode', 'sandbox') !== 'production')
                         <form method="POST" action="{{ route('wallet.recharges.simulate', $recharge) }}" class="sim-form">
                             @csrf
                             <button type="submit" class="btn-sim">

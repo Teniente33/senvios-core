@@ -55,7 +55,7 @@ class WalletRechargeController extends Controller
     public function simulate(Request $request, WalletRecharge $recharge, WalletService $wallets)
     {
         abort_unless($recharge->user_id === $request->user()->id, 403);
-        abort_if(config('services.stp.mode', 'sandbox') === 'production' || app()->environment('production'), 404);
+        abort_if(config('services.stp.mode', 'sandbox') === 'production', 404);
 
         if ($recharge->isPending()) {
             $wallets->markRechargePaid($recharge, ['simulated' => true]);
