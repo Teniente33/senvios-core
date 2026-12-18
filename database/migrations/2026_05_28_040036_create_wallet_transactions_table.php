@@ -6,20 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('wallet_transactions', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('wallet_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('wallet_recharge_id')->nullable()->constrained('wallet_recharges')->nullOnDelete();
+            $table->unsignedBigInteger('shipment_id')->nullable()->index();
+            $table->string('type');
+            $table->decimal('amount', 12, 2);
+            $table->decimal('balance_after', 12, 2);
+            $table->string('concept');
+            $table->string('reference')->nullable()->unique();
+            $table->json('metadata')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('wallet_transactions');

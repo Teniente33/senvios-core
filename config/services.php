@@ -35,4 +35,31 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | STP (Sistema de Transferencias y Pagos) - Recargas de saldo
+    |--------------------------------------------------------------------------
+    |
+    | El cliente carga saldo prepago por SPEI (transferencia a cuenta STP con
+    | referencia), transferencia bancaria o CoDi. STP avisa el abono por webhook
+    | y se acredita el saldo en la cartera del cliente.
+    | En modo "sandbox" se usa una CLABE de prueba y se puede simular el pago.
+    |
+    */
+
+    'stp' => [
+        'mode' => env('STP_MODE', 'sandbox'),
+        'clabe' => env('STP_CLABE'),
+        'company' => env('STP_COMPANY'),
+        'private_key' => env('STP_PRIVATE_KEY'),
+        'webhook_secret' => env('STP_WEBHOOK_SECRET'),
+        'base_url' => env('STP_BASE_URL'),
+        'create_order_url' => env('STP_CREATE_ORDER_URL'),
+        'codi_url' => env('STP_CODI_URL'),
+        'sandbox_clabe' => env('STP_SANDBOX_CLABE', '646180111812345678'),
+        'payment_ttl_days' => (int) env('STP_PAYMENT_TTL_DAYS', 3),
+        'min_recharge' => (float) env('STP_MIN_RECHARGE', 100),
+        'max_recharge' => (float) env('STP_MAX_RECHARGE', 100000),
+    ],
+
 ];

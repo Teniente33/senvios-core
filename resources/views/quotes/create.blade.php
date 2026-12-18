@@ -944,7 +944,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 // ══════════════════════════════════════════════════════════════════════════
 const SENVIOS = {
   csrfToken:      '{{ csrf_token() }}',
-  quotesEndpoint: '{{ route("quotations.calculate") }}',
+  quotesEndpoint: '{{ route("quotes.calculate") }}',
   shipmentsUrl:   '{{ route("shipments.create") }}',
 
   // Perfil del usuario autenticado (desde pricing_profiles JSON)
@@ -1071,9 +1071,10 @@ const MOCK_QUOTES = [
 // ══════════════════════════════════════════════════════════════════════════
 // ESTADO GLOBAL
 // ══════════════════════════════════════════════════════════════════════════
-let selectedQuote = null;
-let currentView   = 'list';
-let currentItems  = [];
+let selectedQuote   = null;
+let currentView     = 'list';
+let currentItems    = [];
+let allQuoteResults = [];
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 const money = (v, cur = 'MXN') =>
@@ -1197,20 +1198,28 @@ function sortQuotes(type, source) {
   let items = [...source];
   if (type === 'price') items.sort((a, b) => a.price - b.price);
   if (type === 'time')  items.sort((a, b) => a.eta_hours - b.eta_hours);
-  if (type === 'best')  items.sort((a, b) => {
-    if (a.carrier === '123Vuela' && b.carrier !== '123Vuela') return -1;
-    if (b.carrier === '123Vuela' && a.carrier !== '123Vuela') return  1;
-    return a.price - b.price;
-  });
+  if (type === 'best')  items.sort((a, b) =>
+    (a.price - b.price) || (a.eta_hours - b.eta_hours)
+  );
   renderQuotes(items);
 }
 
 // ── Crear envío ──────────────────────────────────────────────────────────
 function createShipment(quote) {
   selectedQuote = { ...quote, created_at: new Date().toISOString() };
-  showToast(`Envío creado: ${quote.carrier} — ${quote.service}`);
-  // En producción:
-  // window.location.href = `${SENVIOS.shipmentsUrl}?quote_ulid=${quote.ulid}`;
+  const params = new URLSearchParams({
+    carrier: quote.carrier || '',
+    service: quote.service || '',
+    price: quote.price ?? '',
+    weight: document.getElementById('weight').value || '',
+    length: document.getElementById('length').value || '',
+    width: document.getElementById('width').value || '',
+    height: document.getElementById('height').value || '',
+    declared_value: document.getElementById('declared_value').value || '',
+    sender_postal_code: document.getElementById('origin_zip').value || '',
+    receiver_postal_code: document.getElementById('destination_zip').value || ''
+  });
+  window.location.href = `${SENVIOS.shipmentsUrl}?${params.toString()}`;
 }
 
 // ── Mostrar secciones de resultados ─────────────────────────────────────
@@ -1229,25 +1238,27 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
   setLoading('Consultando carriers…');
 
   try {
-    // ── PRODUCCIÓN: descomenta estas líneas ──────────────────────────────
-    // const formData = new FormData(this);
-    // const res = await fetch(SENVIOS.quotesEndpoint, {
-    //   method: 'POST',
-    //   headers: {
-    //     'X-CSRF-TOKEN': SENVIOS.csrfToken,
-    //     'Accept': 'application/json',
-    //   },
-    //   body: formData,
-    // });
-    // if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    // const data = await res.json();
-    // const quotes = data.results; // array de QuoteResultDTO
-    // ─────────────────────────────────────────────────────────────────────
+    const formData = new FormData(this);
+    const res = await fetch(SENVIOS.quotesEndpoint, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': SENVIOS.csrfToken,
+        'Accept': 'application/json',
+      },
+      body: formData,
+    });
 
-    // ── MOCK: simula latencia de API ─────────────────────────────────────
-    await new Promise(r => setTimeout(r, 800));
-    const quotes = MOCK_QUOTES;
-    // ─────────────────────────────────────────────────────────────────────
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      const firstError = errData.errors ? Object.values(errData.errors)[0][0] : null;
+      throw new Error(firstError || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const quotes = data.results || [];
+    if (!quotes.length) throw new Error('Sin resultados de cotización');
+
+    allQuoteResults = quotes;
 
     showResultSections();
     sortQuotes(document.getElementById('sortBy').value, quotes);
@@ -1288,7 +1299,7 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const type = btn.dataset.filter;
-    let filtered = [...MOCK_QUOTES];
+    let filtered = [...allQuoteResults];
     if (type === 'air')    filtered = filtered.filter(q => q.mode === 'Aéreo');
     if (type === 'ground') filtered = filtered.filter(q => q.mode === 'Terrestre');
     if (type === 'cheap')  filtered.sort((a, b) => a.price - b.price);

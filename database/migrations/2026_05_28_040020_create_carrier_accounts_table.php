@@ -13,6 +13,10 @@ return new class extends Migration
     {
         Schema::create('carrier_accounts', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('carrier');
+            $table->text('api_key')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

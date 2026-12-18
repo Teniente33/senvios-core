@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InsufficientBalanceException;
+use App\Http\Requests\Shipments\StoreShipmentRequest;
 use App\Models\Shipment;
-use Illuminate\Http\Request;
+use App\Services\Wallet\WalletService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ShipmentController extends Controller
 {
@@ -11,10 +15,7 @@ class ShipmentController extends Controller
     {
         $shipments = Shipment::latest()->paginate(20);
 
-        return view(
-            'shipments.index',
-            compact('shipments')
-        );
+        return view('shipments.index', compact('shipments'));
     }
 
     public function create()
@@ -22,44 +23,60 @@ class ShipmentController extends Controller
         return view('shipments.create');
     }
 
-    public function store(Request $request)
+    public function store(StoreShipmentRequest $request, WalletService $wallets)
     {
-        $shipment = Shipment::create([
+        $data = $request->validated();
 
-            'status' => 'pending',
+        $data['tracking_number'] = $this->generateTrackingNumber();
+        $data['status'] = 'pending';
 
-            'sender_name' => $request->sender_name,
-            'sender_company' => $request->sender_company,
-            'sender_phone' => $request->sender_phone,
-            'sender_email' => $request->sender_email,
+        $price = (float) ($data['service_price'] ?? 0);
 
-            'receiver_name' => $request->receiver_name,
-            'receiver_company' => $request->receiver_company,
-            'receiver_phone' => $request->receiver_phone,
-            'receiver_email' => $request->receiver_email,
+        try {
+            $shipment = DB::transaction(function () use ($data, $price, $request, $wallets) {
+                $shipment = Shipment::create($data);
 
-            'package_type' => $request->package_type,
-            'weight' => $request->weight,
-            'length' => $request->length,
-            'width' => $request->width,
-            'height' => $request->height,
+                $shipment->events()->create([
+                    'status' => 'pending',
+                    'description' => 'Envío creado. Guía generada y pendiente de recolección.',
+                    'location' => trim(($shipment->sender_city ?? '').' '.($shipment->sender_state ?? '')) ?: null,
+                    'event_date' => now(),
+                ]);
 
-            'declared_value' => $request->declared_value,
+                if ($price > 0) {
+                    $wallets->debit(
+                        $request->user(),
+                        $price,
+                        'Envío '.$shipment->tracking_number.($shipment->service_name ? ' · '.$shipment->service_name : ''),
+                        ['shipment_id' => $shipment->id, 'tracking_number' => $shipment->tracking_number],
+                        $shipment->id
+                    );
+                }
 
-            'service_name' => $request->service_name,
-            'service_price' => $request->service_price
+                return $shipment;
+            });
+        } catch (InsufficientBalanceException $e) {
+            return back()->withInput()->withErrors([
+                'saldo' => 'Saldo insuficiente: necesitas $'.number_format($e->required, 2).' MXN y tienes $'.number_format($e->available, 2).' MXN. Recarga tu saldo para crear el envío.',
+            ]);
+        }
 
-        ]);
-
-        return redirect()
-            ->route('shipments.show', $shipment->id);
+        return redirect()->route('shipments.show', $shipment);
     }
 
     public function show(Shipment $shipment)
     {
-        return view(
-            'shipments.show',
-            compact('shipment')
-        );
+        $shipment->load('events');
+
+        return view('shipments.show', compact('shipment'));
+    }
+
+    protected function generateTrackingNumber(): string
+    {
+        do {
+            $number = 'SNV'.strtoupper(Str::random(9));
+        } while (Shipment::where('tracking_number', $number)->exists());
+
+        return $number;
     }
 }

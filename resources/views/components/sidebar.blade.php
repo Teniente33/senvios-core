@@ -40,14 +40,14 @@
 
         <div class="side-section">Finanzas</div>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('wallet.index') }}" class="side-link {{ request()->is('wallet*') ? 'active' : '' }}">
             <i class="fa-solid fa-wallet"></i>
-            <span>Wallet</span>
+            <span>Mi saldo</span>
         </a>
 
-        <a href="#" class="side-link">
+        <a href="{{ route('wallet.index') }}#recargar" class="side-link">
             <i class="fa-solid fa-coins"></i>
-            <span>Recargas</span>
+            <span>Recargar saldo</span>
         </a>
 
         <div class="side-section">Administración</div>
@@ -62,10 +62,17 @@
             <span>Reportes</span>
         </a>
 
-        <a href="#" class="side-link">
-            <i class="fa-solid fa-users"></i>
-            <span>Finanzas</span>
-        </a>
+        @if (auth()->user()?->hasRole('super_admin'))
+            <a href="{{ route('admin.carriers.index') }}" class="side-link {{ request()->is('admin/carriers*') ? 'active' : '' }}">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Paqueterías y APIs</span>
+            </a>
+
+            <a href="{{ route('admin.wallet.index') }}" class="side-link {{ request()->is('admin/wallet*') ? 'active' : '' }}">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Recargas y saldos</span>
+            </a>
+        @endif
 
         <a href="#" class="side-link">
             <i class="fa-solid fa-users"></i>

@@ -20,7 +20,19 @@ class QuoteResultDTO
 
         public ?string $logo = null,
 
-        public array $metadata = []
+        public array $metadata = [],
+
+        public string $mode = 'Terrestre',
+
+        public int $eta_hours = 48,
+
+        public string $sla = '',
+
+        public string $currency = 'MXN',
+
+        public string $badge_type = 'best',
+
+        public string $logo_class = 'logo-vuela'
 
     ) {}
 }
