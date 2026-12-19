@@ -56,14 +56,39 @@
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title" title="Cuenta">
+            <div class="sb-group-title" title="Wallet">
                 <i class="fa-solid fa-wallet"></i>
-                <span>Cuenta</span>
+                <span>Wallet</span>
             </div>
 
-            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->is('wallet') ? 'active' : '' }}" title="Wallet">
+            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.index') ? 'active' : '' }}" title="Wallet">
                 <i class="fa-solid fa-money-bill-wave"></i>
                 <span>Wallet</span>
+            </a>
+
+            <a href="{{ route('wallet.integrations') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.integrations') ? 'active' : '' }}" title="Integraciones">
+                <i class="fa-solid fa-store"></i>
+                <span>Integraciones</span>
+            </a>
+
+            <a href="{{ route('wallet.extra-charges') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.extra-charges') ? 'active' : '' }}" title="Cargos extras">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Cargos extras</span>
+            </a>
+
+            <a href="{{ route('wallet.pickups') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.pickups') ? 'active' : '' }}" title="Recolecciones">
+                <i class="fa-solid fa-truck-pickup"></i>
+                <span>Recolecciones</span>
+            </a>
+
+            <a href="{{ route('wallet.reports') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.reports') ? 'active' : '' }}" title="Reportes">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Reportes</span>
+            </a>
+
+            <a href="{{ route('wallet.notices') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.notices') ? 'active' : '' }}" title="Avisos">
+                <i class="fa-solid fa-bell"></i>
+                <span>Avisos</span>
             </a>
 
             <a href="{{ route('wallet.index', [], false) }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
