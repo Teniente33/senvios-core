@@ -2,14 +2,29 @@
 
 @section('content')
 
-    <div class="wallet-page">
+    <div class="wallet-page" id="wallet-top">
 
-        <div class="head-row">
-            <div>
-                <span class="section-kicker">// CARTERA</span>
+        <div class="wallet-hero">
+            <div class="wallet-hero-text">
+                <span class="section-kicker">// CARTERA DIGITAL</span>
                 <h1 class="page-title">Wallet</h1>
+                <p class="muted">Administra tu saldo, recargas, integraciones y operaciones en un solo lugar.</p>
+            </div>
+            <div class="wallet-hero-balance">
+                <span class="hero-label">Saldo disponible</span>
+                <strong class="hero-amount">${{ number_format((float) $wallet->balance, 2) }} <small>{{ $wallet->currency }}</small></strong>
+                <a href="#recargar" class="btn-primary hero-btn" onclick="openCredits()">Recargar saldo</a>
             </div>
         </div>
+
+        <nav class="wallet-tabs" aria-label="Secciones de Wallet">
+            <a href="#wallet-top" class="wallet-tab active">Resumen</a>
+            <a href="#integraciones" class="wallet-tab">Integraciones</a>
+            <a href="#cargos-extras" class="wallet-tab">Cargos extras</a>
+            <a href="#recolecciones" class="wallet-tab">Recolecciones</a>
+            <a href="#reportes" class="wallet-tab">Reportes</a>
+            <a href="#avisos" class="wallet-tab">Avisos</a>
+        </nav>
 
         @if (session('status'))
             <div class="flash-ok">{{ session('status') }}</div>
@@ -26,13 +41,7 @@
             </div>
         @endif
 
-        <div class="cards-grid">
-
-            <div class="card balance-card">
-                <h3>Saldo disponible</h3>
-                <p class="big balance">${{ number_format((float) $wallet->balance, 2) }} <small>{{ $wallet->currency }}</small></p>
-                <p class="muted">Carga saldo por SPEI, CoDi, PayPal, OXXO, Mercado Pago o tarjeta y úsalo para crear tus envíos. Sin suscripciones.</p>
-            </div>
+        <div class="cards-grid cards-grid-single">
 
             <div class="card">
                 <h3>Recarga pendiente</h3>
@@ -711,6 +720,22 @@
 @push('styles')
     <style>
         .wallet-page { max-width: 1200px; }
+        .wallet-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%); color: #fff; border-radius: 24px; padding: 30px 32px; margin-bottom: 20px; box-shadow: 0 18px 40px rgba(30, 58, 138, .25); }
+        .wallet-hero-text { flex: 1; min-width: 240px; }
+        .wallet-hero-text .section-kicker { color: #93c5fd; }
+        .wallet-hero-text .page-title { color: #fff; }
+        .wallet-hero-text .muted { color: #cbd5e1; }
+        .wallet-hero-balance { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .hero-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700; }
+        .hero-amount { font-size: 34px; font-weight: 900; color: #fff; }
+        .hero-amount small { font-size: 13px; font-weight: 600; color: #93c5fd; }
+        .hero-btn { background: #fff; color: #1e3a8a; }
+        .hero-btn:hover { background: #eff6ff; }
+        .wallet-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding: 6px; background: #f1f5f9; border-radius: 14px; }
+        .wallet-tab { padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #475569; text-decoration: none; transition: background .15s, color .15s; }
+        .wallet-tab:hover { background: #fff; color: #1e3a8a; }
+        .wallet-tab.active { background: #fff; color: #1e3a8a; box-shadow: 0 2px 6px rgba(30, 58, 138, .12); }
+        .cards-grid-single { grid-template-columns: 1fr; max-width: 480px; }
         .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
         .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
         .page-title { font-size: 42px; font-weight: 900; color: #1e1b4b; margin: 6px 0 0; }
