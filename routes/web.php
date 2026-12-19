@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\HsCodeController;
 use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SatClaveProdServController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
@@ -86,6 +87,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/api/hs-codes', [HsCodeController::class, 'search'])
         ->name('api.hs-codes');
+
+    Route::get('/api/sat-clave-prodserv', [SatClaveProdServController::class, 'search'])
+        ->name('api.sat-clave-prodserv');
 
 });
 

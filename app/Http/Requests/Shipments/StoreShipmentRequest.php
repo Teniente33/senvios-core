@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Shipments;
 
+use App\Services\Customs\SatClaveProdServService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreShipmentRequest extends FormRequest
@@ -51,7 +52,16 @@ class StoreShipmentRequest extends FormRequest
             'package_type' => ['nullable', 'string', 'max:50'],
             'package_content' => ['nullable', 'string', 'max:255', 'required_if:shipment_type,internacional'],
             'only_documents' => ['nullable', 'boolean'],
-            'carta_porte_clave' => ['nullable', 'string', 'max:20'],
+            'carta_porte_clave' => [
+                'nullable',
+                'string',
+                'regex:/^\d{8}$/',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if ($value && ! app(SatClaveProdServService::class)->exists((string) $value)) {
+                        $fail('La clave de Carta Porte no existe en el catálogo vigente del SAT.');
+                    }
+                },
+            ],
             'hs_code' => ['nullable', 'string', 'max:20', 'required_if:shipment_type,internacional'],
             'weight' => ['required', 'numeric', 'min:0.1', 'max:500'],
             'length' => ['nullable', 'numeric', 'min:1', 'max:270'],

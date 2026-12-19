@@ -80,6 +80,59 @@ class PostalAndCustomsApiTest extends TestCase
             ->assertJsonPath('results.0.code', '847130');
     }
 
+    public function test_sat_clave_prodserv_returns_official_description_by_code(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/sat-clave-prodserv?q=54101500')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('catalog.name', 'c_ClaveProdServCP')
+            ->assertJsonPath('catalog.version', 'Carta Porte 3.1')
+            ->assertJsonPath('results.0.code', '54101500')
+            ->assertJsonPath('results.0.description', 'Joyería fina');
+    }
+
+    public function test_sat_clave_prodserv_search_uses_official_descriptions(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/sat-clave-prodserv?q=joyeria')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $codes = collect($response->json('results'))->pluck('description', 'code');
+
+        $this->assertSame('Joyería fina', $codes['54101500'] ?? null);
+
+        $abrigos = $this->actingAs($user)
+            ->getJson('/api/sat-clave-prodserv?q=abrigos')
+            ->assertOk();
+
+        $abrigosDescriptions = collect($abrigos->json('results'))->pluck('description', 'code');
+
+        $this->assertSame('Abrigos y chaquetas', $abrigosDescriptions['53101800'] ?? null);
+    }
+
+    public function test_shipment_rejects_carta_porte_clave_not_in_catalog(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/shipments', [
+            'quote_number' => 'QT-FAKE',
+            'sender_name' => 'Juan Pérez',
+            'receiver_name' => 'Ana López',
+            'weight' => 1,
+            'package_content' => 'Test product',
+            'hs_code' => '847130',
+            'carta_porte_clave' => '99999999',
+        ])->assertSessionHasErrors('carta_porte_clave');
+
+        $this->assertDatabaseCount('shipments', 0);
+    }
+
     public function test_shipment_saves_customs_fields_and_delivery_type(): void
     {
         $user = User::factory()->create();

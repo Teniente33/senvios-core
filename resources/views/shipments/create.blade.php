@@ -326,26 +326,12 @@
             <div class="grid-2 customs-grid">
                 <div class="full">
                     <label for="carta_porte_clave">Complemento Carta Porte
-                        <i class="fa-regular fa-circle-question help-tip" title="Clave del catálogo SAT ClaveProdServ para el producto."></i>
+                        <i class="fa-regular fa-circle-question help-tip" title="Clave del catálogo SAT vigente c_ClaveProdServCP (Carta Porte 3.1)."></i>
                     </label>
-                    <input type="text" name="carta_porte_clave" id="carta_porte_clave" list="satClaveList" value="{{ old('carta_porte_clave') }}" placeholder="Buscar clave SAT (ej. joyería, ropa, electrónicos)..." autocomplete="off">
-                    <datalist id="satClaveList">
-                        <option value="53101800">Prendas de vestir y accesorios</option>
-                        <option value="53102100">Calzado</option>
-                        <option value="53131600">Artículos de cuidado personal y aseo</option>
-                        <option value="43211500">Computadoras y equipos portátiles</option>
-                        <option value="52141500">Electrodomésticos</option>
-                        <option value="60121000">Juguetes y juegos</option>
-                        <option value="60121100">Joyas y relojes</option>
-                        <option value="50162500">Alimentos y bebidas</option>
-                        <option value="51101500">Medicamentos y productos farmacéuticos</option>
-                        <option value="27111700">Herramientas manuales</option>
-                        <option value="31161500">Piezas y accesorios automotrices</option>
-                        <option value="56101500">Muebles</option>
-                        <option value="14111500">Productos de papel y cartón</option>
-                        <option value="13101600">Productos de belleza y cosméticos</option>
-                        <option value="24112500">Material de empaque</option>
-                    </datalist>
+                    <input type="text" name="carta_porte_clave" id="carta_porte_clave" value="{{ old('carta_porte_clave') }}" placeholder="Buscar clave SAT (ej. joyería, ropa, electrónicos)..." autocomplete="off" maxlength="80">
+                    <div class="hs-suggestions" id="satSuggestions" hidden></div>
+                    <p class="sat-selected" id="satSelected" hidden></p>
+                    <p class="field-hint">Catálogo SAT vigente <strong>c_ClaveProdServCP</strong> · Carta Porte 3.1 (publicado el 13/12/2024). Escribe el producto o su clave de 8 dígitos y elige una sugerencia.</p>
                 </div>
 
                 <div class="full">
@@ -558,6 +544,11 @@
     .hs-code { font-family: monospace; font-weight: 800; color: #5b21b6; font-size: 12px; white-space: nowrap; }
     .hs-desc { font-size: 11.5px; color: #334155; line-height: 1.35; }
     .hs-empty { padding: 10px 12px; font-size: 12px; color: #64748b; }
+    .sat-keywords { display: block; margin-top: 2px; font-size: 10.5px; color: #64748b; }
+    .sat-hazard { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; vertical-align: middle; }
+    .sat-selected { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; font-size: 12px; line-height: 1.45; }
+    .sat-selected strong { font-family: monospace; font-size: 12.5px; color: #5b21b6; margin-right: 2px; }
+    .sat-selected small { display: block; margin-top: 3px; color: #64748b; font-size: 11px; }
 
     .phone-field, .unit-field, .money-field { display: flex; align-items: center; border: 1px solid #dfe3ee; border-radius: 10px; overflow: hidden; background: #fff; height: 40px; }
     .phone-field input, .unit-field input, .money-field input { border: none; height: 100% !important; border-radius: 0; box-shadow: none !important; }
@@ -660,6 +651,7 @@ const SAVED_ADDRESSES = {
 const SAVED_PACKAGES = @json($packages);
 const POSTAL_ENDPOINT = '{{ route("api.postal-code", [], false) }}';
 const HS_ENDPOINT = '{{ route("api.hs-codes", [], false) }}';
+const SAT_ENDPOINT = '{{ route("api.sat-clave-prodserv", [], false) }}';
 
 const ADDRESS_FIELDS = ['company', 'phone', 'email', 'rfc', 'delivery_type', 'country', 'address', 'interior', 'postal_code', 'colony', 'city', 'state', 'references', 'additional_info', 'name'];
 
@@ -862,6 +854,7 @@ function applyPackage(id) {
     setVal('weight', pkg.weight);
     setVal('carta_porte_clave', pkg.carta_porte_clave || '');
     setVal('hs_code', pkg.hs_code || '');
+    loadSatDescription(pkg.carta_porte_clave || '');
     const docs = document.getElementById('only_documents');
     if (docs) docs.checked = !!pkg.only_documents;
 
@@ -880,6 +873,8 @@ function clearPackage() {
     const docs = document.getElementById('only_documents');
     if (docs) docs.checked = false;
     hideHsSuggestions();
+    hideSatSuggestions();
+    hideSatSelected();
     const updateBox = document.getElementById('update_package');
     updateBox.disabled = true;
     updateBox.checked = false;
@@ -1108,6 +1103,187 @@ function renderHsSuggestions(results) {
     wrap.hidden = false;
 }
 
+/* ── Búsqueda de clave SAT de Carta Porte (catálogo oficial c_ClaveProdServCP) ── */
+function hideSatSuggestions() {
+    const wrap = document.getElementById('satSuggestions');
+    if (wrap) {
+        wrap.hidden = true;
+        wrap.innerHTML = '';
+    }
+}
+
+function hideSatSelected() {
+    const el = document.getElementById('satSelected');
+    if (!el) return;
+    el.hidden = true;
+    el.innerHTML = '';
+}
+
+function renderSatSelected(item) {
+    const el = document.getElementById('satSelected');
+    if (!el) return;
+
+    if (!item) {
+        hideSatSelected();
+        return;
+    }
+
+    el.innerHTML = '';
+
+    const code = document.createElement('strong');
+    code.textContent = item.code;
+    el.appendChild(code);
+
+    el.appendChild(document.createTextNode(' · ' + (item.description || '')));
+
+    if (item.keywords) {
+        const keywords = document.createElement('small');
+        keywords.textContent = 'Palabras similares: ' + item.keywords;
+        el.appendChild(keywords);
+    }
+
+    if (item.hazardous) {
+        const hazard = document.createElement('span');
+        hazard.className = 'sat-hazard';
+        hazard.textContent = 'Material peligroso';
+        el.appendChild(hazard);
+    }
+
+    el.hidden = false;
+}
+
+async function loadSatDescription(rawCode) {
+    const code = String(rawCode || '').replace(/\D/g, '');
+
+    if (code.length !== 8) {
+        hideSatSelected();
+        return;
+    }
+
+    try {
+        const res = await fetch(SAT_ENDPOINT + '?q=' + encodeURIComponent(code), {
+            headers: { Accept: 'application/json' }
+        });
+        const payload = await res.json().catch(function () { return {}; });
+        const item = (payload.results || []).find(function (row) { return row.code === code; });
+        renderSatSelected(item || null);
+    } catch (err) {
+        hideSatSelected();
+    }
+}
+
+function selectSatClave(item) {
+    setVal('carta_porte_clave', item.code);
+    renderSatSelected(item);
+    hideSatSuggestions();
+}
+
+function renderSatSuggestions(results) {
+    const wrap = document.getElementById('satSuggestions');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    if (!results || !results.length) {
+        const empty = document.createElement('div');
+        empty.className = 'hs-empty';
+        empty.textContent = 'Sin resultados en el catálogo vigente del SAT. Revisa la palabra o captura la clave de 8 dígitos.';
+        wrap.appendChild(empty);
+        wrap.hidden = false;
+        return;
+    }
+
+    results.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hs-suggestion';
+
+        const code = document.createElement('span');
+        code.className = 'hs-code';
+        code.textContent = item.code;
+        btn.appendChild(code);
+
+        const info = document.createElement('span');
+        info.className = 'hs-desc';
+        info.textContent = item.description || '';
+
+        if (item.keywords) {
+            const keywords = document.createElement('small');
+            keywords.className = 'sat-keywords';
+            keywords.textContent = 'También: ' + item.keywords;
+            info.appendChild(keywords);
+        }
+
+        if (item.hazardous) {
+            const hazard = document.createElement('span');
+            hazard.className = 'sat-hazard';
+            hazard.textContent = 'Material peligroso';
+            info.appendChild(hazard);
+        }
+
+        btn.appendChild(info);
+        btn.addEventListener('click', function () { selectSatClave(item); });
+        wrap.appendChild(btn);
+    });
+
+    wrap.hidden = false;
+}
+
+function initSatSearch() {
+    const input = document.getElementById('carta_porte_clave');
+    if (!input) return;
+
+    let timer = null;
+    let requestId = 0;
+
+    input.addEventListener('input', function () {
+        clearTimeout(timer);
+        hideSatSelected();
+
+        const q = input.value.trim();
+
+        if (q.length < 2) {
+            hideSatSuggestions();
+            return;
+        }
+
+        timer = setTimeout(async function () {
+            const currentId = ++requestId;
+            try {
+                const res = await fetch(SAT_ENDPOINT + '?q=' + encodeURIComponent(q), {
+                    headers: { Accept: 'application/json' }
+                });
+                const payload = await res.json().catch(function () { return {}; });
+                if (currentId !== requestId) return;
+                renderSatSuggestions(payload.results || []);
+            } catch (err) {
+                if (currentId !== requestId) return;
+                renderSatSuggestions([]);
+            }
+        }, 350);
+    });
+
+    input.addEventListener('blur', function () {
+        const value = input.value.replace(/\D/g, '');
+        const selected = document.getElementById('satSelected');
+        if (value.length === 8 && selected && selected.hidden) {
+            loadSatDescription(value);
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        const wrap = document.getElementById('satSuggestions');
+        if (!wrap || wrap.hidden) return;
+        if (!wrap.contains(e.target) && e.target !== input) hideSatSuggestions();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideSatSuggestions();
+    });
+
+    const initial = input.value.replace(/\D/g, '');
+    if (initial.length === 8) loadSatDescription(initial);
+}
+
 function initHsSearch() {
     const search = document.getElementById('hs_search');
     if (!search) return;
@@ -1172,6 +1348,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initPostalLookup('sender');
     initPostalLookup('receiver');
     initHsSearch();
+    initSatSearch();
 
     const modal = document.getElementById('addressModal');
     if (modal) {
