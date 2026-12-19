@@ -17,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withMiddleware(function (Middleware $middleware) {
 
-        $middleware->trustProxies(at: '*');
+        // Los proxies de confianza se configuran en config/trustedproxy.php
+        // (variable TRUSTED_PROXIES). Por defecto no se confía en ninguno.
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

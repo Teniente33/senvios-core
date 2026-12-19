@@ -1,5 +1,5 @@
 /* Senvios · Service Worker (PWA) */
-const CACHE = 'senvios-v1';
+const CACHE = 'senvios-v2';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
     '/offline.html',
@@ -31,35 +31,32 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
-    // Navegación: red primero, sin conexión cae a la página offline.
+    // Navegación: siempre red, nunca se guarda en caché.
+    // Sin conexión cae a la página offline (sin datos de sesión).
     if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    if (response && response.ok) {
-                        const copy = response.clone();
-                        caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    }
-                    return response;
-                })
-                .catch(() => caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL)))
-        );
+        event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
         return;
     }
 
-    // Estáticos propios (build, iconos): cache primero.
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/')) {
-        event.respondWith(
-            caches.match(request).then((cached) => {
-                if (cached) return cached;
-                return fetch(request).then((response) => {
-                    if (response && response.ok) {
-                        const copy = response.clone();
-                        caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    }
-                    return response;
-                });
-            })
-        );
-    }
+    // Estáticos propios (build, iconos, offline, manifest): cache primero.
+    const isStatic =
+        url.pathname.startsWith('/build/') ||
+        url.pathname.startsWith('/icons/') ||
+        url.pathname === OFFLINE_URL ||
+        url.pathname === '/manifest.webmanifest';
+
+    if (!isStatic) return;
+
+    event.respondWith(
+        caches.match(request).then((cached) => {
+            if (cached) return cached;
+            return fetch(request).then((response) => {
+                if (response.ok) {
+                    const copy = response.clone();
+                    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+                }
+                return response;
+            });
+        })
+    );
 });
