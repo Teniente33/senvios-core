@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        @include('wallet.partials.tabs')
 
         <div class="reports-grid">
             <a href="{{ route('wallet.reports.shipments') }}" class="report-card">

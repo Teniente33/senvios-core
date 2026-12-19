@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        @include('wallet.partials.tabs')
 
         <div class="avisos-list">
             <div class="aviso-item aviso-info">
