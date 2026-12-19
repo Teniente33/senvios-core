@@ -1,5 +1,5 @@
 /* Senvios · Service Worker (PWA) */
-const CACHE = 'senvios-v2';
+const CACHE = 'senvios-v3';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
     '/offline.html',

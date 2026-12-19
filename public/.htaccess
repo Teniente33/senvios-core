@@ -24,11 +24,21 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# PWA: tipos MIME correctos (manifest y service worker)
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType text/javascript .js
+</IfModule>
+
 # Service Worker: sin caché para detectar nuevas versiones (senvios-v2, etc.)
 <IfModule mod_headers.c>
     <Files "sw.js">
         Header always set Cache-Control "no-cache, no-store, must-revalidate"
         Header always set Pragma "no-cache"
         Header always set Expires "0"
+    </Files>
+    <Files "manifest.webmanifest">
+        Header always set Content-Type "application/manifest+json"
+        Header always set Cache-Control "no-cache"
     </Files>
 </IfModule>
