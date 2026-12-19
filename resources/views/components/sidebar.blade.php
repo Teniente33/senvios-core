@@ -56,14 +56,9 @@
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title" title="Wallet">
+            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.index') ? 'active' : '' }}" title="Wallet">
                 <i class="fa-solid fa-wallet"></i>
                 <span>Wallet</span>
-            </div>
-
-            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.index') ? 'active' : '' }}" title="Resumen">
-                <i class="fa-solid fa-money-bill-wave"></i>
-                <span>Resumen</span>
             </a>
 
             <a href="{{ route('wallet.integrations') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.integrations') ? 'active' : '' }}" title="Integraciones">
