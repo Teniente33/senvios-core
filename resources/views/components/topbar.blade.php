@@ -1,48 +1,45 @@
+@php
+    $user = auth()->user();
+    $balance = optional($user?->wallet)->balance ?? 0;
+@endphp
+
 <header class="topbar-vuela">
 
     <div class="top-left">
-        <button class="top-icon-btn" onclick="document.body.classList.toggle('sidebar-hidden')">
+        <button type="button" class="top-icon-btn" title="Menú" aria-label="Abrir menú"
+                onclick="document.body.classList.toggle('sidebar-open')">
             <i class="fa-solid fa-bars"></i>
         </button>
 
-        <a href="/admin" class="system-name">
-            123<span>VUELA</span>
+        <span class="brand-pill">
+            <span class="brand-dot"></span>
+            Senvios
+        </span>
+
+        <a href="{{ route('tracking.index') }}" class="top-icon-btn top-search" title="Rastrear guía" aria-label="Rastrear guía">
+            <i class="fa-solid fa-magnifying-glass"></i>
         </a>
     </div>
 
     <div class="top-right">
 
-        <span class="date-pill">
-            <i class="fa-regular fa-calendar"></i>
-            {{ now()->toDateString() }}
-        </span>
-
-        <span class="fx-pill" id="fx-pill" title="Tipo de cambio USD/MXN">
-            <i class="fa-solid fa-dollar-sign"></i>
-            USD/MXN: <strong id="fx-value">...</strong>
-        </span>
-
-        <span class="credits-pill">
-            <i class="fas fa-coins"></i>
-            $0.00
-        </span>
-
-        <button class="top-icon-btn" onclick="toggleFullScreen()" title="Pantalla completa">
-            <i class="fas fa-expand-arrows-alt"></i>
-        </button>
+        <a href="{{ route('wallet.index') }}#recargar" class="credits-pill" title="Saldo disponible">
+            <i class="fa-solid fa-wallet"></i>
+            <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
+            <span class="credits-plus"><i class="fa-solid fa-plus"></i></span>
+        </a>
 
         <div class="user-pill">
-            <span class="user-icon">
-                <i class="fas fa-user"></i>
-            </span>
+            <span class="user-icon">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</span>
 
             <span class="user-name">
-                {{ auth()->user()->name ?? 'Administrator' }}
+                <strong>{{ $user->name ?? 'Administrador' }}</strong>
+                <small>{{ $user->hasRole('super_admin') ? 'Administrador' : 'Cliente' }}</small>
             </span>
 
-            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+            <form method="POST" action="{{ route('logout') }}" class="logout-form">
                 @csrf
-                <button class="logout-btn" title="Cerrar sesión">
+                <button type="submit" class="logout-btn" title="Cerrar sesión" aria-label="Cerrar sesión">
                     <i class="fa-solid fa-power-off"></i>
                 </button>
             </form>
@@ -54,13 +51,15 @@
 
 <style>
     .topbar-vuela {
-        height: 66px;
-        background: white;
+        min-height: 64px;
+        background: rgba(255, 255, 255, .94);
+        backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 0 28px;
+        gap: 12px;
+        padding: env(safe-area-inset-top, 0px) 28px 0;
         position: sticky;
         top: 0;
         z-index: 30;
@@ -70,150 +69,144 @@
     .top-right {
         display: flex;
         align-items: center;
-        gap: 14px;
-    }
-
-    .system-name {
-        font-size: 24px;
-        font-weight: 900;
-        color: var(--blue-zodiac);
-        text-decoration: none;
-        letter-spacing: 1px;
-    }
-
-    .system-name span {
-        color: var(--atlantis);
+        gap: 10px;
+        min-width: 0;
     }
 
     .top-icon-btn {
         border: none;
-        background: #f1f5f9;
-        color: var(--blue-zodiac);
+        background: transparent;
+        color: var(--ink);
         width: 40px;
         height: 40px;
         border-radius: 12px;
         cursor: pointer;
+        flex-shrink: 0;
+        font-size: 17px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
     }
 
-    .credits-pill,
-    .fx-pill,
-    .date-pill {
-        background: linear-gradient(135deg, rgba(146,200,50,.15), rgba(146,200,50,.05));
-        color: var(--atlantis);
-        padding: 9px 16px;
-        border-radius: 22px;
-        font-weight: 800;
-        border: 1.5px solid rgba(146,200,50,.3);
-        display: flex;
+    .top-icon-btn:hover { background: var(--lilac); color: var(--violet); }
+
+    .brand-pill {
+        display: inline-flex;
         align-items: center;
         gap: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gradient);
+    }
+
+    .top-search {
+        background: #fff;
+        border: 1px solid var(--border);
+        color: #475569;
         font-size: 14px;
     }
 
-    .date-pill,
-    .fx-pill {
-        background: #f8fafc;
-        color: var(--blue-zodiac);
-        border-color: var(--border);
+    .credits-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        color: var(--ink);
+        padding: 5px 6px 5px 13px;
+        border-radius: 999px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: box-shadow .15s ease, transform .15s ease;
     }
 
-    /* Parpadeo suave mientras carga */
-    .fx-pill.loading strong {
-        opacity: 0.4;
-        animation: fx-blink 1s ease-in-out infinite;
+    .credits-pill:hover { box-shadow: 0 6px 18px rgba(124, 58, 237, .18); transform: translateY(-1px); }
+
+    .credits-pill > i { color: var(--violet); font-size: 13px; }
+
+    .credits-amount { font-size: 14px; font-weight: 700; color: var(--violet); }
+
+    .credits-plus {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--btn-primary);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        transition: background-color .15s ease;
     }
 
-    @keyframes fx-blink {
-        0%, 100% { opacity: 0.4; }
-        50%       { opacity: 1;   }
-    }
+    .credits-pill:hover .credits-plus { background: var(--btn-primary-hover); }
 
     .user-pill {
         display: flex;
         align-items: center;
-        gap: 10px;
-        background: var(--loafer);
-        border: 1px solid var(--deco);
-        padding: 6px 10px;
-        border-radius: 24px;
-        font-weight: 800;
-        color: var(--blue-zodiac);
+        gap: 9px;
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 4px 6px 4px 4px;
+        border-radius: 999px;
     }
 
     .user-icon {
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        background: var(--atlantis);
-        color: white;
+        background: var(--gradient);
+        color: #fff;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
     }
+
+    .user-name { display: flex; flex-direction: column; line-height: 1.15; }
+
+    .user-name strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+    .user-name small { font-size: 11px; color: var(--muted); }
+
+    .logout-form { margin: 0; }
 
     .logout-btn {
         border: none;
-        background: transparent;
-        color: #e11d48;
+        background: #fef2f2;
+        color: #dc2626;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
         cursor: pointer;
-        font-size: 15px;
+        font-size: 13px;
     }
 
-    body.sidebar-hidden .senvios-sidebar {
-        display: none;
+    .logout-btn:hover { background: #dc2626; color: #fff; }
+
+    @media (max-width: 768px) {
+        .topbar-vuela { padding-left: 12px; padding-right: 12px; gap: 8px; }
+        .top-left, .top-right { gap: 6px; }
+        .user-pill { border: none; padding: 0; background: transparent; }
+        .user-name, .logout-form { display: none; }
+        .credits-amount { font-size: 13px; }
     }
 
-    body.sidebar-hidden .app-main {
-        margin-left: 0;
-    }
-
-    @media(max-width: 1200px) {
-        .date-pill,
-        .fx-pill {
-            display: none;
-        }
-    }
-
-    @media(max-width: 768px) {
-        .credits-pill,
-        .user-name {
-            display: none;
-        }
+    @media (max-width: 380px) {
+        .credits-amount { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
     }
 </style>
-
-<script>
-    function toggleFullScreen() {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
-        } else if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
-    }
-
-    // ── FX USD/MXN ────────────────────────────────────────────────
-    const fxPill  = document.getElementById('fx-pill');
-    const fxValue = document.getElementById('fx-value');
-
-    async function fetchFx() {
-        fxPill.classList.add('loading');
-        try {
-            const res  = await fetch('/api/fx/usd-mxn');
-            const data = await res.json();
-
-            if (data.venta) {
-                fxValue.textContent = parseFloat(data.venta).toFixed(2);
-                fxPill.title = `Compra: ${data.compra} | Venta: ${data.venta}\nActualizado: ${data.fecha ?? '—'}`;
-            } else {
-                fxValue.textContent = 'N/D';
-            }
-        } catch {
-            fxValue.textContent = 'error';
-        } finally {
-            fxPill.classList.remove('loading');
-        }
-    }
-
-    fetchFx();                          // al cargar la página
-    setInterval(fetchFx, 5 * 60 * 1000); // refresca cada 5 min
-</script>

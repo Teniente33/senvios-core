@@ -98,28 +98,28 @@
 @push('styles')
     <style>
         .admin-page { max-width: 1280px; }
-        .section-kicker { color: #ff6b00; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
-        .page-title { font-size: 40px; font-weight: 900; color: #081c3a; margin: 6px 0 18px; }
-        .flash-ok { background: #f4f8ee; border: 1px solid #c6df9a; color: #2f6b12; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; font-weight: 600; }
+        .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
+        .page-title { font-size: 40px; font-weight: 900; color: #1e1b4b; margin: 6px 0 18px; }
+        .flash-ok { background: #f5f3ff; border: 1px solid #ddd6fe; color: #2f6b12; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; font-weight: 600; }
         .alert-error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
         .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
-        .section-title { font-size: 20px; color: #081c3a; margin: 24px 0 12px; }
+        .section-title { font-size: 20px; color: #1e1b4b; margin: 24px 0 12px; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; }
         .card .section-title { margin-top: 0; }
         .muted { color: #64748b; font-size: 14px; }
         .carrier-form { display: grid; grid-template-columns: 2fr 1.2fr 2fr auto; gap: 14px; align-items: end; margin-top: 12px; }
         label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 13px; color: #334155; }
-        input, select { width: 100%; height: 46px; border-radius: 12px; border: 1px solid #dbe5f0; padding: 0 14px; background: #fff; }
+        input, select { width: 100%; height: 46px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 0 14px; background: #fff; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px; overflow-x: auto; }
         .wallet-table { width: 100%; border-collapse: collapse; }
         .wallet-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 12px; }
-        .wallet-table td { padding: 12px; border-top: 1px solid #eef2f7; font-size: 14px; vertical-align: middle; }
+        .wallet-table td { padding: 12px; border-top: 1px solid #eef2ff; font-size: 14px; vertical-align: middle; }
         .actions { display: flex; gap: 8px; }
         .mono { font-family: ui-monospace, monospace; }
-        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fff7ed; color: #ea580c; }
+        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f5f3ff; color: #6d28d9; }
         .pill.paid { background: #ecfdf5; color: #059669; }
         .pill.cancelled { background: #fff1f2; color: #9f1239; }
-        .btn-mini { background: #081c3a; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; white-space: nowrap; }
+        .btn-mini { background: #1e1b4b; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; white-space: nowrap; }
         .btn-mini.danger { background: #9f1239; }
         .pad { padding: 16px; color: #64748b; }
         @media (max-width: 900px) { .carrier-form { grid-template-columns: 1fr; } }

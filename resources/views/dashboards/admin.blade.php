@@ -505,7 +505,7 @@ REEMPLAZA SOLO ESTA PARTE
         }
 
         .dashboard-label{
-            color:#ff6b00;
+            color:#7c3aed;
             text-transform:uppercase;
             letter-spacing:4px;
             font-size:12px;
@@ -515,7 +515,7 @@ REEMPLAZA SOLO ESTA PARTE
         .dashboard-title{
             font-size:56px;
             font-weight:900;
-            color:#111d48;
+            color:#1e1b4b;
             line-height:1;
             margin-top:10px;
         }
@@ -564,7 +564,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .metric-card:hover{
             transform:translateY(-10px);
-            box-shadow:0 180px 90px rgba(146,200,50,.1);
+            box-shadow:0 180px 90px rgba(124,58,237,.1);
         }
 
         .metric-top{
@@ -606,7 +606,7 @@ REEMPLAZA SOLO ESTA PARTE
             font-size:58px;
             line-height:1;
             font-weight:900;
-            color:#111d48;
+            color:#1e1b4b;
             margin:0;
         }
 
@@ -624,7 +624,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .metric-orange .metric-icon{
             background:#fff4eb;
-            color:#f97316;
+            color:#7c3aed;
         }
 
         .metric-green .metric-icon{
@@ -688,7 +688,7 @@ REEMPLAZA SOLO ESTA PARTE
             margin:0;
             font-size:18px;
             font-weight:800;
-            color:#111d48;
+            color:#1e1b4b;
         }
 
         .quick-action-card p{
@@ -701,7 +701,7 @@ REEMPLAZA SOLO ESTA PARTE
             height:60px;
             border-radius:18px;
             background:#f6fef0;
-            color:#92c832;
+            color:#7c3aed;
             display:flex;
             align-items:center;
             justify-content:center;
@@ -710,7 +710,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .quick-action-card:hover{
             transform:translateY(-10px);
-            box-shadow:0 90px 100px rgba(146,200,50,.15);
+            box-shadow:0 90px 100px rgba(124,58,237,.15);
         }
 
         .panel-card{
@@ -729,7 +729,7 @@ REEMPLAZA SOLO ESTA PARTE
         .panel-header h5{
             font-size:24px;
             font-weight:800;
-            color:#111d48;
+            color:#1e1b4b;
             margin:0;
         }
 
@@ -759,8 +759,8 @@ REEMPLAZA SOLO ESTA PARTE
         }
 
         .status-badge.pending{
-            background:#fff7ed;
-            color:#ea580c;
+            background:#f5f3ff;
+            color:#6d28d9;
         }
 
         .status-badge.transit{
@@ -774,7 +774,7 @@ REEMPLAZA SOLO ESTA PARTE
         }
 
         .btn-action{
-            background:#111d48;
+            background:#1e1b4b;
             color:#fff;
             border:none;
             border-radius:12px;
@@ -1066,11 +1066,11 @@ REEMPLAZA SOLO ESTA PARTE
         .page-title{
             font-size:52px;
             font-weight:900;
-            color:#081c3a;
+            color:#1e1b4b;
         }
 
         .section-kicker{
-            color:#ff6b00;
+            color:#7c3aed;
             font-size:12px;
             letter-spacing:4px;
             text-transform:uppercase;
@@ -1102,9 +1102,9 @@ REEMPLAZA SOLO ESTA PARTE
         }
 
         .tab-btn.active{
-            background:#081c3a;
+            background:#1e1b4b;
             color:#fff;
-            border-color:#081c3a;
+            border-color:#1e1b4b;
         }
 
         /* =========================================
@@ -1143,7 +1143,7 @@ REEMPLAZA SOLO ESTA PARTE
             font-size:24px;
             font-weight:800;
             margin-bottom:4px;
-            color:#081c3a;
+            color:#1e1b4b;
         }
 
         .card-header-custom span{
@@ -1241,7 +1241,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .toggle-btn:hover{
             background:#e9f4d8;
-            color:#081c3a;
+            color:#1e1b4b;
         }
 
         .toggle-btn.active{
@@ -1293,7 +1293,7 @@ REEMPLAZA SOLO ESTA PARTE
         .service-card h5{
             margin:0;
             font-weight:800;
-            color:#081c3a;
+            color:#1e1b4b;
         }
 
         .service-card span{
@@ -1321,7 +1321,7 @@ REEMPLAZA SOLO ESTA PARTE
         }
 
         .confirm-row strong{
-            color:#081c3a;
+            color:#1e1b4b;
         }
 
         /* =========================================
@@ -1336,7 +1336,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .btn-back{
             border:none;
-            background:#eef2f7;
+            background:#eef2ff;
             color:#64748b;
             border-radius:16px;
             padding:14px 24px;
@@ -1345,7 +1345,7 @@ REEMPLAZA SOLO ESTA PARTE
 
         .btn-next{
             border:none;
-            background:#081c3a;
+            background:#1e1b4b;
             color:#fff;
             border-radius:16px;
             padding:14px 26px;
@@ -1407,8 +1407,8 @@ REEMPLAZA SOLO ESTA PARTE
                 datasets: [{
                     label: 'Envíos',
                     data: [2,4,3,5,8,6,9],
-                    borderColor: '#92c832',
-                    backgroundColor: 'rgba(146,200,50,.12)',
+                    borderColor: '#7c3aed',
+                    backgroundColor: 'rgba(124,58,237,.12)',
                     fill: true,
                     tension: .4
                 }]
@@ -1511,7 +1511,7 @@ SCRIPTS CHART RESPONSIVE
                     y:{
                         beginAtZero:true,
                         grid:{
-                            color:'#eef2f7'
+                            color:'#eef2ff'
                         }
                     }
                 }

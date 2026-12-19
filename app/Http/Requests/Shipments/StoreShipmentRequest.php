@@ -49,8 +49,9 @@ class StoreShipmentRequest extends FormRequest
             'height' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'declared_value' => ['nullable', 'numeric', 'min:0'],
 
+            'quote_number' => ['required', 'string', 'max:50'],
+            'service_carrier' => ['nullable', 'string', 'max:255'],
             'service_name' => ['nullable', 'string', 'max:255'],
-            'service_price' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

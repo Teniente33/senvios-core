@@ -132,8 +132,8 @@
     <style>
         .pay-page { max-width: 1000px; }
         .back-link { color: #64748b; text-decoration: none; font-weight: 600; }
-        .section-kicker { color: #ff6b00; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; display: block; margin-top: 14px; }
-        .page-title { font-size: 38px; font-weight: 900; color: #081c3a; margin: 6px 0 4px; }
+        .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; display: block; margin-top: 14px; }
+        .page-title { font-size: 38px; font-weight: 900; color: #1e1b4b; margin: 6px 0 4px; }
         .subtitle { color: #64748b; margin: 0 0 16px; }
         .banner { border-radius: 14px; padding: 14px 18px; font-weight: 700; margin-bottom: 18px; }
         .banner.pending { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
@@ -141,20 +141,20 @@
         .banner.cancelled { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
         .pay-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; }
-        .card h3 { margin: 0 0 10px; color: #081c3a; }
+        .card h3 { margin: 0 0 10px; color: #1e1b4b; }
         .muted { color: #64748b; font-size: 14px; }
-        .data-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #eef2f7; flex-wrap: wrap; }
+        .data-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #eef2ff; flex-wrap: wrap; }
         .data-row span { width: 120px; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
-        .data-row strong { color: #081c3a; font-size: 15px; }
+        .data-row strong { color: #1e1b4b; font-size: 15px; }
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px !important; }
-        .copy-btn { margin-left: auto; background: #f4f8ee; border: 1px solid #c6df9a; color: #081c3a; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
-        .codi-box { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
+        .copy-btn { margin-left: auto; background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
+        .codi-box { background: #f5f3ff; border: 1px solid #ddd6fe; color: #9a3412; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
         .codi-qr { max-width: 220px; display: block; margin: 0 auto 14px; border: 1px solid #e2e8f0; border-radius: 12px; }
         ol { padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.7; }
         .sim-form { margin-top: 14px; }
-        .btn-primary { display: inline-block; background: #081c3a; color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-        .btn-sim { background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
-        .toast { position: fixed; bottom: 24px; right: 24px; background: #081c3a; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+        .btn-primary { display: inline-block; background: #1e1b4b; color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+        .btn-sim { background: #f5f3ff; border: 1px solid #ddd6fe; color: #6d28d9; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+        .toast { position: fixed; bottom: 24px; right: 24px; background: #1e1b4b; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
         .toast.show { opacity: 1; }
         @media (max-width: 800px) { .pay-grid { grid-template-columns: 1fr; } .page-title { font-size: 28px; } }
     </style>

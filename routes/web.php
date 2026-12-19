@@ -26,15 +26,21 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', function () {
+        $user = request()->user();
+
+        $shipments = fn () => $user->hasRole('super_admin')
+            ? Shipment::query()
+            : Shipment::where('user_id', $user->id);
+
         $stats = [
-            'shipments' => Shipment::count(),
-            'pending' => Shipment::whereIn('status', ['pending', 'draft'])->count(),
-            'in_transit' => Shipment::where('status', 'in_transit')->count(),
-            'delivered' => Shipment::where('status', 'delivered')->count(),
-            'quotes' => Quote::count(),
+            'shipments' => $shipments()->count(),
+            'pending' => $shipments()->whereIn('status', ['pending', 'draft'])->count(),
+            'in_transit' => $shipments()->where('status', 'in_transit')->count(),
+            'delivered' => $shipments()->where('status', 'delivered')->count(),
+            'quotes' => $user->hasRole('super_admin') ? Quote::count() : Quote::where('user_id', $user->id)->count(),
         ];
 
-        $recentShipments = Shipment::latest()->take(5)->get();
+        $recentShipments = $shipments()->latest()->take(5)->get();
 
         return view('dashboard', compact('stats', 'recentShipments'));
     })->name('dashboard');

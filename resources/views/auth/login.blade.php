@@ -3,7 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>Iniciar sesión · Senvios</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    {{-- PWA --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Senvios">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="/favicon.png">
 
     {{-- Bootstrap --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -13,12 +23,12 @@
 
     <style>
         :root{
-            --brand-blue:#0c2d67;
-            --brand-green:#64ef52;
+            --brand-blue:#2563eb;
+            --brand-green:#ec4899;
             --brand-blue-10: rgba(12,45,103,.10);
             --brand-blue-20: rgba(12,45,103,.20);
             --brand-shadow: rgba(12,45,103,.25);
-            --ring: rgba(100,239,82,.25);
+            --ring: rgba(124,58,237,.2);
         }
 
         *{
@@ -27,9 +37,9 @@
 
         body{
             margin:0;
-            font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
-            background:#f6f8fb;
-            color:#0b1e40;
+            font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background:#f8fafc;
+            color:#0f172a;
         }
 
         .login-wrap{
@@ -46,8 +56,8 @@
             display:flex;
             align-items:center;
             background:
-                radial-gradient(1200px 600px at -10% 0%, rgba(100,239,82,.18) 0%, rgba(100,239,82,0) 60%),
-                linear-gradient(135deg, var(--brand-blue) 0%, #13408a 60%);
+                radial-gradient(1200px 600px at -10% 0%, rgba(236,72,153,.22) 0%, rgba(236,72,153,0) 60%),
+                linear-gradient(135deg, var(--brand-blue) 0%, #7c3aed 60%);
             overflow:hidden;
         }
 
@@ -119,7 +129,7 @@
             width:100%;
             max-width:420px;
             background:#fff;
-            border:1px solid #e9eef5;
+            border:1px solid #e2e8f0;
             border-radius:18px;
             box-shadow:0 12px 30px var(--brand-shadow);
             padding:1.5rem;
@@ -145,11 +155,11 @@
 
         .form-label{
             font-weight:600;
-            color:#0c2048;
+            color:#0f172a;
         }
 
         .form-control{
-            border:2px solid #e7ecf4;
+            border:2px solid #e2e8f0;
             border-radius:12px;
             padding:.8rem .9rem;
         }
@@ -160,12 +170,12 @@
         }
 
         .input-group-text{
-            background:#f5f8ff;
-            border-color:#e7ecf4;
+            background:#eef2ff;
+            border-color:#e2e8f0;
             border-width:2px;
             border-right:0;
             border-radius:12px 0 0 12px;
-            color:#0c2d67;
+            color:#2563eb;
         }
 
         .toggle-pass{
@@ -175,21 +185,33 @@
             transform:translateY(-50%);
             border:none;
             background:transparent;
-            color:#6880a8;
+            color:#64748b;
         }
 
         .btn-brand{
             border-radius:12px;
             border:0;
-            background-image:linear-gradient(135deg, var(--brand-blue) 0%, #174594 60%, var(--brand-green) 120%);
+            background:#1e3a8a;
             color:#fff;
             font-weight:700;
             padding:.8rem 1rem;
-            box-shadow:0 10px 24px var(--brand-shadow);
+            box-shadow:0 2px 8px rgba(30,58,138,.25);
+            transition:background-color .15s ease, box-shadow .15s ease;
         }
 
         .btn-brand:hover{
+            background:#172f6f;
             color:#fff;
+            box-shadow:0 4px 12px rgba(30,58,138,.3);
+        }
+
+        .btn-brand:active{
+            background:#122457;
+        }
+
+        .btn-brand:focus-visible{
+            outline:3px solid rgba(37,99,235,.35);
+            outline-offset:2px;
         }
 
         .link-brand{
@@ -243,7 +265,7 @@
 
             <div class="brand-logo">
                 <h3 class="fw-bold m-0">
-                    123 Vuela · Logística y Carga Aérea
+                    Senvios · Centro de Envíos
                 </h3>
             </div>
 
@@ -342,7 +364,7 @@
                         name="email"
                         value="{{ old('email') }}"
                         class="form-control"
-                        placeholder="operaciones@123vuela.com.mx"
+                        placeholder="tu@correo.com"
                         required
                         autofocus
                     >
@@ -438,6 +460,14 @@
             : '<i class="fa-regular fa-eye"></i>';
     });
 
+</script>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
 </script>
 
 </body>

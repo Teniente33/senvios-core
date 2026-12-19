@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\CarrierAccount;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Models\Wallet;
@@ -281,17 +282,36 @@ class WalletTest extends TestCase
         ])->assertForbidden();
     }
 
+    protected function quoteNumberFor(User $user): string
+    {
+        CarrierAccount::firstOrCreate(['name' => '123Vuela Principal'], ['carrier' => '123vuela', 'is_active' => true]);
+
+        return $this->actingAs($user)->postJson('/quotes/calculate', [
+            'origin_country' => 'MX',
+            'origin_zip' => '62000',
+            'destination_country' => 'MX',
+            'destination_zip' => '64000',
+            'weight' => 5,
+            'length' => 30,
+            'width' => 20,
+            'height' => 15,
+            'declared_value' => 200,
+        ])->assertOk()->json('quote_number');
+    }
+
     public function test_shipment_creation_debits_wallet(): void
     {
         $user = User::factory()->create();
         app(WalletService::class)->credit($user, 500, 'Saldo inicial');
+        $quoteNumber = $this->quoteNumberFor($user);
 
         $response = $this->actingAs($user)->post('/shipments', [
+            'quote_number' => $quoteNumber,
+            'service_carrier' => '123Vuela Principal',
+            'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',
             'weight' => 3.5,
-            'service_name' => '123Vuela - Terrestre 48h',
-            'service_price' => 180,
         ]);
 
         $shipment = Shipment::firstOrFail();
@@ -311,12 +331,15 @@ class WalletTest extends TestCase
     {
         $user = User::factory()->create();
         app(WalletService::class)->credit($user, 50, 'Saldo inicial');
+        $quoteNumber = $this->quoteNumberFor($user);
 
         $response = $this->actingAs($user)->from('/shipments/create')->post('/shipments', [
+            'quote_number' => $quoteNumber,
+            'service_carrier' => '123Vuela Principal',
+            'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',
             'weight' => 3.5,
-            'service_price' => 180,
         ]);
 
         $response->assertRedirect('/shipments/create');

@@ -1,34 +1,27 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="csrf-token" content="{{ csrf_token() }}">
-<title>Cotizar envío · Senvios</title>
+@extends('layouts.app')
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@section('title', 'Cotizar envío · Senvios')
 
+@push('styles')
 <style>
 /* ══════════════════════════════════════════════════════════════════
    SENVIOS · MOTOR DE COTIZACIÓN · create.blade.php
    ══════════════════════════════════════════════════════════════════ */
 :root {
-  --blue-zodiac:  #0f1f4b;
-  --blue-mid:     #1a3580;
+  --blue-zodiac:  #1e1b4b;
+  --blue-mid:     #1d4ed8;
   --blue-light:   #e8edf8;
-  --atlantis:     #4caf22;
-  --atlantis-dk:  #3a8f19;
-  --orange:       #f97316;
-  --loafer:       #f4f8ee;
-  --deco:         #b8dba0;
-  --border:       #dde3ef;
-  --surface:      #f7f9fc;
+  --atlantis:     #7c3aed;
+  --atlantis-dk:  #6d28d9;
+  --orange:       #7c3aed;
+  --loafer:       #f5f3ff;
+  --deco:         #ddd6fe;
+  --border:       #e2e8f0;
+  --surface:      #f8fafc;
   --white:        #ffffff;
   --muted:        #64748b;
-  --text:         #0f1f4b;
-  --radius:       6px;
+  --text:         #0f172a;
+  --radius:       14px;
   --shadow-sm:    0 1px 3px rgba(15,31,75,.07);
   --shadow-md:    0 6px 20px rgba(15,31,75,.10);
   --shadow-lg:    0 16px 40px rgba(15,31,75,.14);
@@ -36,15 +29,8 @@
   --mono:         'DM Mono', monospace;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
 
-body {
-  font-family: var(--font);
-  background: #eef2f9;
-  color: var(--text);
-  min-height: 100vh;
-  padding: 32px 24px 64px;
-}
 
 /* ── TOPBAR ── */
 .topbar {
@@ -381,7 +367,7 @@ input:focus, select:focus {
   white-space: nowrap;
 }
 .badge.best { background: #ecfdf5; color: #059669; }
-.badge.fast { background: #fff7ed; color: #ea580c; }
+.badge.fast { background: #f5f3ff; color: #6d28d9; }
 
 .create-btn {
   background: var(--blue-zodiac);
@@ -466,7 +452,7 @@ input:focus, select:focus {
   font-weight: 600;
   font-size: 13px;
 }
-.compare-table tr:hover td { background: #f7f9fc; }
+.compare-table tr:hover td { background: #f8fafc; }
 .compare-table td.td-price { font-family: var(--mono); font-weight: 700; }
 
 /* ── FX WIDGET ── */
@@ -638,7 +624,6 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   .quote-metrics  { grid-template-columns: repeat(2, 1fr); }
 }
 @media(max-width: 768px) {
-  body { padding: 16px 12px 48px; }
   .quote-head, .result-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .location-grid, .package-grid, .quote-metrics { grid-template-columns: 1fr; }
   .inline-fields  { grid-template-columns: 1fr; }
@@ -648,80 +633,10 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   .fx-pill        { display: none; }
 }
 </style>
-</head>
-<body>
+@endpush
 
-{{-- ══════════════════════════════════════════════════════════════
-     TOPBAR
-     ══════════════════════════════════════════════════════════════ --}}
-<div class="topbar">
-  <a href="{{ url('/') }}" class="brand">
-    <i class="fa-solid fa-truck-fast" style="color:var(--atlantis)"></i>
-    Senvios<span class="brand-dot">.</span>
-    <span class="env-badge">{{ strtoupper(app()->environment()) }}</span>
-  </a>
+@section('content')
 
-  <div style="display:flex;align-items:center;gap:16px">
-
-    {{-- FX WIDGET --}}
-    <div class="fx-widget" id="fxWidget">
-      <div class="fx-pill" id="fxPill" role="button" tabindex="0"
-           aria-expanded="false" aria-label="Tipos de cambio Banxico">
-        <div class="fx-main">
-          <span class="fx-flag">🇺🇸🇲🇽</span>
-          <div>
-            <span class="fx-label">USD/MXN · Banxico Fix</span>
-            <div id="fxRateDisplay"><span class="fx-skeleton"></span></div>
-            <span class="fx-date" id="fxDate">&nbsp;</span>
-          </div>
-        </div>
-        <div class="fx-dot" id="fxDot"></div>
-        <span class="fx-source" id="fxSource">cargando…</span>
-        <i class="fa-solid fa-chevron-down fx-chevron"></i>
-      </div>
-
-      <div class="fx-panel" id="fxPanel">
-        <div class="fx-panel-head">
-          <span><i class="fa-solid fa-chart-line" style="margin-right:5px;color:var(--blue-mid)"></i>Tipos de cambio · Banxico SIE</span>
-          <small id="fxPanelDate">—</small>
-        </div>
-        <div class="fx-grid" id="fxGrid">
-          @for ($i = 0; $i < 6; $i++)
-            <div class="fx-cell"><div class="fx-cell-skel"></div></div>
-          @endfor
-        </div>
-        <div class="fx-hist-bar">
-          <span><i class="fa-solid fa-timeline" style="margin-right:5px;color:var(--muted)"></i>Histórico USD/MXN</span>
-          <div class="fx-hist-controls">
-            <button class="active" data-days="7">7D</button>
-            <button data-days="30">30D</button>
-            <button data-days="90">90D</button>
-          </div>
-        </div>
-        <div class="fx-chart-wrap">
-          <canvas id="fxChart" height="80"></canvas>
-        </div>
-        <div class="fx-footer">
-          <small>Fuente: Banco de México · SIE API · SF43718</small>
-          <button class="fx-refresh-btn" id="fxRefreshBtn" type="button">
-            <i class="fa-solid fa-rotate-right"></i> Actualizar
-          </button>
-        </div>
-      </div>
-    </div>
-    {{-- /FX WIDGET --}}
-
-    <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">
-      Perfil: <strong style="color:var(--blue-zodiac)">{{ auth()->user()->pricing_profiles['mensajeria'] ?? 'D' }} · {{ auth()->user()->name ?? 'Público' }}</strong>
-      &nbsp;·&nbsp;
-      Factor: <strong style="color:var(--atlantis)" id="profileFactor">—</strong>
-    </div>
-  </div>
-</div>
-
-{{-- ══════════════════════════════════════════════════════════════
-     PAGE
-     ══════════════════════════════════════════════════════════════ --}}
 <div class="quote-page">
 
   {{-- Page header --}}
@@ -933,6 +848,10 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 {{-- ══════════════════════════════════════════════════════════════
      SCRIPTS
      ══════════════════════════════════════════════════════════════ --}}
+
+@endsection
+
+@push('scripts')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 
 <script>
@@ -1072,6 +991,7 @@ const MOCK_QUOTES = [
 // ESTADO GLOBAL
 // ══════════════════════════════════════════════════════════════════════════
 let selectedQuote   = null;
+let currentQuoteNumber = null;
 let currentView     = 'list';
 let currentItems    = [];
 let allQuoteResults = [];
@@ -1208,6 +1128,7 @@ function sortQuotes(type, source) {
 function createShipment(quote) {
   selectedQuote = { ...quote, created_at: new Date().toISOString() };
   const params = new URLSearchParams({
+    quote: currentQuoteNumber || '',
     carrier: quote.carrier || '',
     service: quote.service || '',
     price: quote.price ?? '',
@@ -1259,6 +1180,7 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
     if (!quotes.length) throw new Error('Sin resultados de cotización');
 
     allQuoteResults = quotes;
+    currentQuoteNumber = data.quote_number || null;
 
     showResultSections();
     sortQuotes(document.getElementById('sortBy').value, quotes);
@@ -1543,7 +1465,7 @@ const FX = (() => {
     if (chartInst) chartInst.destroy();
     chartInst = new Chart(ctx, {
       type: 'line',
-      data: { labels, datasets: [{ data: datos.map(d => d.value), borderColor: '#1a3580', borderWidth: 1.5,
+      data: { labels, datasets: [{ data: datos.map(d => d.value), borderColor: '#1d4ed8', borderWidth: 1.5,
         fill: true, backgroundColor: 'rgba(26,53,128,.07)', pointRadius: 0, tension: 0.3 }] },
       options: {
         responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
@@ -1614,5 +1536,6 @@ const FX = (() => {
 FX.load();
 
 </script>
-</body>
-</html>
+
+
+@endpush

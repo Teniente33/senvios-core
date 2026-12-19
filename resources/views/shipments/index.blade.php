@@ -68,19 +68,19 @@
     <style>
         .shipments-page { max-width: 1280px; }
         .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
-        .page-title { font-size: 44px; font-weight: 900; color: #081c3a; margin: 6px 0 0; }
-        .section-kicker { color: #ff6b00; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
-        .btn-primary { background: #081c3a; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 14px; font-weight: 700; }
+        .page-title { font-size: 44px; font-weight: 900; color: #1e1b4b; margin: 6px 0 0; }
+        .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
+        .btn-primary { background: #1e1b4b; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 14px; font-weight: 700; }
         .empty-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 40px; text-align: center; color: #64748b; }
-        .empty-box a { color: #081c3a; font-weight: 700; }
+        .empty-box a { color: #1e1b4b; font-weight: 700; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 12px; overflow-x: auto; }
         .shipments-table { width: 100%; border-collapse: collapse; }
         .shipments-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 12px; }
-        .shipments-table td { padding: 14px 12px; border-top: 1px solid #eef2f7; font-size: 14px; color: #111d48; }
-        .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fff7ed; color: #ea580c; }
+        .shipments-table td { padding: 14px 12px; border-top: 1px solid #eef2ff; font-size: 14px; color: #1e1b4b; }
+        .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f5f3ff; color: #6d28d9; }
         .status.in_transit { background: #eff6ff; color: #2563eb; }
         .status.delivered { background: #ecfdf5; color: #059669; }
-        .btn-link { color: #081c3a; font-weight: 700; }
+        .btn-link { color: #1e1b4b; font-weight: 700; }
         .pagination { margin-top: 16px; }
     </style>
 @endpush

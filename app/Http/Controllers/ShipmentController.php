@@ -4,16 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\Shipments\StoreShipmentRequest;
+use App\Models\Quote;
 use App\Models\Shipment;
 use App\Services\Wallet\WalletService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ShipmentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $shipments = Shipment::latest()->paginate(20);
+        $query = Shipment::latest();
+
+        if (! $request->user()->hasRole('super_admin')) {
+            $query->where('user_id', $request->user()->id);
+        }
+
+        $shipments = $query->paginate(20);
 
         return view('shipments.index', compact('shipments'));
     }
@@ -26,11 +34,42 @@ class ShipmentController extends Controller
     public function store(StoreShipmentRequest $request, WalletService $wallets)
     {
         $data = $request->validated();
+        $user = $request->user();
+
+        $quote = Quote::where('quote_number', $data['quote_number'])
+            ->where('user_id', $user->id)
+            ->where('status', 'calculated')
+            ->first();
+
+        if (! $quote) {
+            return back()->withInput()->withErrors([
+                'quote_number' => 'La cotización no existe o no te pertenece. Vuelve a cotizar.',
+            ]);
+        }
+
+        $chosen = $this->findServiceInQuote(
+            $quote,
+            (string) ($data['service_carrier'] ?? ''),
+            (string) ($data['service_name'] ?? '')
+        );
+
+        if (! $chosen) {
+            return back()->withInput()->withErrors([
+                'service_name' => 'El servicio elegido no está en la cotización. Vuelve a cotizar.',
+            ]);
+        }
+
+        $data['user_id'] = $user->id;
+        $data['quote_id'] = $quote->id;
+        $data['service_name'] = $chosen['carrier'].' - '.$chosen['service'];
+        $data['service_price'] = (float) $chosen['price'];
+
+        unset($data['quote_number'], $data['service_carrier']);
 
         $data['tracking_number'] = $this->generateTrackingNumber();
         $data['status'] = 'pending';
 
-        $price = (float) ($data['service_price'] ?? 0);
+        $price = (float) $data['service_price'];
 
         try {
             $shipment = DB::transaction(function () use ($data, $price, $request, $wallets) {
@@ -64,11 +103,29 @@ class ShipmentController extends Controller
         return redirect()->route('shipments.show', $shipment);
     }
 
-    public function show(Shipment $shipment)
+    public function show(Request $request, Shipment $shipment)
     {
+        $user = $request->user();
+
+        abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+
         $shipment->load('events');
 
         return view('shipments.show', compact('shipment'));
+    }
+
+    /**
+     * Busca el servicio elegido dentro de los resultados guardados de la cotización.
+     */
+    protected function findServiceInQuote(Quote $quote, string $carrier, string $service): ?array
+    {
+        foreach (($quote->carrier_response ?? []) as $result) {
+            if (($result['carrier'] ?? null) === $carrier && ($result['service'] ?? null) === $service) {
+                return $result;
+            }
+        }
+
+        return null;
     }
 
     protected function generateTrackingNumber(): string

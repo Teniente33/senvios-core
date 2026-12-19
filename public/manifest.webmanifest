@@ -1,0 +1,47 @@
+{
+    "name": "Senvios · Centro de Envíos",
+    "short_name": "Senvios",
+    "description": "Cotiza, crea y rastrea envíos con saldo prepago.",
+    "id": "/",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#f8fafc",
+    "theme_color": "#2563eb",
+    "lang": "es",
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Cotizar envío",
+            "url": "/quotes/create"
+        },
+        {
+            "name": "Mis envíos",
+            "url": "/shipments"
+        },
+        {
+            "name": "Mi saldo",
+            "url": "/wallet"
+        }
+    ]
+}

@@ -159,40 +159,40 @@
     <style>
         .wallet-page { max-width: 1200px; }
         .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
-        .section-kicker { color: #ff6b00; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
-        .page-title { font-size: 42px; font-weight: 900; color: #081c3a; margin: 6px 0 0; }
-        .flash-ok { background: #f4f8ee; border: 1px solid #c6df9a; color: #2f6b12; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; font-weight: 600; }
+        .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
+        .page-title { font-size: 42px; font-weight: 900; color: #1e1b4b; margin: 6px 0 0; }
+        .flash-ok { background: #f5f3ff; border: 1px solid #ddd6fe; color: #2f6b12; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; font-weight: 600; }
         .alert-error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
         .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
-        .btn-light { background: #fff; border: 1px solid #dbe5f0; color: #081c3a; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 700; }
+        .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 700; }
         .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; }
-        .card h3 { margin: 0 0 10px; color: #081c3a; }
-        .balance-card { background: linear-gradient(135deg, #0f1f4b, #1a3580); color: #fff; border: none; }
+        .card h3 { margin: 0 0 10px; color: #1e1b4b; }
+        .balance-card { background: linear-gradient(135deg, #0f1f4b, #1d4ed8); color: #fff; border: none; }
         .balance-card h3 { color: #cbd5f5; }
-        .big { font-size: 26px; font-weight: 800; color: #081c3a; margin: 4px 0; }
+        .big { font-size: 26px; font-weight: 800; color: #1e1b4b; margin: 4px 0; }
         .balance { color: #fff; font-size: 40px; }
         .balance small { font-size: 14px; font-weight: 600; color: #cbd5f5; }
         .balance-card .muted { color: #cbd5f5; }
         .muted { color: #64748b; font-size: 14px; margin: 4px 0; }
         .pad { padding: 18px; }
-        .section-title { font-size: 20px; color: #081c3a; margin: 26px 0 12px; }
+        .section-title { font-size: 20px; color: #1e1b4b; margin: 26px 0 12px; }
         .recharge-card { margin-bottom: 8px; }
         .recharge-card .section-title { margin-top: 0; }
         .presets { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
-        .preset { background: #f4f8ee; border: 1px solid #c6df9a; color: #081c3a; border-radius: 12px; padding: 10px 18px; font-weight: 800; cursor: pointer; }
+        .preset { background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 12px; padding: 10px 18px; font-weight: 800; cursor: pointer; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
         label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 13px; color: #334155; }
-        input, select { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #dbe5f0; padding: 0 14px; background: #fff; }
-        .btn-primary { display: inline-block; background: #081c3a; color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+        input, select { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 0 14px; background: #fff; }
+        .btn-primary { display: inline-block; background: #1e1b4b; color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px; overflow-x: auto; }
         .wallet-table { width: 100%; border-collapse: collapse; }
         .wallet-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 12px; }
-        .wallet-table td { padding: 12px; border-top: 1px solid #eef2f7; font-size: 14px; }
+        .wallet-table td { padding: 12px; border-top: 1px solid #eef2ff; font-size: 14px; }
         .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
         .amount-in { color: #059669; font-weight: 700; }
         .amount-out { color: #b91c1c; font-weight: 700; }
-        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fff7ed; color: #ea580c; }
+        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f5f3ff; color: #6d28d9; }
         .pill.credit, .pill.paid { background: #ecfdf5; color: #059669; }
         .pill.debit, .pill.cancelled, .pill.failed { background: #fff1f2; color: #9f1239; }
         .pill.pending { background: #eff6ff; color: #2563eb; }

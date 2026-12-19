@@ -25,18 +25,18 @@
 @push('styles')
     <style>
         .tracking-page { max-width: 900px; }
-        .page-title { font-size: 44px; font-weight: 900; color: #081c3a; margin: 6px 0 8px; }
-        .section-kicker { color: #ff6b00; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
+        .page-title { font-size: 44px; font-weight: 900; color: #1e1b4b; margin: 6px 0 8px; }
+        .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
         .subtitle { color: #64748b; margin-bottom: 22px; }
         .search-box { display: flex; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 12px; }
-        .search-box input { flex: 1; height: 50px; border: 1px solid #dbe5f0; border-radius: 12px; padding: 0 16px; font-size: 16px; }
-        .search-box button { background: #081c3a; color: #fff; border: none; border-radius: 12px; padding: 0 22px; font-weight: 700; cursor: pointer; }
+        .search-box input { flex: 1; height: 50px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 16px; }
+        .search-box button { background: #1e1b4b; color: #fff; border: none; border-radius: 12px; padding: 0 22px; font-weight: 700; cursor: pointer; }
         .result-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; margin-top: 20px; }
-        .result-card h2 { margin: 0 0 4px; color: #081c3a; }
+        .result-card h2 { margin: 0 0 4px; color: #1e1b4b; }
         .result-card .muted { color: #64748b; font-size: 14px; }
-        .event { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #eef2f7; }
-        .event .dot { width: 12px; height: 12px; border-radius: 50%; background: #92c832; margin-top: 5px; flex-shrink: 0; }
-        .event p { margin: 3px 0; color: #111d48; }
+        .event { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #eef2ff; }
+        .event .dot { width: 12px; height: 12px; border-radius: 50%; background: #7c3aed; margin-top: 5px; flex-shrink: 0; }
+        .event p { margin: 3px 0; color: #1e1b4b; }
         .event small { color: #64748b; }
         .error-box { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-top: 20px; }
     </style>
