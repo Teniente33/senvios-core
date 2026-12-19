@@ -48,6 +48,9 @@ class Shipment extends Model
 
         'package_type',
         'package_content',
+        'only_documents',
+        'carta_porte_clave',
+        'hs_code',
         'weight',
         'length',
         'width',

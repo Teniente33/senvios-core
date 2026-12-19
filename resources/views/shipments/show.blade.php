@@ -49,13 +49,23 @@
                 <p class="muted">{{ $shipment->receiver_company }}</p>
                 <p class="muted">{{ $shipment->receiver_address }} {{ $shipment->receiver_city }} {{ $shipment->receiver_state }} {{ $shipment->receiver_postal_code }}</p>
                 <p class="muted">{{ $shipment->receiver_phone }} {{ $shipment->receiver_email }}</p>
+                <p class="muted">Entrega: {{ ($shipment->receiver_delivery_type ?? 'domicilio') === 'sucursal' ? 'Sucursal (Ocurre)' : 'Domicilio' }}</p>
             </div>
 
             <div class="info-card">
                 <h3>Paquete</h3>
-                <p class="muted">Tipo: {{ $shipment->package_type ?? '—' }}</p>
+                <p class="muted">Tipo: {{ $shipment->package_type ?? '—' }}@if ($shipment->only_documents) · Solo documentos @endif</p>
                 <p class="muted">Peso: {{ $shipment->weight }} kg</p>
                 <p class="muted">Medidas: {{ $shipment->length ?? '—' }} × {{ $shipment->width ?? '—' }} × {{ $shipment->height ?? '—' }} cm</p>
+                @if ($shipment->package_content)
+                    <p class="muted">Descripción: {{ $shipment->package_content }}</p>
+                @endif
+                @if ($shipment->carta_porte_clave)
+                    <p class="muted">Carta Porte: {{ $shipment->carta_porte_clave }}</p>
+                @endif
+                @if ($shipment->hs_code)
+                    <p class="muted">Código HS: {{ $shipment->hs_code }}</p>
+                @endif
                 <p class="muted">Valor declarado: ${{ number_format((float) ($shipment->declared_value ?? 0), 2) }}</p>
             </div>
 

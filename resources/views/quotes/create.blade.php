@@ -657,6 +657,43 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 .ship-type .st-error { color: #dc2626; font-size: 12px; font-weight: 600; display: none; }
 .ship-type.error .st-error { display: inline; }
 
+/* ── TIPO DE ENTREGA (DOMICILIO / SUCURSAL) ── */
+.delivery-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.delivery-toggle .st-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-right: 4px;
+}
+.dt-opt { margin: 0; cursor: pointer; display: inline-flex; }
+.dt-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.dt-opt span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: all .15s ease;
+}
+.dt-opt input:checked + span {
+  background: var(--blue-zodiac);
+  border-color: var(--blue-zodiac);
+  color: #fff;
+}
+
 @media(max-width: 768px) {
   .quote-head, .result-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .location-grid, .package-grid, .quote-metrics { grid-template-columns: 1fr; }
@@ -702,6 +739,18 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
         <span class="st-error" id="shipTypeError">Selecciona Nacional o Internacional.</span>
       </div>
       <input type="hidden" id="shipment_type" name="shipment_type" value="">
+
+      <div class="delivery-toggle" id="deliveryToggle" role="radiogroup" aria-label="Tipo de entrega">
+        <span class="st-label">Tipo de entrega *</span>
+        <label class="dt-opt">
+          <input type="radio" name="delivery_type" value="domicilio" checked>
+          <span><i class="fa-solid fa-house"></i> Domicilio</span>
+        </label>
+        <label class="dt-opt">
+          <input type="radio" name="delivery_type" value="sucursal">
+          <span><i class="fa-solid fa-store"></i> Sucursal (Ocurre)</span>
+        </label>
+      </div>
 
       <div class="location-grid">
 
@@ -905,8 +954,9 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 // ══════════════════════════════════════════════════════════════════════════
 const SENVIOS = {
   csrfToken:      '{{ csrf_token() }}',
-  quotesEndpoint: '{{ route("quotes.calculate") }}',
-  shipmentsUrl:   '{{ route("shipments.create") }}',
+  quotesEndpoint: '{{ route("quotes.calculate", [], false) }}',
+  shipmentsUrl:   '{{ route("shipments.create", [], false) }}',
+  postalEndpoint: '{{ route("api.postal-code", [], false) }}',
 
   // Perfil del usuario autenticado (desde pricing_profiles JSON)
   userProfile: @json(
@@ -1179,7 +1229,11 @@ function createShipment(quote) {
     width: document.getElementById('width').value || '',
     height: document.getElementById('height').value || '',
     declared_value: document.getElementById('declared_value').value || '',
+    shipment_type: shipTypeInput.value || 'nacional',
+    delivery_type: document.querySelector('input[name="delivery_type"]:checked')?.value || 'domicilio',
+    sender_country: document.getElementById('origin_country').value || 'MX',
     sender_postal_code: document.getElementById('origin_zip').value || '',
+    receiver_country: document.getElementById('destination_country').value || 'MX',
     receiver_postal_code: document.getElementById('destination_zip').value || ''
   });
   window.location.href = `${SENVIOS.shipmentsUrl}?${params.toString()}`;
@@ -1372,18 +1426,39 @@ const PostalLookup = (() => {
     cp = cp.trim();
     if (!cp) throw new Error('empty');
 
-    // 1. Buscar en mock precargado
     const mockKey = `${country}:${cp}`;
-    if (POSTAL_MOCK[mockKey]) return POSTAL_MOCK[mockKey];
-
-    // 2. Buscar en cache de runtime
     if (RUNTIME_CACHE[mockKey]) return RUNTIME_CACHE[mockKey];
 
-    // 3. Validación básica antes de llamar API
+    // Validación básica antes de llamar API
     if (country === 'MX' && cp.length !== 5) throw new Error('El CP debe tener 5 dígitos');
     if (country === 'US' && cp.length < 4)   throw new Error('ZIP inválido');
 
-    // 4. Fetch API real
+    // 1. API del servidor (SEPOMEX / Zippopotam con caché y respaldo)
+    try {
+      const res = await fetch(`${SENVIOS.postalEndpoint}?cp=${encodeURIComponent(cp)}&country=${encodeURIComponent(country)}`, {
+        headers: { Accept: 'application/json' }
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload.success && payload.data) {
+          const d = payload.data;
+          const result = {
+            label: `${cp} · ${d.city}, ${d.state}, ${d.country}`,
+            city: d.city || '',
+            state: d.state || '',
+            country: d.country || country,
+            colonias: d.colonies || []
+          };
+          RUNTIME_CACHE[mockKey] = result;
+          return result;
+        }
+      }
+    } catch (e) { /* usa respaldo local */ }
+
+    // 2. Buscar en mock precargado
+    if (POSTAL_MOCK[mockKey]) return POSTAL_MOCK[mockKey];
+
+    // 3. Fetch directo de respaldo
     const result = country === 'MX'
       ? await fetchMX(cp)
       : ZIPPOPOTAM_COUNTRIES.has(country)

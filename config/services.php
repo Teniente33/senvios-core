@@ -72,4 +72,28 @@ return [
         'card_min' => (float) env('CARD_MIN_RECHARGE', 10),
     ],
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Código postal (SEPOMEX / Zippopotam)
+    |--------------------------------------------------------------------------
+    */
+
+    'postal' => [
+        'sepomex_url' => env('SEPOMEX_API_URL', 'https://sepomex.kurenn.dev/api/v1/zip_codes'),
+        'zippopotam_url' => env('ZIPPOPOTAM_API_URL', 'https://api.zippopotam.us'),
+        'timeout' => (int) env('POSTAL_API_TIMEOUT', 8),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Código HS (Harmonized System)
+    |--------------------------------------------------------------------------
+    */
+
+    'hs_code' => [
+        'base_url' => env('HS_CODE_API_URL', 'https://tariffcodecheck.com/api'),
+        'timeout' => (int) env('HS_CODE_API_TIMEOUT', 8),
+    ],
+
 ];

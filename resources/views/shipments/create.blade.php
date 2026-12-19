@@ -35,6 +35,8 @@
         <input type="hidden" name="quote_number" value="{{ old('quote_number', request('quote')) }}">
         <input type="hidden" name="service_carrier" value="{{ old('service_carrier', request('carrier')) }}">
         <input type="hidden" name="service_name" value="{{ old('service_name', request('service')) }}">
+        <input type="hidden" name="shipment_type" id="shipment_type" value="{{ old('shipment_type', $shipmentType) }}">
+        <input type="hidden" name="receiver_delivery_type" id="receiver_delivery_type" value="{{ old('receiver_delivery_type', $deliveryType) }}">
 
         <div class="people-grid">
 
@@ -68,7 +70,8 @@
                     </div>
                     <div>
                         <label>Código postal*</label>
-                        <input type="text" name="sender_postal_code" id="sender_postal_code" value="{{ old('sender_postal_code', request('sender_postal_code')) }}" maxlength="10">
+                        <input type="text" name="sender_postal_code" id="sender_postal_code" value="{{ old('sender_postal_code', request('sender_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code">
+                        <div class="cp-status idle" id="sender_cp_status"><span class="cp-spin"></span><span id="sender_cp_message"></span></div>
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
@@ -85,6 +88,7 @@
                     <div>
                         <label>Colonia*</label>
                         <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony') }}">
+                        <div class="cp-colonies" id="sender_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
@@ -150,25 +154,16 @@
                     <button type="button" class="link-clear" onclick="clearSection('receiver')">Limpiar datos</button>
                 </div>
 
-                <div class="receiver-top">
-                    <div class="field-block">
-                        <label>Mis direcciones</label>
-                        <button type="button" class="saved-picker" onclick="openAddressModal('receiver')">
-                            <span class="saved-picker-label" id="receiver_saved_label">Seleccionar dirección guardada</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
-                        <input type="hidden" name="receiver_address_id" id="receiver_address_id" value="{{ old('receiver_address_id') }}">
-                    </div>
-
-                    <div class="delivery-toggle" role="radiogroup" aria-label="Tipo de entrega">
-                        <label class="dt-opt">
-                            <input type="radio" name="receiver_delivery_type" value="domicilio" @checked(old('receiver_delivery_type', 'domicilio') === 'domicilio')>
-                            <span><i class="fa-solid fa-house"></i> Domicilio</span>
-                        </label>
-                        <label class="dt-opt">
-                            <input type="radio" name="receiver_delivery_type" value="sucursal" @checked(old('receiver_delivery_type') === 'sucursal')>
-                            <span><i class="fa-solid fa-store"></i> Sucursal (Ocurre)</span>
-                        </label>
+                <div class="field-block">
+                    <label>Mis direcciones</label>
+                    <button type="button" class="saved-picker" onclick="openAddressModal('receiver')">
+                        <span class="saved-picker-label" id="receiver_saved_label">Seleccionar dirección guardada</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <input type="hidden" name="receiver_address_id" id="receiver_address_id" value="{{ old('receiver_address_id') }}">
+                    <div class="delivery-chip" id="receiverDeliveryChip">
+                        <i class="fa-solid fa-house"></i>
+                        <span id="receiverDeliveryChipText">Entrega a domicilio</span>
                     </div>
                 </div>
 
@@ -183,7 +178,8 @@
                     </div>
                     <div>
                         <label>Código postal*</label>
-                        <input type="text" name="receiver_postal_code" id="receiver_postal_code" value="{{ old('receiver_postal_code', request('receiver_postal_code')) }}" maxlength="10">
+                        <input type="text" name="receiver_postal_code" id="receiver_postal_code" value="{{ old('receiver_postal_code', request('receiver_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code">
+                        <div class="cp-status idle" id="receiver_cp_status"><span class="cp-spin"></span><span id="receiver_cp_message"></span></div>
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
@@ -200,6 +196,7 @@
                     <div>
                         <label>Colonia*</label>
                         <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony') }}">
+                        <div class="cp-colonies" id="receiver_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
@@ -267,63 +264,108 @@
                 <button type="button" class="link-clear" onclick="clearPackage()">Limpiar datos</button>
             </div>
 
-            <div class="grid-2">
-                <div class="field-block" style="margin-bottom: 0;">
-                    <label for="saved_package">Empaque o paquete guardado*</label>
-                    <select id="saved_package" class="saved-select" onchange="applyPackage(this.value)">
-                        <option value="">Elige un empaque o paquete guardado</option>
-                        @foreach ($packages as $package)
-                            <option value="{{ $package->id }}" @selected((string) old('package_id') === (string) $package->id)>
-                                {{ $package->name }} — {{ $package->length }} × {{ $package->width }} × {{ $package->height }} cm · {{ $package->weight }} kg
-                            </option>
-                        @endforeach
-                    </select>
-                    <input type="hidden" name="package_id" id="package_id" value="{{ old('package_id') }}">
+            <div class="field-block">
+                <label for="saved_package">Productos guardados</label>
+                <select id="saved_package" class="saved-select" onchange="applyPackage(this.value)">
+                    <option value="">Elige un paquete guardado</option>
+                    @foreach ($packages as $package)
+                        <option value="{{ $package->id }}" @selected((string) old('package_id') === (string) $package->id)>
+                            {{ $package->name }} — {{ $package->length }} × {{ $package->width }} × {{ $package->height }} cm · {{ $package->weight }} kg
+                        </option>
+                    @endforeach
+                </select>
+                <input type="hidden" name="package_id" id="package_id" value="{{ old('package_id') }}">
+            </div>
+
+            @php
+                $oldPackageType = old('package_type', 'Caja');
+                if (! in_array($oldPackageType, ['Caja', 'Sobre', 'Tarima'], true)) {
+                    $oldPackageType = 'Caja';
+                }
+            @endphp
+            <div class="pkg-type-row">
+                <span class="pkg-type-label">Tipo:</span>
+                <div class="pkg-type-options" role="radiogroup" aria-label="Tipo de empaque">
+                    @foreach (['Caja', 'Sobre', 'Tarima'] as $type)
+                        <label class="pkg-type-opt">
+                            <input type="radio" name="package_type" value="{{ $type }}" @checked($oldPackageType === $type)>
+                            <span>{{ $type }}</span>
+                        </label>
+                    @endforeach
                 </div>
-                <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 10px 12px;">
-                    <div>
-                        <label>Tipo de empaque</label>
-                        <select name="package_type" id="package_type">
-                            @foreach (['Documento', 'Sobre', 'Paquete', 'Carga ligera', 'Tarima', 'Otro'] as $type)
-                                <option value="{{ $type }}" @selected(old('package_type', 'Paquete') === $type)>{{ $type }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label>Contenido (Carta Porte)*</label>
-                        <input type="text" name="package_content" id="package_content" value="{{ old('package_content') }}" placeholder="Tipo de producto" required>
-                    </div>
-                </div>
+                <label class="check-row docs-only">
+                    <input type="checkbox" name="only_documents" id="only_documents" value="1" @checked(old('only_documents'))>
+                    <span>Solo documentos</span>
+                </label>
             </div>
 
             <div class="grid-4">
                 <div>
-                    <label>Largo*</label>
-                    <div class="unit-field">
-                        <input type="number" step="0.01" min="1" name="length" id="length" value="{{ old('length', request('length')) }}" required>
-                        <span>cm</span>
-                    </div>
+                    <label>Largo (cm)*</label>
+                    <input type="number" step="0.01" min="1" name="length" id="length" value="{{ old('length', request('length')) }}" required>
                 </div>
                 <div>
-                    <label>Ancho*</label>
-                    <div class="unit-field">
-                        <input type="number" step="0.01" min="1" name="width" id="width" value="{{ old('width', request('width')) }}" required>
-                        <span>cm</span>
-                    </div>
+                    <label>Ancho (cm)*</label>
+                    <input type="number" step="0.01" min="1" name="width" id="width" value="{{ old('width', request('width')) }}" required>
                 </div>
                 <div>
-                    <label>Alto*</label>
-                    <div class="unit-field">
-                        <input type="number" step="0.01" min="1" name="height" id="height" value="{{ old('height', request('height')) }}" required>
-                        <span>cm</span>
-                    </div>
+                    <label>Alto (cm)*</label>
+                    <input type="number" step="0.01" min="1" name="height" id="height" value="{{ old('height', request('height')) }}" required>
                 </div>
                 <div>
-                    <label>Peso*</label>
-                    <div class="unit-field">
-                        <input type="number" step="0.01" min="0.1" name="weight" id="weight" value="{{ old('weight', request('weight')) }}" required>
-                        <span>kg</span>
+                    <label>Peso (kg)*</label>
+                    <input type="number" step="0.01" min="0.1" name="weight" id="weight" value="{{ old('weight', request('weight')) }}" required>
+                </div>
+            </div>
+
+            <div class="customs-note" id="internationalNote" hidden>
+                <i class="fa-solid fa-globe"></i>
+                Envío internacional: captura la descripción del producto y el código HS en inglés para la declaración aduanal.
+            </div>
+
+            <div class="grid-2 customs-grid">
+                <div class="full">
+                    <label for="carta_porte_clave">Complemento Carta Porte
+                        <i class="fa-regular fa-circle-question help-tip" title="Clave del catálogo SAT ClaveProdServ para el producto."></i>
+                    </label>
+                    <input type="text" name="carta_porte_clave" id="carta_porte_clave" list="satClaveList" value="{{ old('carta_porte_clave') }}" placeholder="Buscar clave SAT (ej. joyería, ropa, electrónicos)..." autocomplete="off">
+                    <datalist id="satClaveList">
+                        <option value="53101800">Prendas de vestir y accesorios</option>
+                        <option value="53102100">Calzado</option>
+                        <option value="53131600">Artículos de cuidado personal y aseo</option>
+                        <option value="43211500">Computadoras y equipos portátiles</option>
+                        <option value="52141500">Electrodomésticos</option>
+                        <option value="60121000">Juguetes y juegos</option>
+                        <option value="60121100">Joyas y relojes</option>
+                        <option value="50162500">Alimentos y bebidas</option>
+                        <option value="51101500">Medicamentos y productos farmacéuticos</option>
+                        <option value="27111700">Herramientas manuales</option>
+                        <option value="31161500">Piezas y accesorios automotrices</option>
+                        <option value="56101500">Muebles</option>
+                        <option value="14111500">Productos de papel y cartón</option>
+                        <option value="13101600">Productos de belleza y cosméticos</option>
+                        <option value="24112500">Material de empaque</option>
+                    </datalist>
+                </div>
+
+                <div class="full">
+                    <label for="package_content">Breve descripción del producto
+                        <span id="productLangBadge" class="lang-badge" hidden>En inglés</span>
+                    </label>
+                    <input type="text" name="package_content" id="package_content" value="{{ old('package_content') }}" placeholder="Ej. accesorios, playeras de algodón...">
+                    <p class="field-hint" id="productDescHint">Si lo dejas vacío, se usa el nombre de la clave de Carta Porte.</p>
+                </div>
+
+                <div class="full">
+                    <label for="hs_search">Código HS (Harmonized System)
+                        <span id="hsRequiredBadge" class="lang-badge" hidden>Obligatorio en internacional</span>
+                    </label>
+                    <div class="hs-row">
+                        <input type="text" name="hs_code" id="hs_code" value="{{ old('hs_code') }}" placeholder="Ej. 847130" maxlength="12" autocomplete="off" inputmode="numeric">
+                        <input type="text" id="hs_search" placeholder="Buscar producto en inglés (ej. laptop, t-shirt)..." autocomplete="off">
                     </div>
+                    <div class="hs-suggestions" id="hsSuggestions" hidden></div>
+                    <p class="field-hint" id="hsHint">Busca por nombre en inglés o captura el código HS de 6 dígitos.</p>
                 </div>
             </div>
 
@@ -474,7 +516,48 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .grid-2 .full { grid-column: span 2; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
-    .flow-divider { border: none; border-top: 1px solid #edf0f7; margin: 14px 0; }
+    .flow-divider { border: none; border-top: 2px solid #e2e8f0; margin: 16px 0; }
+
+    /* ── Búsqueda de código postal ── */
+    .cp-status { display: flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; }
+    .cp-status.ok { color: #6d28d9; }
+    .cp-status.error { color: #be123c; }
+    .cp-status.loading { color: #64748b; }
+    .cp-status .cp-spin { display: none; width: 11px; height: 11px; border: 2px solid #e2e8f0; border-top-color: #6d28d9; border-radius: 50%; animation: cpSpin .6s linear infinite; flex-shrink: 0; }
+    .cp-status.loading .cp-spin { display: inline-block; }
+    @keyframes cpSpin { to { transform: rotate(360deg); } }
+    .cp-colonies { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .cp-colony { background: #eef2ff; color: #3730a3; border: 1px solid transparent; font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 600; cursor: pointer; font-family: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cp-colony:hover, .cp-colony.active { background: #6d28d9; color: #fff; }
+
+    /* ── Tipo de entrega elegido en cotización ── */
+    .delivery-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; font-size: 11.5px; font-weight: 700; }
+
+    /* ── Tipo de paquete (Caja / Sobre / Tarima) ── */
+    .pkg-type-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pkg-type-label { font-size: 12px; font-weight: 700; color: #334155; }
+    .pkg-type-options { display: inline-flex; background: #f1f3f9; border-radius: 10px; padding: 3px; gap: 3px; }
+    .pkg-type-opt { margin: 0; cursor: pointer; }
+    .pkg-type-opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .pkg-type-opt span { display: inline-flex; align-items: center; justify-content: center; min-width: 62px; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
+    .pkg-type-opt input:checked + span { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+    .docs-only { margin-left: auto; }
+    .docs-only input { accent-color: #6d28d9; }
+
+    /* ── Carta Porte, descripción y código HS ── */
+    .customs-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12px; font-weight: 600; line-height: 1.45; }
+    .customs-grid { margin-top: 14px; }
+    .help-tip { color: #94a3b8; font-size: 11px; margin-left: 4px; cursor: help; }
+    .lang-badge { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; font-size: 10px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; vertical-align: middle; }
+    .field-hint { margin: 5px 0 0; font-size: 11px; color: #64748b; line-height: 1.4; }
+    .hs-row { display: grid; grid-template-columns: 170px 1fr; gap: 8px; }
+    .hs-suggestions { margin-top: 6px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(15,23,42,.08); overflow: hidden; max-height: 240px; overflow-y: auto; }
+    .hs-suggestion { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; border: none; border-bottom: 1px solid #f1f5f9; background: #fff; padding: 9px 11px; cursor: pointer; font-family: inherit; }
+    .hs-suggestion:last-child { border-bottom: none; }
+    .hs-suggestion:hover { background: #f5f3ff; }
+    .hs-code { font-family: monospace; font-weight: 800; color: #5b21b6; font-size: 12px; white-space: nowrap; }
+    .hs-desc { font-size: 11.5px; color: #334155; line-height: 1.35; }
+    .hs-empty { padding: 10px 12px; font-size: 12px; color: #64748b; }
 
     .phone-field, .unit-field, .money-field { display: flex; align-items: center; border: 1px solid #dfe3ee; border-radius: 10px; overflow: hidden; background: #fff; height: 40px; }
     .phone-field input, .unit-field input, .money-field input { border: none; height: 100% !important; border-radius: 0; box-shadow: none !important; }
@@ -490,13 +573,6 @@
     .check-row.muted span { color: #94a3b8; }
     .check-row.disabled { cursor: not-allowed; }
 
-    .receiver-top { display: flex; flex-direction: column; gap: 10px; }
-    .receiver-top .field-block { margin-bottom: 0; }
-    .delivery-toggle { display: inline-flex; background: #f1f3f9; border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 12px; align-self: flex-start; }
-    .dt-opt { margin: 0; cursor: pointer; }
-    .dt-opt input { position: absolute; opacity: 0; pointer-events: none; }
-    .dt-opt span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #64748b; }
-    .dt-opt input:checked + span { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 
     .insurance-card { padding: 18px; }
     .insurance-head { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
@@ -563,8 +639,9 @@
         .insurance-head { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-        .grid-2, .grid-4 { grid-template-columns: 1fr; }
+        .grid-2, .grid-4, .hs-row { grid-template-columns: 1fr; }
         .grid-2 .full { grid-column: auto; }
+        .docs-only { margin-left: 0; }
         .flow-card { padding: 16px 14px; }
         .shipment-actions { flex-direction: column-reverse; }
         .btn-next, .btn-back { text-align: center; justify-content: center; display: flex; }
@@ -581,6 +658,8 @@ const SAVED_ADDRESSES = {
     receiver: @json($receiverAddresses),
 };
 const SAVED_PACKAGES = @json($packages);
+const POSTAL_ENDPOINT = '{{ route("api.postal-code", [], false) }}';
+const HS_ENDPOINT = '{{ route("api.hs-codes", [], false) }}';
 
 const ADDRESS_FIELDS = ['company', 'phone', 'email', 'rfc', 'delivery_type', 'country', 'address', 'interior', 'postal_code', 'colony', 'city', 'state', 'references', 'additional_info', 'name'];
 
@@ -619,11 +698,6 @@ function applyAddress(prefix, id) {
         setVal(target, addr[field]);
     });
 
-    if (prefix === 'receiver' && addr.delivery_type) {
-        const radio = document.querySelector('input[name="receiver_delivery_type"][value="' + addr.delivery_type + '"]');
-        if (radio) radio.checked = true;
-    }
-
     hidden.value = addr.id;
     setPickerLabel(prefix, [addr.name, addr.address, addr.colony].filter(Boolean).join(' · '));
     updateBox.disabled = false;
@@ -639,6 +713,7 @@ function clearSection(prefix) {
         const target = field === 'name' ? prefix + '_name' : prefix + '_' + field;
         setVal(target, field === 'country' ? 'MX' : '');
     });
+    resetCpUi(prefix);
     const updateBox = document.getElementById('update_' + prefix);
     updateBox.disabled = true;
     updateBox.checked = false;
@@ -755,6 +830,14 @@ function selectQuoteOption(btn) {
     document.getElementById('serviceCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+function setPackageType(value) {
+    const map = { 'Documento': 'Sobre', 'Sobre': 'Sobre', 'Paquete': 'Caja', 'Carga ligera': 'Caja', 'Caja': 'Caja', 'Tarima': 'Tarima', 'Otro': 'Caja' };
+    const normalized = map[value] || 'Caja';
+    document.querySelectorAll('input[name="package_type"]').forEach(function (radio) {
+        radio.checked = radio.value === normalized;
+    });
+}
+
 function applyPackage(id) {
     const hidden = document.getElementById('package_id');
     const updateBox = document.getElementById('update_package');
@@ -772,11 +855,15 @@ function applyPackage(id) {
     if (!pkg) return;
 
     setVal('package_content', pkg.content);
-    setVal('package_type', pkg.package_type || 'Paquete');
+    setPackageType(pkg.package_type || 'Caja');
     setVal('length', pkg.length);
     setVal('width', pkg.width);
     setVal('height', pkg.height);
     setVal('weight', pkg.weight);
+    setVal('carta_porte_clave', pkg.carta_porte_clave || '');
+    setVal('hs_code', pkg.hs_code || '');
+    const docs = document.getElementById('only_documents');
+    if (docs) docs.checked = !!pkg.only_documents;
 
     hidden.value = pkg.id;
     updateBox.disabled = false;
@@ -788,7 +875,11 @@ function applyPackage(id) {
 function clearPackage() {
     setVal('saved_package', '');
     setVal('package_id', '');
-    ['package_content', 'length', 'width', 'height', 'weight'].forEach(function (id) { setVal(id, ''); });
+    ['package_content', 'length', 'width', 'height', 'weight', 'carta_porte_clave', 'hs_code', 'hs_search'].forEach(function (id) { setVal(id, ''); });
+    setPackageType('Caja');
+    const docs = document.getElementById('only_documents');
+    if (docs) docs.checked = false;
+    hideHsSuggestions();
     const updateBox = document.getElementById('update_package');
     updateBox.disabled = true;
     updateBox.checked = false;
@@ -802,6 +893,272 @@ function toggleSave(kind, saving) {
     if (!saving && updateBox.checked) saveBox.checked = false;
 }
 
+/* ── Tipo de entrega mostrado (se elige en la cotización) ── */
+function updateDeliveryChip() {
+    const hidden = document.getElementById('receiver_delivery_type');
+    const chip = document.getElementById('receiverDeliveryChip');
+    const text = document.getElementById('receiverDeliveryChipText');
+    if (!hidden || !chip || !text) return;
+
+    const isBranch = hidden.value === 'sucursal';
+    chip.querySelector('i').className = isBranch ? 'fa-solid fa-store' : 'fa-solid fa-house';
+    text.textContent = isBranch ? 'Entrega en sucursal (Ocurre) · elegida en la cotización' : 'Entrega a domicilio · elegida en la cotización';
+}
+
+/* ── Lookup de código postal (SEPOMEX / Zippopotam vía servidor) ── */
+function resetCpUi(prefix) {
+    const status = document.getElementById(prefix + '_cp_status');
+    const message = document.getElementById(prefix + '_cp_message');
+    const colonies = document.getElementById(prefix + '_cp_colonies');
+    if (status) status.className = 'cp-status idle';
+    if (message) message.textContent = '';
+    if (colonies) colonies.innerHTML = '';
+}
+
+function setCpStatus(prefix, state, text) {
+    const status = document.getElementById(prefix + '_cp_status');
+    const message = document.getElementById(prefix + '_cp_message');
+    if (!status || !message) return;
+    status.className = 'cp-status ' + state;
+    message.textContent = text || '';
+}
+
+function renderColonies(prefix, colonies) {
+    const wrap = document.getElementById(prefix + '_cp_colonies');
+    const colonyInput = document.getElementById(prefix + '_colony');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    if (!colonies || !colonies.length) return;
+
+    colonies.forEach(function (name) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cp-colony';
+        btn.title = name;
+        btn.textContent = name;
+        if (colonyInput && colonyInput.value === name) btn.classList.add('active');
+        btn.addEventListener('click', function () {
+            if (colonyInput) colonyInput.value = name;
+            wrap.querySelectorAll('.cp-colony').forEach(function (c) { c.classList.toggle('active', c === btn); });
+        });
+        wrap.appendChild(btn);
+    });
+}
+
+function initPostalLookup(prefix) {
+    const cpInput = document.getElementById(prefix + '_postal_code');
+    const countrySelect = document.getElementById(prefix + '_country');
+    if (!cpInput || !countrySelect) return;
+
+    let timer = null;
+    let requestId = 0;
+
+    async function lookup() {
+        const cp = cpInput.value.replace(/\s+/g, '');
+        const country = (countrySelect.value || 'MX').toUpperCase();
+
+        if (!cp) {
+            resetCpUi(prefix);
+            return;
+        }
+
+        if (country === 'MX' && cp.length !== 5) {
+            setCpStatus(prefix, 'idle', 'Ingresa los 5 dígitos del código postal.');
+            renderColonies(prefix, []);
+            return;
+        }
+
+        if (country !== 'MX' && cp.length < 3) {
+            setCpStatus(prefix, 'idle', 'Ingresa el código postal completo.');
+            renderColonies(prefix, []);
+            return;
+        }
+
+        const currentId = ++requestId;
+        setCpStatus(prefix, 'loading', 'Buscando colonias, ciudad y estado…');
+        renderColonies(prefix, []);
+
+        try {
+            const res = await fetch(POSTAL_ENDPOINT + '?cp=' + encodeURIComponent(cp) + '&country=' + encodeURIComponent(country), {
+                headers: { Accept: 'application/json' }
+            });
+            const payload = await res.json().catch(function () { return {}; });
+
+            if (currentId !== requestId) return;
+
+            if (!res.ok || !payload.success || !payload.data) {
+                setCpStatus(prefix, 'error', payload.message || 'Código postal no encontrado.');
+                return;
+            }
+
+            const data = payload.data;
+            setVal(prefix + '_city', data.city || data.municipality || '');
+            setVal(prefix + '_state', data.state || '');
+
+            const colonyInput = document.getElementById(prefix + '_colony');
+            const colonies = data.colonies || [];
+            if (colonyInput && !colonyInput.value && colonies.length === 1) {
+                colonyInput.value = colonies[0];
+            }
+
+            renderColonies(prefix, colonies);
+            setCpStatus(prefix, 'ok', '✓ ' + cp + ' · ' + [data.city, data.state, data.country].filter(Boolean).join(', '));
+        } catch (err) {
+            if (currentId !== requestId) return;
+            setCpStatus(prefix, 'error', 'No se pudo consultar el código postal.');
+        }
+    }
+
+    cpInput.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(lookup, 350);
+    });
+    countrySelect.addEventListener('change', function () {
+        if (cpInput.value.trim()) lookup();
+    });
+}
+
+/* ── Tipo de envío: campos en inglés para internacional ── */
+function applyShipmentType() {
+    const typeInput = document.getElementById('shipment_type');
+    const isIntl = typeInput && typeInput.value === 'internacional';
+
+    const note = document.getElementById('internationalNote');
+    const descBadge = document.getElementById('productLangBadge');
+    const hsBadge = document.getElementById('hsRequiredBadge');
+    const desc = document.getElementById('package_content');
+    const descHint = document.getElementById('productDescHint');
+    const hs = document.getElementById('hs_code');
+    const hsHint = document.getElementById('hsHint');
+
+    if (note) note.hidden = !isIntl;
+    if (descBadge) descBadge.hidden = !isIntl;
+    if (hsBadge) hsBadge.hidden = !isIntl;
+
+    if (desc) {
+        desc.required = isIntl;
+        desc.placeholder = isIntl ? 'Ej. Cotton t-shirts, 3 pcs' : 'Ej. accesorios, playeras de algodón...';
+    }
+    if (descHint) {
+        descHint.textContent = isIntl
+            ? 'Para envíos internacionales, el contenido se usa en aduana: descríbelo en inglés y sé específico.'
+            : 'Si lo dejas vacío, se usa el nombre de la clave de Carta Porte.';
+    }
+    if (hs) hs.required = isIntl;
+    if (hsHint) {
+        hsHint.textContent = isIntl
+            ? 'Obligatorio en envíos internacionales. Busca el producto en inglés o captura los 6 dígitos.'
+            : 'Busca por nombre en inglés o captura el código HS de 6 dígitos.';
+    }
+}
+
+/* ── Búsqueda de código HS (Harmonized System) ── */
+function hideHsSuggestions() {
+    const wrap = document.getElementById('hsSuggestions');
+    if (wrap) {
+        wrap.hidden = true;
+        wrap.innerHTML = '';
+    }
+}
+
+function formatHsCode(code) {
+    const digits = String(code || '').replace(/\D/g, '');
+    if (digits.length <= 4) return digits;
+    return digits.slice(0, 4) + '.' + digits.slice(4);
+}
+
+function selectHsCode(code) {
+    setVal('hs_code', code);
+    hideHsSuggestions();
+}
+
+function renderHsSuggestions(results) {
+    const wrap = document.getElementById('hsSuggestions');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    if (!results || !results.length) {
+        const empty = document.createElement('div');
+        empty.className = 'hs-empty';
+        empty.textContent = 'Sin resultados. Prueba con otra palabra en inglés o captura el código manualmente.';
+        wrap.appendChild(empty);
+        wrap.hidden = false;
+        return;
+    }
+
+    results.forEach(function (item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hs-suggestion';
+
+        const code = document.createElement('span');
+        code.className = 'hs-code';
+        code.textContent = formatHsCode(item.code);
+        btn.appendChild(code);
+
+        const desc = document.createElement('span');
+        desc.className = 'hs-desc';
+        desc.textContent = item.description || '';
+        btn.appendChild(desc);
+
+        btn.addEventListener('click', function () { selectHsCode(item.code); });
+        wrap.appendChild(btn);
+    });
+
+    wrap.hidden = false;
+}
+
+function initHsSearch() {
+    const search = document.getElementById('hs_search');
+    if (!search) return;
+
+    let timer = null;
+    let requestId = 0;
+
+    search.addEventListener('input', function () {
+        clearTimeout(timer);
+        const q = search.value.trim();
+
+        if (q.length < 2) {
+            hideHsSuggestions();
+            return;
+        }
+
+        timer = setTimeout(async function () {
+            const currentId = ++requestId;
+            try {
+                const res = await fetch(HS_ENDPOINT + '?q=' + encodeURIComponent(q), {
+                    headers: { Accept: 'application/json' }
+                });
+                const payload = await res.json().catch(function () { return {}; });
+                if (currentId !== requestId) return;
+                renderHsSuggestions(payload.results || []);
+            } catch (err) {
+                if (currentId !== requestId) return;
+                renderHsSuggestions([]);
+            }
+        }, 400);
+    });
+
+    const hsInput = document.getElementById('hs_code');
+    if (hsInput) {
+        hsInput.addEventListener('input', function () {
+            const digits = hsInput.value.replace(/[^0-9]/g, '').slice(0, 12);
+            if (hsInput.value !== digits) hsInput.value = digits;
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        const wrap = document.getElementById('hsSuggestions');
+        if (!wrap || wrap.hidden) return;
+        if (!wrap.contains(e.target) && e.target !== search) hideHsSuggestions();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hideHsSuggestions();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     ['sender', 'receiver'].forEach(function (prefix) {
         const selected = document.getElementById(prefix + '_address_id').value;
@@ -809,6 +1166,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     const pkg = document.getElementById('saved_package').value;
     if (pkg) applyPackage(pkg);
+
+    updateDeliveryChip();
+    applyShipmentType();
+    initPostalLookup('sender');
+    initPostalLookup('receiver');
+    initHsSearch();
 
     const modal = document.getElementById('addressModal');
     if (modal) {

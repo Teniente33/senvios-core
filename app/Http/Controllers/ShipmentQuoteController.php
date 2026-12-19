@@ -24,6 +24,7 @@ class ShipmentQuoteController extends Controller
             'width' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'height' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'declared_value' => ['nullable', 'numeric', 'min:0'],
+            'delivery_type' => ['nullable', 'in:domicilio,sucursal'],
         ], [
             'shipment_type.required' => 'Selecciona el tipo de envío (Nacional o Internacional).',
         ]);

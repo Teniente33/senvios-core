@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminCarrierController;
 use App\Http\Controllers\Admin\AdminWalletController;
+use App\Http\Controllers\HsCodeController;
+use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
@@ -78,6 +80,12 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/quotes/calculate', [ShipmentQuoteController::class, 'calculate'])
         ->name('quotes.calculate');
+
+    Route::get('/api/postal-code', [PostalCodeController::class, 'lookup'])
+        ->name('api.postal-code');
+
+    Route::get('/api/hs-codes', [HsCodeController::class, 'search'])
+        ->name('api.hs-codes');
 
 });
 

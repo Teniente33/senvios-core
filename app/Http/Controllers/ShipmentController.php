@@ -52,6 +52,20 @@ class ShipmentController extends Controller
         $selectedService = old('service_name', $request->query('service'));
         $selectedPrice = old('service_price', $request->query('price'));
 
+        $shipmentType = (string) old('shipment_type', $request->query('shipment_type', ''));
+
+        if (! in_array($shipmentType, ['nacional', 'internacional'], true)) {
+            $senderCountry = strtoupper((string) old('sender_country', $request->query('sender_country', 'MX')));
+            $receiverCountry = strtoupper((string) old('receiver_country', $request->query('receiver_country', 'MX')));
+            $shipmentType = $senderCountry !== $receiverCountry ? 'internacional' : 'nacional';
+        }
+
+        $deliveryType = (string) old('receiver_delivery_type', $request->query('delivery_type', 'domicilio'));
+
+        if (! in_array($deliveryType, ['domicilio', 'sucursal'], true)) {
+            $deliveryType = 'domicilio';
+        }
+
         if ($selectedPrice === null && $selectedCarrier && $selectedService) {
             foreach ($quoteOptions as $option) {
                 if (($option['carrier'] ?? null) === $selectedCarrier && ($option['service'] ?? null) === $selectedService) {
@@ -68,7 +82,9 @@ class ShipmentController extends Controller
             'quoteOptions',
             'selectedCarrier',
             'selectedService',
-            'selectedPrice'
+            'selectedPrice',
+            'shipmentType',
+            'deliveryType'
         ));
     }
 
@@ -106,7 +122,7 @@ class ShipmentController extends Controller
         $data['service_price'] = (float) $chosen['price'];
         $data['insured'] = $request->boolean('insured');
 
-        unset($data['quote_number'], $data['service_carrier']);
+        unset($data['quote_number'], $data['service_carrier'], $data['shipment_type']);
 
         $data['tracking_number'] = $this->generateTrackingNumber();
         $data['status'] = 'pending';
@@ -238,6 +254,9 @@ class ShipmentController extends Controller
             'name' => Str::limit($name, 120, ''),
             'package_type' => $data['package_type'] ?? null,
             'content' => $data['package_content'] ?? null,
+            'only_documents' => (bool) ($data['only_documents'] ?? false),
+            'carta_porte_clave' => $data['carta_porte_clave'] ?? null,
+            'hs_code' => $data['hs_code'] ?? null,
             'weight' => $data['weight'] ?? null,
             'length' => $data['length'] ?? null,
             'width' => $data['width'] ?? null,
