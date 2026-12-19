@@ -24,6 +24,7 @@ class CarrierAccountTest extends TestCase
     protected function quotePayload(): array
     {
         return [
+            'shipment_type' => 'internacional',
             'origin_country' => 'MX',
             'origin_zip' => '62000',
             'destination_country' => 'US',

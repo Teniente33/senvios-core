@@ -31,6 +31,7 @@ class CoreFlowTest extends TestCase
         CarrierAccount::create(['name' => '123Vuela Principal', 'carrier' => '123vuela', 'is_active' => true]);
 
         $response = $this->actingAs($user)->postJson('/quotes/calculate', [
+            'shipment_type' => 'internacional',
             'origin_country' => 'MX',
             'origin_zip' => '62000',
             'destination_country' => 'US',
@@ -60,6 +61,7 @@ class CoreFlowTest extends TestCase
         CarrierAccount::firstOrCreate(['name' => '123Vuela Principal'], ['carrier' => '123vuela', 'is_active' => true]);
 
         $response = $this->actingAs($user)->postJson('/quotes/calculate', [
+            'shipment_type' => 'nacional',
             'origin_country' => 'MX',
             'origin_zip' => '62000',
             'destination_country' => 'MX',
