@@ -9,7 +9,6 @@
                 <span class="section-kicker">// CARTERA</span>
                 <h1 class="page-title">Mi saldo</h1>
             </div>
-            <button type="button" class="btn-light" onclick="openCredits()">Agregar créditos</button>
         </div>
 
         @if (session('status'))
@@ -620,6 +619,9 @@
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (window.location.hash === '#recargar') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
         }
 
         function showMethods() {
@@ -776,6 +778,9 @@
                 if (e.target === overlay) closeCredits();
             });
             if (window.location.hash === '#recargar') openCredits();
+            window.addEventListener('hashchange', function () {
+                if (window.location.hash === '#recargar') openCredits();
+            });
         });
     </script>
 @endpush

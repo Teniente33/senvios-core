@@ -39,7 +39,37 @@ class ShipmentController extends Controller
         $senderAddresses = $addresses->where('type', 'sender')->values();
         $receiverAddresses = $addresses->where('type', 'receiver')->values();
 
-        return view('shipments.create', compact('senderAddresses', 'receiverAddresses', 'packages'));
+        $quoteNumber = (string) old('quote_number', $request->query('quote', ''));
+        $quote = $quoteNumber !== ''
+            ? Quote::where('quote_number', $quoteNumber)
+                ->where('user_id', $user->id)
+                ->where('status', 'calculated')
+                ->first()
+            : null;
+
+        $quoteOptions = $quote?->carrier_response ?? [];
+        $selectedCarrier = old('service_carrier', $request->query('carrier'));
+        $selectedService = old('service_name', $request->query('service'));
+        $selectedPrice = old('service_price', $request->query('price'));
+
+        if ($selectedPrice === null && $selectedCarrier && $selectedService) {
+            foreach ($quoteOptions as $option) {
+                if (($option['carrier'] ?? null) === $selectedCarrier && ($option['service'] ?? null) === $selectedService) {
+                    $selectedPrice = $option['price'] ?? null;
+                    break;
+                }
+            }
+        }
+
+        return view('shipments.create', compact(
+            'senderAddresses',
+            'receiverAddresses',
+            'packages',
+            'quoteOptions',
+            'selectedCarrier',
+            'selectedService',
+            'selectedPrice'
+        ));
     }
 
     public function store(StoreShipmentRequest $request, WalletService $wallets)

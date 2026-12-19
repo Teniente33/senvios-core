@@ -66,7 +66,7 @@
                 <span>Mi saldo</span>
             </a>
 
-            <a href="{{ route('wallet.index') }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
+            <a href="{{ route('wallet.index', [], false) }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
                 <i class="fa-solid fa-circle-plus"></i>
                 <span>Recargar saldo</span>
             </a>

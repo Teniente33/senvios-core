@@ -49,15 +49,11 @@
                 </div>
 
                 <div class="field-block">
-                    <label for="sender_saved">Mis direcciones</label>
-                    <select id="sender_saved" class="saved-select" onchange="applyAddress('sender', this.value)">
-                        <option value="">＋ Nueva dirección (escribe o selecciona una)</option>
-                        @foreach ($senderAddresses as $address)
-                            <option value="{{ $address->id }}" @selected((string) old('sender_address_id') === (string) $address->id)>
-                                {{ $address->name }} — {{ $address->address }} {{ $address->interior }}, {{ $address->colony }}, {{ $address->city }} {{ $address->postal_code }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <label>Mis direcciones</label>
+                    <button type="button" class="saved-picker" onclick="openAddressModal('sender')">
+                        <span class="saved-picker-label" id="sender_saved_label">Seleccionar dirección guardada</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
                     <input type="hidden" name="sender_address_id" id="sender_address_id" value="{{ old('sender_address_id') }}">
                 </div>
 
@@ -156,15 +152,11 @@
 
                 <div class="receiver-top">
                     <div class="field-block">
-                        <label for="receiver_saved">Mis direcciones</label>
-                        <select id="receiver_saved" class="saved-select" onchange="applyAddress('receiver', this.value)">
-                            <option value="">＋ Nueva dirección (escribe o selecciona una)</option>
-                            @foreach ($receiverAddresses as $address)
-                                <option value="{{ $address->id }}" @selected((string) old('receiver_address_id') === (string) $address->id)>
-                                    {{ $address->name }} — {{ $address->address }} {{ $address->interior }}, {{ $address->colony }}, {{ $address->city }} {{ $address->postal_code }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <label>Mis direcciones</label>
+                        <button type="button" class="saved-picker" onclick="openAddressModal('receiver')">
+                            <span class="saved-picker-label" id="receiver_saved_label">Seleccionar dirección guardada</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
                         <input type="hidden" name="receiver_address_id" id="receiver_address_id" value="{{ old('receiver_address_id') }}">
                     </div>
 
@@ -372,12 +364,80 @@
             </div>
         </section>
 
+        {{-- ══════════ 5. PAQUETERÍA SELECCIONADA ══════════ --}}
+        @php
+            $hasQuoteSelection = ! empty($selectedCarrier) && ! empty($selectedService);
+            $selectedPriceFormatted = is_numeric($selectedPrice) ? number_format((float) $selectedPrice, 2) : null;
+        @endphp
+        <section class="flow-card service-card" id="serviceCard">
+            <div class="flow-head">
+                <div class="flow-title">
+                    <span class="flow-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                    <h2>Paquetería seleccionada</h2>
+                </div>
+                <button type="button" class="link-clear" onclick="toggleQuoteOptions()">Volver a cotizar</button>
+            </div>
+
+            <div id="selectedServiceSummary" class="selected-service {{ $hasQuoteSelection ? '' : 'empty' }}">
+                <div class="ss-info">
+                    <strong id="selectedCarrier">{{ $hasQuoteSelection ? $selectedCarrier : 'Sin paquetería seleccionada' }}</strong>
+                    <span id="selectedService">{{ $hasQuoteSelection ? $selectedService : 'Elige una opción de la cotización' }}</span>
+                </div>
+                <div class="ss-price" id="selectedPrice">{{ $selectedPriceFormatted ? '$'.$selectedPriceFormatted.' MXN' : '—' }}</div>
+            </div>
+
+            <div id="quoteOptionsWrap" class="quote-options" hidden>
+                <p class="quote-options-note">Elige otra paquetería. Tus datos capturados se conservan.</p>
+                @if (! empty($quoteOptions))
+                    <div class="quote-options-list">
+                        @foreach ($quoteOptions as $option)
+                            @php
+                                $optCarrier = $option['carrier'] ?? '';
+                                $optService = $option['service'] ?? '';
+                                $optPrice = $option['price'] ?? 0;
+                                $isSelected = $optCarrier === $selectedCarrier && $optService === $selectedService;
+                            @endphp
+                            <div class="quote-option {{ $isSelected ? 'selected' : '' }}"
+                                 data-carrier="{{ $optCarrier }}"
+                                 data-service="{{ $optService }}"
+                                 data-price="{{ $optPrice }}">
+                                <div class="qo-info">
+                                    <strong>{{ $optCarrier }}</strong>
+                                    <span>{{ $optService }}</span>
+                                    <small>{{ $option['mode'] ?? '' }}@if (! empty($option['eta'])) · {{ $option['eta'] }}@endif</small>
+                                </div>
+                                <div class="qo-price">${{ number_format((float) $optPrice, 2) }} <small>MXN</small></div>
+                                <button type="button" class="qo-select" onclick="selectQuoteOption(this)">{{ $isSelected ? 'Seleccionada' : 'Seleccionar' }}</button>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="quote-options-empty">No hay opciones de cotización guardadas. <a href="{{ route('quotes.create') }}">Cotiza de nuevo</a>.</p>
+                @endif
+            </div>
+        </section>
+
         <div class="shipment-actions">
-            <a href="{{ route('quotes.create') }}" class="btn-back">Volver a cotizar</a>
+            <button type="button" class="btn-back" onclick="toggleQuoteOptions(true)">Volver a cotizar</button>
             <button type="submit" class="btn-next">Crear envío <i class="fa-solid fa-arrow-right"></i></button>
         </div>
 
     </form>
+
+    {{-- Modal Mis direcciones (remitente / destinatario) --}}
+    <div class="addr-overlay" id="addressModal" aria-hidden="true">
+        <div class="addr-modal" role="dialog" aria-modal="true" aria-labelledby="addressModalTitle">
+            <div class="addr-modal-head">
+                <h3 id="addressModalTitle">Mis direcciones</h3>
+                <button type="button" class="addr-close" onclick="closeAddressModal()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="addr-modal-list" id="addressModalList"></div>
+            <div class="addr-modal-foot">
+                <button type="button" class="addr-new" onclick="newAddressFromModal()">＋ Nueva dirección</button>
+                <button type="button" class="addr-cancel" onclick="closeAddressModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -391,9 +451,10 @@
     .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
     .service-banner { background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 14px; padding: 10px 16px; margin-bottom: 14px; font-size: 13px; }
 
-    .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
+    .people-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 16px; }
     .flow-card { background: #fff; border: 1px solid #e6e9f2; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.04); }
-    .people-grid .flow-card { margin-bottom: 0; }
+    .people-grid .flow-card { margin-bottom: 0; display: flex; flex-direction: column; height: 100%; }
+    .people-grid .check-list { margin-top: auto; padding-top: 14px; }
     .flow-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .flow-title { display: flex; align-items: center; gap: 8px; }
     .flow-title h2 { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
@@ -445,9 +506,57 @@
     .insurance-note a { color: #6d28d9; font-weight: 600; text-decoration: none; }
 
     .shipment-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
-    .btn-back { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 22px; text-decoration: none; color: #64748b; font-weight: 700; font-size: 13.5px; }
+    .btn-back { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 22px; text-decoration: none; color: #64748b; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; }
     .btn-next { background: #1e3a8a; color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .btn-next:hover { background: #172f6f; }
+
+    /* ── Selector de dirección guardada + modal ── */
+    .saved-picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 40px; border-radius: 10px; border: 1px solid #dfe3ee; background: #fff; padding: 0 11px; font: inherit; font-size: 13px; color: #64748b; cursor: pointer; text-align: left; }
+    .saved-picker:hover { border-color: #a5b4fc; }
+    .saved-picker-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-picker i { color: #94a3b8; font-size: 11px; flex-shrink: 0; }
+    .saved-picker.has-value { color: #0f172a; font-weight: 600; border-color: #c7d2fe; background: #f5f3ff; }
+
+    .addr-overlay { position: fixed; inset: 0; z-index: 95; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility .16s ease; }
+    .addr-overlay.show { opacity: 1; visibility: visible; }
+    .addr-modal { width: min(520px, 100%); max-height: min(78vh, 640px); background: #fff; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); display: flex; flex-direction: column; overflow: hidden; }
+    .addr-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid #eef0f6; }
+    .addr-modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+    .addr-close { background: transparent; border: none; color: #64748b; font-size: 16px; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; }
+    .addr-close:hover { background: #f1f5f9; }
+    .addr-modal-list { padding: 12px 14px; overflow-y: auto; display: grid; gap: 8px; }
+    .addr-item { width: 100%; text-align: left; background: #fff; border: 1px solid #e6e9f2; border-radius: 12px; padding: 12px 14px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 3px; }
+    .addr-item:hover { border-color: #a5b4fc; background: #faf9ff; }
+    .addr-item.selected { border-color: #6d28d9; box-shadow: 0 0 0 2px rgba(109, 40, 217, .12); background: #faf9ff; }
+    .addr-item strong { font-size: 13.5px; color: #0f172a; }
+    .addr-item span { font-size: 12px; color: #64748b; }
+    .addr-empty { margin: 6px 4px; font-size: 13px; color: #64748b; line-height: 1.5; }
+    .addr-modal-foot { display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid #eef0f6; }
+    .addr-new { background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .addr-cancel { background: #fff; border: 1px solid #e2e8f0; color: #334155; border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+
+    /* ── Paquetería seleccionada + opciones de cotización ── */
+    .selected-service { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #f8f9fc; border: 1px solid #eef0f6; border-radius: 12px; padding: 14px 16px; }
+    .selected-service.empty { opacity: .8; }
+    .ss-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ss-info strong { font-size: 14px; color: #0f172a; }
+    .ss-info span { font-size: 12.5px; color: #64748b; }
+    .ss-price { font-size: 18px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    .quote-options { margin-top: 14px; }
+    .quote-options-note { margin: 0 0 10px; font-size: 12.5px; color: #64748b; }
+    .quote-options-list { display: grid; gap: 8px; }
+    .quote-option { display: flex; align-items: center; gap: 12px; border: 1px solid #e6e9f2; border-radius: 12px; padding: 12px 14px; background: #fff; }
+    .quote-option.selected { border-color: #6d28d9; background: #faf9ff; }
+    .qo-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .qo-info strong { font-size: 13px; color: #0f172a; }
+    .qo-info span { font-size: 12.5px; color: #334155; }
+    .qo-info small { font-size: 11.5px; color: #94a3b8; }
+    .qo-price { font-size: 14px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    .qo-price small { font-size: 10px; font-weight: 600; color: #64748b; }
+    .qo-select { background: #1e3a8a; color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; }
+    .quote-option.selected .qo-select { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .quote-options-empty { font-size: 12.5px; color: #64748b; }
+    .quote-options-empty a { color: #6d28d9; font-weight: 700; }
 
     @media (max-width: 900px) {
         .people-grid { grid-template-columns: 1fr; }
@@ -481,6 +590,13 @@ function setVal(id, value) {
     el.value = value ?? '';
 }
 
+function setPickerLabel(prefix, text) {
+    const label = document.getElementById(prefix + '_saved_label');
+    const picker = label ? label.closest('.saved-picker') : null;
+    if (label) label.textContent = text || 'Seleccionar dirección guardada';
+    if (picker) picker.classList.toggle('has-value', !!text);
+}
+
 function applyAddress(prefix, id) {
     const hidden = document.getElementById(prefix + '_address_id');
     const updateBox = document.getElementById('update_' + prefix);
@@ -488,6 +604,7 @@ function applyAddress(prefix, id) {
 
     if (!id) {
         hidden.value = '';
+        setPickerLabel(prefix, '');
         updateBox.disabled = true;
         updateBox.checked = false;
         updateBox.closest('label').classList.add('muted');
@@ -508,6 +625,7 @@ function applyAddress(prefix, id) {
     }
 
     hidden.value = addr.id;
+    setPickerLabel(prefix, [addr.name, addr.address, addr.colony].filter(Boolean).join(' · '));
     updateBox.disabled = false;
     updateBox.closest('label').classList.remove('muted');
     updateBox.checked = false;
@@ -515,8 +633,8 @@ function applyAddress(prefix, id) {
 }
 
 function clearSection(prefix) {
-    setVal(prefix + '_saved', '');
     setVal(prefix + '_address_id', '');
+    setPickerLabel(prefix, '');
     ADDRESS_FIELDS.forEach(function (field) {
         const target = field === 'name' ? prefix + '_name' : prefix + '_' + field;
         setVal(target, field === 'country' ? 'MX' : '');
@@ -525,6 +643,116 @@ function clearSection(prefix) {
     updateBox.disabled = true;
     updateBox.checked = false;
     updateBox.closest('label').classList.add('muted');
+}
+
+/* ── Modal Mis direcciones ── */
+let addressModalPrefix = 'sender';
+
+function openAddressModal(prefix) {
+    addressModalPrefix = prefix;
+    const title = document.getElementById('addressModalTitle');
+    title.textContent = prefix === 'sender' ? 'Mis direcciones · Remitente' : 'Mis direcciones · Destinatario';
+
+    const list = document.getElementById('addressModalList');
+    const items = SAVED_ADDRESSES[prefix] || [];
+    list.innerHTML = '';
+
+    if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'addr-empty';
+        empty.textContent = 'Aún no tienes direcciones guardadas. Llena los datos y marca “Guardar en Mis direcciones”.';
+        list.appendChild(empty);
+    } else {
+        const current = String(document.getElementById(prefix + '_address_id').value || '');
+        items.forEach(function (addr) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'addr-item' + (String(addr.id) === current ? ' selected' : '');
+
+            const name = document.createElement('strong');
+            name.textContent = addr.name || 'Dirección';
+            btn.appendChild(name);
+
+            const line1 = document.createElement('span');
+            line1.textContent = [addr.address, addr.interior ? 'Int. ' + addr.interior : ''].filter(Boolean).join(' ') || 'Sin calle';
+            btn.appendChild(line1);
+
+            const line2 = document.createElement('span');
+            line2.textContent = [addr.colony, addr.city, addr.state, addr.postal_code].filter(Boolean).join(', ');
+            btn.appendChild(line2);
+
+            btn.addEventListener('click', function () {
+                applyAddress(prefix, addr.id);
+                closeAddressModal();
+            });
+
+            list.appendChild(btn);
+        });
+    }
+
+    const modal = document.getElementById('addressModal');
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddressModal() {
+    const modal = document.getElementById('addressModal');
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+}
+
+function newAddressFromModal() {
+    clearSection(addressModalPrefix);
+    closeAddressModal();
+}
+
+/* ── Paquetería seleccionada / cambiar paquetería sin salir de la página ── */
+function toggleQuoteOptions(forceOpen) {
+    const wrap = document.getElementById('quoteOptionsWrap');
+    if (!wrap) return;
+
+    if (forceOpen === true) {
+        wrap.hidden = false;
+    } else {
+        wrap.hidden = !wrap.hidden;
+    }
+
+    if (!wrap.hidden) {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+function selectQuoteOption(btn) {
+    const option = btn.closest('.quote-option');
+    if (!option) return;
+
+    const carrier = option.dataset.carrier || '';
+    const service = option.dataset.service || '';
+    const price = parseFloat(option.dataset.price || '0');
+
+    const carrierInput = document.querySelector('input[name="service_carrier"]');
+    const serviceInput = document.querySelector('input[name="service_name"]');
+    if (carrierInput) carrierInput.value = carrier;
+    if (serviceInput) serviceInput.value = service;
+
+    document.getElementById('selectedCarrier').textContent = carrier;
+    document.getElementById('selectedService').textContent = service;
+    document.getElementById('selectedPrice').textContent = '$' + price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN';
+    document.getElementById('selectedServiceSummary').classList.remove('empty');
+
+    document.querySelectorAll('.quote-option').forEach(function (el) {
+        const isSelected = el === option;
+        el.classList.toggle('selected', isSelected);
+        const label = el.querySelector('.qo-select');
+        if (label) label.textContent = isSelected ? 'Seleccionada' : 'Seleccionar';
+    });
+
+    const wrap = document.getElementById('quoteOptionsWrap');
+    if (wrap) wrap.hidden = true;
+
+    document.getElementById('serviceCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function applyPackage(id) {
@@ -576,11 +804,22 @@ function toggleSave(kind, saving) {
 
 document.addEventListener('DOMContentLoaded', function () {
     ['sender', 'receiver'].forEach(function (prefix) {
-        const selected = document.getElementById(prefix + '_saved').value;
+        const selected = document.getElementById(prefix + '_address_id').value;
         if (selected) applyAddress(prefix, selected);
     });
     const pkg = document.getElementById('saved_package').value;
     if (pkg) applyPackage(pkg);
+
+    const modal = document.getElementById('addressModal');
+    if (modal) {
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeAddressModal();
+        });
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAddressModal();
+    });
 });
 </script>
 @endpush

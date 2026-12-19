@@ -23,7 +23,7 @@
 
     <div class="top-right">
 
-        <a href="{{ route('wallet.index') }}#recargar" class="credits-pill" title="Saldo disponible">
+        <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
             <i class="fa-solid fa-wallet"></i>
             <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
             <span class="credits-plus"><i class="fa-solid fa-plus"></i></span>
