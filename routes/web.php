@@ -162,6 +162,11 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 Route::middleware('auth')->group(function () {
 
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::get('/wallet/integraciones', [WalletController::class, 'integrations'])->name('wallet.integrations');
+    Route::get('/wallet/cargos-extras', [WalletController::class, 'extraCharges'])->name('wallet.extra-charges');
+    Route::get('/wallet/recolecciones', [WalletController::class, 'pickups'])->name('wallet.pickups');
+    Route::get('/wallet/reportes', [WalletController::class, 'reports'])->name('wallet.reports');
+    Route::get('/wallet/avisos', [WalletController::class, 'notices'])->name('wallet.notices');
 
     Route::post('/wallet/recharges', [WalletRechargeController::class, 'store'])
         ->name('wallet.recharges.store');

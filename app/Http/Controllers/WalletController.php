@@ -56,4 +56,45 @@ class WalletController extends Controller
             ],
         ]);
     }
+
+    public function integrations(Request $request)
+    {
+        $user = $request->user();
+        $integrations = $user->storeIntegrations()->latest()->get();
+
+        return view('wallet.integrations', [
+            'integrations' => $integrations,
+            'connectedStores' => $integrations->keyBy('store'),
+        ]);
+    }
+
+    public function extraCharges(Request $request)
+    {
+        $user = $request->user();
+        $extraCharges = $user->extraCharges()->latest()->take(30)->get();
+
+        return view('wallet.extra-charges', [
+            'extraCharges' => $extraCharges,
+        ]);
+    }
+
+    public function pickups(Request $request)
+    {
+        $user = $request->user();
+        $pickups = $user->pickups()->latest()->take(20)->get();
+
+        return view('wallet.pickups', [
+            'pickups' => $pickups,
+        ]);
+    }
+
+    public function reports()
+    {
+        return view('wallet.reports');
+    }
+
+    public function notices()
+    {
+        return view('wallet.notices');
+    }
 }
