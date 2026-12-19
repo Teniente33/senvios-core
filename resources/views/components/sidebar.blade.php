@@ -4,7 +4,7 @@
     $roleLabel = $isAdmin ? 'ADMIN' : strtoupper($user?->getRoleNames()->first() ?? 'CLIENTE');
 @endphp
 
-<aside class="senvios-sidebar">
+<aside class="senvios-sidebar" aria-label="Menú principal">
 
     <div class="sb-brand">
         <div class="sb-logo">
@@ -18,59 +18,55 @@
                 onclick="document.body.classList.remove('sidebar-open')">
             <i class="fa-solid fa-xmark"></i>
         </button>
-        <button type="button" class="sb-close sb-close-desktop" title="Ocultar menú" aria-label="Ocultar menú"
-                onclick="document.body.classList.toggle('sidebar-hidden')">
-            <i class="fa-solid fa-chevron-left"></i>
-        </button>
     </div>
 
     <nav class="sb-nav">
 
-        <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+        <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Inicio">
             <i class="fa-solid fa-border-all"></i>
             <span>Inicio</span>
         </a>
 
         <div class="sb-group">
-            <div class="sb-group-title">
+            <div class="sb-group-title" title="Envíos">
                 <i class="fa-solid fa-truck-fast"></i>
                 <span>Envíos</span>
             </div>
 
-            <a href="{{ route('quotes.create') }}" class="sb-link sb-sublink {{ request()->routeIs('quotes.*') ? 'active' : '' }}">
+            <a href="{{ route('quotes.create') }}" class="sb-link sb-sublink {{ request()->routeIs('quotes.*') ? 'active' : '' }}" title="Cotizador">
                 <i class="fa-solid fa-calculator"></i>
                 <span>Cotizador</span>
             </a>
 
-            <a href="{{ route('shipments.create') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.create') ? 'active' : '' }}">
+            <a href="{{ route('shipments.create') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.create') ? 'active' : '' }}" title="Crear envío">
                 <i class="fa-solid fa-paper-plane"></i>
                 <span>Crear envío</span>
                 <kbd class="sb-key">N</kbd>
             </a>
 
-            <a href="{{ route('shipments.index') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.index', 'shipments.show') ? 'active' : '' }}">
+            <a href="{{ route('shipments.index') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.index', 'shipments.show') ? 'active' : '' }}" title="Mis envíos">
                 <i class="fa-solid fa-boxes-stacked"></i>
                 <span>Mis envíos</span>
             </a>
 
-            <a href="{{ route('tracking.index') }}" class="sb-link sb-sublink {{ request()->routeIs('tracking.*') ? 'active' : '' }}">
+            <a href="{{ route('tracking.index') }}" class="sb-link sb-sublink {{ request()->routeIs('tracking.*') ? 'active' : '' }}" title="Rastreo">
                 <i class="fa-solid fa-magnifying-glass-location"></i>
                 <span>Rastreo</span>
             </a>
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title">
+            <div class="sb-group-title" title="Cuenta">
                 <i class="fa-solid fa-wallet"></i>
                 <span>Cuenta</span>
             </div>
 
-            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->is('wallet') ? 'active' : '' }}">
+            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->is('wallet') ? 'active' : '' }}" title="Mi saldo">
                 <i class="fa-solid fa-money-bill-wave"></i>
                 <span>Mi saldo</span>
             </a>
 
-            <a href="{{ route('wallet.index') }}#recargar" class="sb-link sb-sublink">
+            <a href="{{ route('wallet.index') }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
                 <i class="fa-solid fa-circle-plus"></i>
                 <span>Recargar saldo</span>
             </a>
@@ -78,22 +74,22 @@
 
         @if ($isAdmin)
             <div class="sb-group">
-                <div class="sb-group-title">
+                <div class="sb-group-title" title="Administración">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Administración</span>
                 </div>
 
-                <a href="{{ route('admin.dashboard') }}" class="sb-link sb-sublink {{ request()->is('admin') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}" class="sb-link sb-sublink {{ request()->is('admin') ? 'active' : '' }}" title="Panel admin">
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>Panel admin</span>
                 </a>
 
-                <a href="{{ route('admin.carriers.index') }}" class="sb-link sb-sublink {{ request()->is('admin/carriers*') ? 'active' : '' }}">
+                <a href="{{ route('admin.carriers.index') }}" class="sb-link sb-sublink {{ request()->is('admin/carriers*') ? 'active' : '' }}" title="Paqueterías y APIs">
                     <i class="fa-solid fa-truck-fast"></i>
                     <span>Paqueterías y APIs</span>
                 </a>
 
-                <a href="{{ route('admin.wallet.index') }}" class="sb-link sb-sublink {{ request()->is('admin/wallet*') ? 'active' : '' }}">
+                <a href="{{ route('admin.wallet.index') }}" class="sb-link sb-sublink {{ request()->is('admin/wallet*') ? 'active' : '' }}" title="Recargas y saldos">
                     <i class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
@@ -119,27 +115,35 @@
         left: 0;
         top: 0;
         bottom: 0;
-        width: var(--sidebar-w);
-        background: #ffffff;
-        color: var(--ink);
+        width: var(--sidebar-rail, 76px);
+        background: linear-gradient(180deg, #0b1226 0%, #111c3a 100%);
+        color: #e2e8f0;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid var(--border);
-        z-index: 50;
-        transition: transform .22s ease;
+        border-right: 1px solid rgba(148, 163, 184, .12);
+        z-index: 60;
+        overflow: hidden;
+        transition: width .22s ease, box-shadow .22s ease, transform .22s ease;
+    }
+
+    .senvios-sidebar:hover,
+    .senvios-sidebar:focus-within {
+        width: var(--sidebar-w);
+        box-shadow: 18px 0 40px rgba(2, 6, 23, .28);
     }
 
     .sb-brand {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 18px 18px 16px;
-        border-bottom: 1px solid #eef2f7;
+        padding: 18px 16px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, .12);
+        min-height: 78px;
     }
 
     .sb-logo {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border-radius: 13px;
         background: var(--gradient);
         display: flex;
@@ -147,27 +151,27 @@
         justify-content: center;
         color: #fff;
         font-size: 18px;
-        box-shadow: 0 8px 18px rgba(124, 58, 237, .25);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, .35);
         flex-shrink: 0;
     }
 
-    .sb-brand-text { flex: 1; min-width: 0; line-height: 1.2; }
+    .sb-brand-text { flex: 1; min-width: 0; line-height: 1.2; white-space: nowrap; }
 
     .sb-brand-text strong {
         display: block;
         font-family: "Sora", system-ui, sans-serif;
         font-size: 17px;
         font-weight: 700;
-        color: var(--ink);
+        color: #fff;
         letter-spacing: -.2px;
     }
 
-    .sb-brand-text span { font-size: 12px; color: var(--muted); }
+    .sb-brand-text span { font-size: 12px; color: #94a3b8; }
 
     .sb-close {
-        border: 1px solid var(--border);
-        background: #fff;
-        color: var(--muted);
+        border: 1px solid rgba(148, 163, 184, .25);
+        background: rgba(255, 255, 255, .05);
+        color: #cbd5e1;
         width: 32px;
         height: 32px;
         border-radius: 10px;
@@ -176,28 +180,32 @@
         flex-shrink: 0;
     }
 
-    .sb-close:hover { background: var(--lilac); color: var(--violet); border-color: #ddd6fe; }
+    .sb-close:hover { background: rgba(255, 255, 255, .12); color: #fff; }
     .sb-close-mobile { display: none; }
 
     .sb-nav {
         flex: 1;
         overflow-y: auto;
+        overflow-x: hidden;
         padding: 12px 12px 18px;
         display: flex;
         flex-direction: column;
         gap: 2px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, .3) transparent;
     }
 
     .sb-link {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 11px 12px;
+        padding: 11px 14px;
         border-radius: 12px;
-        color: #334155;
+        color: #cbd5e1;
         text-decoration: none;
         font-size: 14.5px;
         font-weight: 500;
+        white-space: nowrap;
         transition: background .15s ease, color .15s ease;
     }
 
@@ -205,16 +213,24 @@
         width: 20px;
         text-align: center;
         font-size: 14px;
-        color: #64748b;
+        color: #94a3b8;
+        flex-shrink: 0;
+        transition: color .15s ease;
     }
 
-    .sb-link:hover { background: #f1f5f9; color: var(--ink); }
+    .sb-link > span { opacity: 0; transition: opacity .14s ease; }
+
+    .senvios-sidebar:hover .sb-link > span,
+    .senvios-sidebar:focus-within .sb-link > span { opacity: 1; }
+
+    .sb-link:hover { background: rgba(148, 163, 184, .12); color: #fff; }
+    .sb-link:hover i { color: #fff; }
 
     .sb-link.active {
-        background: var(--btn-primary);
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
         color: #fff;
         font-weight: 600;
-        box-shadow: 0 4px 12px rgba(30, 58, 138, .22);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, .3);
     }
 
     .sb-link.active i { color: #fff; }
@@ -224,43 +240,54 @@
     .sb-group-title {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 8px 12px;
-        color: #475569;
-        font-size: 13.5px;
-        font-weight: 600;
+        gap: 12px;
+        padding: 10px 14px 6px;
+        color: #64748b;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        white-space: nowrap;
     }
 
-    .sb-group-title i { width: 20px; text-align: center; font-size: 13px; color: #64748b; }
+    .sb-group-title i { width: 20px; text-align: center; font-size: 12px; color: #64748b; flex-shrink: 0; }
+    .sb-group-title > span { opacity: 0; transition: opacity .14s ease; }
 
-    .sb-sublink { margin-left: 20px; padding: 10px 12px; font-size: 14px; }
+    .senvios-sidebar:hover .sb-group-title > span,
+    .senvios-sidebar:focus-within .sb-group-title > span { opacity: 1; }
+
+    .sb-sublink { margin-left: 0; padding: 10px 14px; font-size: 14px; }
 
     .sb-key {
         margin-left: auto;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 10.5px;
         font-weight: 600;
-        color: var(--muted);
-        background: #f8fafc;
-        border: 1px solid var(--border);
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .14);
         border-radius: 6px;
         padding: 2px 6px;
+        opacity: 0;
+        transition: opacity .14s ease;
     }
 
-    .sb-link.active .sb-key { color: #fff; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.25); }
+    .senvios-sidebar:hover .sb-key,
+    .senvios-sidebar:focus-within .sb-key { opacity: 1; }
 
     .sb-user {
         display: flex;
         align-items: center;
         gap: 11px;
         padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid #eef2f7;
-        background: #fff;
+        border-top: 1px solid rgba(148, 163, 184, .12);
+        background: rgba(2, 6, 23, .35);
+        min-height: 70px;
     }
 
     .sb-avatar {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
         background: var(--gradient);
         color: #fff;
@@ -272,12 +299,15 @@
         flex-shrink: 0;
     }
 
-    .sb-user-info { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
+    .sb-user-info { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.3; opacity: 0; transition: opacity .14s ease; }
+
+    .senvios-sidebar:hover .sb-user-info,
+    .senvios-sidebar:focus-within .sb-user-info { opacity: 1; }
 
     .sb-user-info strong {
         font-size: 13.5px;
         font-weight: 600;
-        color: var(--ink);
+        color: #fff;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -285,7 +315,7 @@
 
     .sb-user-info small {
         font-size: 11.5px;
-        color: var(--muted);
+        color: #94a3b8;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -297,23 +327,38 @@
         letter-spacing: 1px;
         padding: 3px 8px;
         border-radius: 6px;
-        color: #6d28d9;
-        background: #f1f0ff;
-        border: 1px solid #ddd6fe;
+        color: #ddd6fe;
+        background: rgba(124, 58, 237, .25);
+        border: 1px solid rgba(167, 139, 250, .35);
         flex-shrink: 0;
+        opacity: 0;
+        transition: opacity .14s ease;
     }
 
-    body.sidebar-hidden .senvios-sidebar { transform: translateX(-100%); }
-    body.sidebar-hidden .app-main { margin-left: 0; }
+    .senvios-sidebar:hover .sb-role,
+    .senvios-sidebar:focus-within .sb-role { opacity: 1; }
+
+    @media (min-width: 993px) {
+        .senvios-sidebar:not(:hover):not(:focus-within) .sb-link,
+        .senvios-sidebar:not(:hover):not(:focus-within) .sb-group-title,
+        .senvios-sidebar:not(:hover):not(:focus-within) .sb-brand {
+            justify-content: flex-start;
+        }
+    }
 
     @media (max-width: 992px) {
         .senvios-sidebar {
-            width: min(310px, 86vw);
+            width: min(300px, 86vw);
             transform: translateX(-100%);
-            box-shadow: 0 0 40px rgba(15, 23, 42, .18);
+            box-shadow: 0 0 40px rgba(2, 6, 23, .35);
         }
         body.sidebar-open .senvios-sidebar { transform: translateX(0); }
-        .sb-close-desktop { display: none; }
         .sb-close-mobile { display: inline-flex; align-items: center; justify-content: center; }
+        .sb-link > span,
+        .sb-group-title > span,
+        .sb-user-info,
+        .sb-role,
+        .sb-key,
+        .sb-brand-text { opacity: 1; }
     }
 </style>

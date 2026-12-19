@@ -56,6 +56,7 @@
             --text: #0f172a;
 
             --sidebar-w: 268px;
+            --sidebar-rail: 76px;
         }
 
         * { box-sizing: border-box; }
@@ -83,7 +84,7 @@
         .app-main {
             flex: 1;
             min-width: 0;
-            margin-left: var(--sidebar-w);
+            margin-left: var(--sidebar-rail);
             display: flex;
             flex-direction: column;
         }
