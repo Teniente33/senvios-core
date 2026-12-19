@@ -24,82 +24,181 @@
 
         @if ($recharge->isPending())
             @php($codi = $recharge->codiData())
+            @php($spei = $recharge->speiData())
+            @php($oxxo = $recharge->oxxoData())
+            @php($isStp = in_array($recharge->method, ['spei', 'codi'], true))
+
             <div class="pay-grid">
 
-                <div class="card">
-                    <h3>{{ $recharge->isCodi() ? 'Pago con CoDi' : 'Datos para transferir' }}</h3>
-                    <p class="muted">
-                        @if ($recharge->isCodi())
-                            Paga con CoDi desde tu app bancaria usando los datos de abajo.
-                        @else
-                            Transfiere el monto exacto desde tu banca en línea (SPEI o transferencia bancaria). Usa la referencia en el concepto.
-                        @endif
-                    </p>
+                @if ($isStp)
+                    <div class="card">
+                        <h3>{{ $recharge->isCodi() ? 'Pago con CoDi' : 'Datos para transferir' }}</h3>
+                        <p class="muted">
+                            @if ($recharge->isCodi())
+                                Paga con CoDi desde tu app bancaria usando los datos de abajo.
+                            @else
+                                Transfiere el monto exacto desde tu banca en línea (SPEI). Usa la referencia en el concepto.
+                            @endif
+                        </p>
 
-                    @if ($recharge->isCodi())
-                        @if (! empty($codi['message']))
-                            <div class="codi-box">{{ $codi['message'] }}</div>
+                        @if ($recharge->isCodi())
+                            @if (! empty($codi['message']))
+                                <div class="codi-box">{{ $codi['message'] }}</div>
+                            @endif
+                            @if (! empty($codi['qr_url']))
+                                <img src="{{ $codi['qr_url'] }}" alt="QR CoDi" class="codi-qr">
+                            @endif
+                            @if (! empty($codi['codi_url']))
+                                <p><a href="{{ $codi['codi_url'] }}" target="_blank" class="btn-sim">Abrir pago CoDi</a></p>
+                            @endif
+                            @if (! empty($codi['payload']))
+                                <div class="data-row">
+                                    <span>Payload CoDi</span>
+                                    <strong class="mono">{{ $codi['payload'] }}</strong>
+                                    <button type="button" class="copy-btn" onclick="copyText({{ json_encode($codi['payload']) }}, this)">Copiar</button>
+                                </div>
+                            @endif
                         @endif
-                        @if (! empty($codi['qr_url']))
-                            <img src="{{ $codi['qr_url'] }}" alt="QR CoDi" class="codi-qr">
-                        @endif
-                        @if (! empty($codi['codi_url']))
-                            <p><a href="{{ $codi['codi_url'] }}" target="_blank" class="btn-sim">Abrir pago CoDi</a></p>
-                        @endif
-                        @if (! empty($codi['payload']))
+
+                        <div class="data-row">
+                            <span>Banco</span>
+                            <strong>STP</strong>
+                        </div>
+                        @php($accountNumber = $spei['account_number'] ?? $recharge->wallet?->stp_account_number)
+                        @if ($accountNumber)
                             <div class="data-row">
-                                <span>Payload CoDi</span>
-                                <strong class="mono">{{ $codi['payload'] }}</strong>
-                                <button type="button" class="copy-btn" onclick="copyText({{ json_encode($codi['payload']) }}, this)">Copiar</button>
+                                <span>No. de cuenta</span>
+                                <strong class="mono">{{ $accountNumber }}</strong>
+                                <button type="button" class="copy-btn" onclick="copyText({{ json_encode($accountNumber) }}, this)">Copiar</button>
                             </div>
                         @endif
-                    @endif
-
-                    <div class="data-row">
-                        <span>Banco / Cuenta</span>
-                        <strong>STP · SPEI</strong>
-                    </div>
-                    <div class="data-row">
-                        <span>CLABE</span>
-                        <strong class="mono" id="clabe">{{ $recharge->clabe }}</strong>
-                        <button type="button" class="copy-btn" onclick="copyText({{ json_encode($recharge->clabe) }}, this)">Copiar</button>
-                    </div>
-                    <div class="data-row">
-                        <span>Referencia</span>
-                        <strong class="mono" id="reference">{{ $recharge->reference }}</strong>
-                        <button type="button" class="copy-btn" onclick="copyText({{ json_encode($recharge->reference) }}, this)">Copiar</button>
-                    </div>
-                    <div class="data-row">
-                        <span>Monto</span>
-                        <strong class="mono" id="amount">${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>
-                        <button type="button" class="copy-btn" onclick="copyText({{ json_encode(number_format((float) $recharge->amount, 2, '.', '')) }}, this)">Copiar</button>
-                    </div>
-                    <div class="data-row">
-                        <span>Concepto</span>
-                        <strong>{{ $recharge->reference }} · {{ $recharge->concept }}</strong>
-                    </div>
-                    @if ($recharge->expires_at)
                         <div class="data-row">
-                            <span>Vigencia</span>
-                            <strong>{{ $recharge->expires_at->format('d/m/Y H:i') }}</strong>
+                            <span>CLABE</span>
+                            <strong class="mono" id="clabe">{{ $recharge->clabe }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode($recharge->clabe) }}, this)">Copiar</button>
                         </div>
-                    @endif
-                </div>
+                        <div class="data-row">
+                            <span>Beneficiario</span>
+                            <strong>{{ $spei['beneficiary'] ?? $beneficiary }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode($spei['beneficiary'] ?? $beneficiary) }}, this)">Copiar</button>
+                        </div>
+                        <div class="data-row">
+                            <span>RFC</span>
+                            <strong class="mono">{{ $spei['beneficiary_rfc'] ?? $beneficiaryRfc }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode($spei['beneficiary_rfc'] ?? $beneficiaryRfc) }}, this)">Copiar</button>
+                        </div>
+                        <div class="data-row">
+                            <span>Referencia</span>
+                            <strong class="mono" id="reference">{{ $recharge->reference }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode($recharge->reference) }}, this)">Copiar</button>
+                        </div>
+                        <div class="data-row">
+                            <span>Monto</span>
+                            <strong class="mono" id="amount">${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode(number_format((float) $recharge->amount, 2, '.', '')) }}, this)">Copiar</button>
+                        </div>
+                        <div class="data-row">
+                            <span>Concepto</span>
+                            <strong>{{ $recharge->reference }} · {{ $recharge->concept }}</strong>
+                        </div>
+                        @if ($recharge->expires_at)
+                            <div class="data-row">
+                                <span>Vigencia</span>
+                                <strong>{{ $recharge->expires_at->format('d/m/Y H:i') }}</strong>
+                            </div>
+                        @endif
+                    </div>
+                @elseif ($recharge->method === 'oxxo')
+                    <div class="card">
+                        <h3>Referencia de pago OXXO</h3>
+                        <p class="muted">Paga en cualquier tienda OXXO con la siguiente referencia.</p>
+
+                        <div class="oxxo-ref mono" id="reference">{{ $oxxo['reference'] ?? $recharge->reference }}</div>
+                        <button type="button" class="btn-sim" onclick="copyText({{ json_encode($oxxo['reference'] ?? $recharge->reference) }}, this)">Copiar referencia</button>
+
+                        <div class="data-row">
+                            <span>Depósito</span>
+                            <strong>${{ number_format($recharge->depositAmount(), 2) }} {{ $recharge->currency }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Comisión OXXO</span>
+                            <strong>-${{ number_format($recharge->feeAmount(), 2) }} {{ $recharge->currency }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Créditos</span>
+                            <strong id="amount">${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Orden</span>
+                            <strong class="mono">{{ $recharge->recharge_number }}</strong>
+                        </div>
+                        @if ($recharge->expires_at)
+                            <div class="data-row">
+                                <span>Vigencia</span>
+                                <strong>{{ $recharge->expires_at->format('d/m/Y H:i') }}</strong>
+                            </div>
+                        @endif
+                    </div>
+                @else
+                    <div class="card">
+                        <h3>Pago con {{ $recharge->methodLabel() }}</h3>
+                        <p class="muted">Tu orden de recarga quedó registrada. Completa el pago para acreditar los créditos.</p>
+
+                        <div class="data-row">
+                            <span>Orden</span>
+                            <strong class="mono">{{ $recharge->recharge_number }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Referencia</span>
+                            <strong class="mono" id="reference">{{ $recharge->reference }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode($recharge->reference) }}, this)">Copiar</button>
+                        </div>
+                        <div class="data-row">
+                            <span>Depósito</span>
+                            <strong>${{ number_format($recharge->depositAmount(), 2) }} {{ $recharge->currency }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Comisión</span>
+                            <strong>-${{ number_format($recharge->feeAmount(), 2) }} {{ $recharge->currency }}</strong>
+                        </div>
+                        <div class="data-row">
+                            <span>Créditos</span>
+                            <strong class="mono" id="amount">${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyText({{ json_encode(number_format((float) $recharge->amount, 2, '.', '')) }}, this)">Copiar</button>
+                        </div>
+                        @if ($recharge->expires_at)
+                            <div class="data-row">
+                                <span>Vigencia</span>
+                                <strong>{{ $recharge->expires_at->format('d/m/Y H:i') }}</strong>
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
                 <div class="card">
                     <h3>¿Cómo funciona?</h3>
                     <ol>
-                        <li>Abre tu app o banca en línea.</li>
-                        <li>
-                            @if ($recharge->isCodi())
-                                Paga con CoDi usando la referencia o el QR.
-                            @else
-                                Transfiere por SPEI a la CLABE mostrada.
-                            @endif
-                        </li>
-                        <li>Escribe la referencia <strong>{{ $recharge->reference }}</strong> en el concepto.</li>
-                        <li>Paga exactamente <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>.</li>
-                        <li>Tu saldo se acredita automáticamente cuando STP confirma el pago.</li>
+                        @if ($isStp)
+                            <li>Abre tu app o banca en línea.</li>
+                            <li>
+                                @if ($recharge->isCodi())
+                                    Paga con CoDi usando la referencia o el QR.
+                                @else
+                                    Transfiere por SPEI a la CLABE mostrada.
+                                @endif
+                            </li>
+                            <li>Escribe la referencia <strong>{{ $recharge->reference }}</strong> en el concepto.</li>
+                            <li>Paga exactamente <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>.</li>
+                            <li>Tu saldo se acredita automáticamente cuando STP confirma el pago.</li>
+                        @elseif ($recharge->method === 'oxxo')
+                            <li>Acude a cualquier tienda OXXO.</li>
+                            <li>Menciona la referencia <strong>{{ $oxxo['reference'] ?? $recharge->reference }}</strong>.</li>
+                            <li>Paga el depósito de <strong>${{ number_format($recharge->depositAmount(), 2) }} {{ $recharge->currency }}</strong>.</li>
+                            <li>Al confirmarse el pago se agregan <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong> a tu saldo.</li>
+                        @else
+                            <li>Completa el pago con {{ $recharge->methodLabel() }} por <strong>${{ number_format($recharge->depositAmount(), 2) }} {{ $recharge->currency }}</strong>.</li>
+                            <li>Al confirmarse el pago se agregan <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong> a tu saldo.</li>
+                        @endif
                     </ol>
 
                     <p class="muted">Esta página se actualiza sola cuando se confirma la recarga.</p>
@@ -150,6 +249,7 @@
         .copy-btn { margin-left: auto; background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer; }
         .codi-box { background: #f5f3ff; border: 1px solid #ddd6fe; color: #9a3412; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
         .codi-qr { max-width: 220px; display: block; margin: 0 auto 14px; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .oxxo-ref { font-size: 24px; font-weight: 800; letter-spacing: 1px; text-align: center; padding: 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; margin: 10px 0; word-break: break-all; }
         ol { padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.7; }
         .sim-form { margin-top: 14px; }
         .btn-primary { display: inline-block; background: #1e1b4b; color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; }

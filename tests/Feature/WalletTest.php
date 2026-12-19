@@ -107,10 +107,63 @@ class WalletTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->post('/wallet/recharges', ['amount' => 500, 'method' => 'tarjeta'])
+        $this->actingAs($user)->post('/wallet/recharges', ['amount' => 500, 'method' => 'bitcoin'])
             ->assertSessionHasErrors('method');
 
         $this->assertDatabaseCount('wallet_recharges', 0);
+    }
+
+    public function test_spei_assigns_account_and_clabe_per_wallet(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/wallet')
+            ->assertOk()
+            ->assertSee('Shipkraken SAPI DE CV')
+            ->assertSee('SHI171108R23');
+
+        $wallet = Wallet::where('user_id', $user->id)->firstOrFail();
+
+        $this->assertMatchesRegularExpression('/^646180\d{12}$/', $wallet->stp_clabe);
+        $this->assertMatchesRegularExpression('/^\d{10}$/', $wallet->stp_account_number);
+    }
+
+    public function test_oxxo_recharge_generates_reference_and_discounts_fee(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/wallet/recharges', [
+            'amount' => 1000,
+            'method' => 'oxxo',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('method', 'oxxo')
+            ->assertJsonPath('deposit', 1000)
+            ->assertJsonPath('fee', 45.2)
+            ->assertJsonPath('credits', 954.8);
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('oxxo', $recharge->method);
+        $this->assertSame('954.80', $recharge->amount);
+        $this->assertMatchesRegularExpression('/^\d{16}$/', $recharge->reference);
+        $this->assertSame($recharge->reference, $recharge->oxxoData()['reference']);
+
+        $this->actingAs($user)->get('/wallet/recharges/'.$recharge->id)
+            ->assertOk()
+            ->assertSee($recharge->reference)
+            ->assertSee('OXXO');
+    }
+
+    public function test_paypal_recharge_applies_fee_and_accepts_low_minimum(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/wallet/recharges', [
+            'amount' => 10,
+            'method' => 'paypal',
+        ])->assertOk()->assertJsonPath('fee', 4.94)->assertJsonPath('credits', 5.06);
     }
 
     public function test_codi_recharge_creates_codi_order(): void

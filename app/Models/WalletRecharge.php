@@ -61,6 +61,10 @@ class WalletRecharge extends Model
         return match ($this->method) {
             'codi' => 'CoDi (STP)',
             'spei' => 'Transferencia SPEI (STP)',
+            'oxxo' => 'OXXO Pay',
+            'paypal' => 'PayPal',
+            'mercadopago' => 'Mercado Pago',
+            'tarjeta' => 'Tarjeta de débito o crédito',
             default => strtoupper($this->method),
         };
     }
@@ -68,5 +72,25 @@ class WalletRecharge extends Model
     public function codiData(): array
     {
         return (array) ($this->provider_payload['codi'] ?? []);
+    }
+
+    public function speiData(): array
+    {
+        return (array) ($this->provider_payload['spei'] ?? []);
+    }
+
+    public function oxxoData(): array
+    {
+        return (array) ($this->provider_payload['oxxo'] ?? []);
+    }
+
+    public function depositAmount(): float
+    {
+        return (float) ($this->provider_payload['deposit'] ?? $this->amount);
+    }
+
+    public function feeAmount(): float
+    {
+        return (float) ($this->provider_payload['fee'] ?? 0);
     }
 }

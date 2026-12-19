@@ -14,6 +14,8 @@ use RuntimeException;
 
 class WalletService
 {
+    public const METHODS = ['spei', 'codi', 'oxxo', 'paypal', 'mercadopago', 'tarjeta'];
+
     public function __construct(protected PaymentGateway $gateway) {}
 
     public function walletFor(User $user): Wallet
@@ -25,16 +27,53 @@ class WalletService
     }
 
     /**
-     * Crea una orden de recarga de saldo (SPEI o CoDi). No crea suscripciones:
-     * el saldo se acredita cuando se confirma la transferencia o el pago CoDi.
+     * Calcula la comisión y los créditos netos de un depósito según el método.
+     *
+     * @return array{deposit: float, fee: float, credits: float, fee_rate: float, fee_fixed: float}
+     */
+    public static function quote(float $deposit, string $method): array
+    {
+        $rate = match ($method) {
+            'oxxo' => (float) config('services.stp.oxxo_fee_rate', 4.52),
+            'mercadopago' => (float) config('services.stp.mercadopago_fee_rate', 2.55),
+            'tarjeta' => (float) config('services.stp.card_fee_rate', 2.55),
+            'paypal' => (float) config('services.stp.paypal_fee_rate', 3.02),
+            default => 0.0,
+        };
+
+        $fixed = $method === 'paypal' ? (float) config('services.stp.paypal_fee_fixed', 4.64) : 0.0;
+        $deposit = round($deposit, 2);
+        $fee = min($deposit, round($deposit * $rate / 100 + $fixed, 2));
+
+        return [
+            'deposit' => $deposit,
+            'fee' => $fee,
+            'credits' => round($deposit - $fee, 2),
+            'fee_rate' => $rate,
+            'fee_fixed' => $fixed,
+        ];
+    }
+
+    public static function minFor(string $method): float
+    {
+        if (in_array($method, ['paypal', 'mercadopago', 'tarjeta'], true)) {
+            return (float) config('services.stp.paypal_min', 10);
+        }
+
+        return (float) config('services.stp.min_recharge', 100);
+    }
+
+    /**
+     * Crea una orden de recarga de saldo. No crea suscripciones: el saldo se
+     * acredita cuando se confirma el pago.
      */
     public function createRecharge(User $user, float $amount, string $method = 'spei'): WalletRecharge
     {
-        if (! in_array($method, ['spei', 'codi'], true)) {
+        if (! in_array($method, self::METHODS, true)) {
             throw new RuntimeException('Método de recarga no disponible.');
         }
 
-        $min = (float) config('services.stp.min_recharge', 100);
+        $min = self::minFor($method);
         $max = (float) config('services.stp.max_recharge', 100000);
 
         if ($amount < $min) {
@@ -45,20 +84,27 @@ class WalletService
             throw new RuntimeException('El monto máximo de recarga es $'.number_format($max, 2).' MXN.');
         }
 
+        $quote = self::quote((float) $amount, $method);
+
+        if ($quote['credits'] <= 0) {
+            throw new RuntimeException('El monto es demasiado bajo para cubrir la comisión.');
+        }
+
         $wallet = $this->walletFor($user);
 
-        return DB::transaction(function () use ($user, $wallet, $amount, $method) {
+        return DB::transaction(function () use ($user, $wallet, $quote, $method) {
             $recharge = WalletRecharge::create([
                 'recharge_number' => 'REC-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                 'user_id' => $user->id,
                 'wallet_id' => $wallet->id,
-                'amount' => round($amount, 2),
+                'amount' => $quote['credits'],
                 'currency' => $wallet->currency ?? 'MXN',
                 'method' => $method,
-                'provider' => 'stp',
+                'provider' => in_array($method, ['spei', 'codi'], true) ? 'stp' : $method,
                 'status' => 'pending',
                 'reference' => $this->makeReference(),
                 'concept' => 'Recarga de saldo Senvios',
+                'provider_payload' => $quote + ['method' => $method],
             ]);
 
             $this->gateway->createCharge($recharge, $method);

@@ -9,7 +9,7 @@
                 <span class="section-kicker">// CARTERA</span>
                 <h1 class="page-title">Mi saldo</h1>
             </div>
-            <a href="#recargar" class="btn-light">Recargar saldo</a>
+            <button type="button" class="btn-light" onclick="openCredits()">Agregar créditos</button>
         </div>
 
         @if (session('status'))
@@ -32,7 +32,7 @@
             <div class="card balance-card">
                 <h3>Saldo disponible</h3>
                 <p class="big balance">${{ number_format((float) $wallet->balance, 2) }} <small>{{ $wallet->currency }}</small></p>
-                <p class="muted">Carga saldo por SPEI, transferencia bancaria o CoDi y úsalo para crear tus envíos. Sin suscripciones.</p>
+                <p class="muted">Carga saldo por SPEI, CoDi, PayPal, OXXO, Mercado Pago o tarjeta y úsalo para crear tus envíos. Sin suscripciones.</p>
             </div>
 
             <div class="card">
@@ -48,105 +48,6 @@
                 @endif
             </div>
 
-        </div>
-
-        @php($selectedMethod = old('method', 'spei'))
-
-        <div class="card recharge-card" id="recargar">
-            <div class="recharge-head">
-                <div>
-                    <h2 class="section-title">Agregar créditos</h2>
-                    <p class="muted">Elige un método de pago para cargar tus créditos. El saldo se acredita en cuanto STP confirma el pago.</p>
-                </div>
-            </div>
-
-            <form method="POST" action="{{ route('wallet.recharges.store') }}" class="recharge-form">
-                @csrf
-                <input type="hidden" id="method" name="method" value="{{ $selectedMethod }}">
-
-                <div class="methods-grid">
-                    <button type="button" class="method-item {{ $selectedMethod === 'spei' ? 'selected' : '' }}"
-                            data-method="spei" onclick="selectMethod('spei')">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo spei-logo">SPEI<small>STP</small></span>
-                        </span>
-                        <span class="method-name">Transferencia</span>
-                    </button>
-
-                    <button type="button" class="method-item {{ $selectedMethod === 'codi' ? 'selected' : '' }}"
-                            data-method="codi" onclick="selectMethod('codi')">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo codi-logo"><i class="fa-solid fa-qrcode"></i> CoDi</span>
-                        </span>
-                        <span class="method-name">CoDi</span>
-                    </button>
-
-                    <div class="method-item disabled" aria-disabled="true" title="Próximamente">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo paypal-logo">Pay<span>Pal</span></span>
-                            <span class="soon-tag">Próximamente</span>
-                        </span>
-                        <span class="method-name">PayPal</span>
-                    </div>
-
-                    <div class="method-item disabled" aria-disabled="true" title="Próximamente">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo oxxo-logo"><b>OXXO</b> PAY</span>
-                            <span class="soon-tag">Próximamente</span>
-                        </span>
-                        <span class="method-name">OXXO Pay</span>
-                    </div>
-
-                    <div class="method-item disabled" aria-disabled="true" title="Próximamente">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo mp-logo"><i class="fa-solid fa-handshake"></i> mercado pago</span>
-                            <span class="soon-tag">Próximamente</span>
-                        </span>
-                        <span class="method-name">Mercado Pago</span>
-                    </div>
-
-                    <div class="method-item disabled" aria-disabled="true" title="Próximamente">
-                        <span class="method-box">
-                            <span class="method-radio"></span>
-                            <span class="method-logo card-logo"><i class="fa-regular fa-credit-card"></i></span>
-                            <span class="soon-tag">Próximamente</span>
-                        </span>
-                        <span class="method-name">Tarjetas</span>
-                    </div>
-                </div>
-
-                <div class="methods-extra">
-                    <div class="extra-card">
-                        <div class="extra-title"><i class="fa-solid fa-bolt"></i> Recarga automática</div>
-                        <p class="muted">Activa la recarga automática para mantener créditos disponibles.</p>
-                        <button type="button" class="extra-link" disabled>Programar recarga</button>
-                    </div>
-                    <div class="extra-card">
-                        <div class="extra-title"><i class="fa-regular fa-credit-card"></i> Cartera</div>
-                        <p class="muted">Tarjetas guardadas (0). Adminístralas cuando lo necesites.</p>
-                        <button type="button" class="extra-link" disabled>Gestionar tarjetas</button>
-                    </div>
-                </div>
-
-                <div class="amount-block">
-                    <label for="amount">Monto a cargar (MXN)</label>
-                    <div class="presets">
-                        @foreach ([500, 1000, 2000, 5000] as $preset)
-                            <button type="button" class="preset" onclick="setAmount({{ $preset }})">${{ number_format($preset) }}</button>
-                        @endforeach
-                    </div>
-                    <input type="number" id="amount" name="amount" step="0.01" min="{{ $minRecharge }}" max="{{ $maxRecharge }}"
-                           value="{{ old('amount', 1000) }}" required>
-                    <small class="muted">Mínimo ${{ number_format($minRecharge, 2) }} · Máximo ${{ number_format($maxRecharge, 2) }} MXN</small>
-                </div>
-
-                <button type="submit" class="btn-primary">Generar orden de recarga</button>
-            </form>
         </div>
 
         <h2 class="section-title">Movimientos de saldo</h2>
@@ -217,6 +118,325 @@
 
     </div>
 
+    {{-- ══════════ VENTANA "AGREGAR CRÉDITOS" ══════════ --}}
+    <div class="credits-overlay" id="creditsOverlay" aria-hidden="true">
+        <aside class="credits-drawer" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+
+            <div class="cm-head">
+                <h2 id="creditsTitle">Agregar créditos</h2>
+                <button type="button" class="cm-close" onclick="closeCredits()" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="cm-body">
+
+                {{-- Selección de método --}}
+                <section id="panelMethods" class="cm-panel active">
+                    <p class="cm-lead">Elige un método de pago para cargar tus créditos o programar la recarga automática, y gestionar tus tarjetas guardadas.</p>
+
+                    <div class="methods-grid">
+                        <button type="button" class="method-item" onclick="openPanel('spei')">
+                            <span class="method-box"><span class="method-logo spei-logo">SPEI<small>STP</small></span></span>
+                            <span class="method-name">Transferencia</span>
+                        </button>
+
+                        <button type="button" class="method-item" onclick="openPanel('paypal')">
+                            <span class="method-box"><span class="method-logo paypal-logo">Pay<span>Pal</span></span></span>
+                            <span class="method-name">PayPal</span>
+                        </button>
+
+                        <button type="button" class="method-item" onclick="openPanel('oxxo')">
+                            <span class="method-box"><span class="method-logo oxxo-logo"><b>OXXO</b> PAY</span></span>
+                            <span class="method-name">OXXO Pay</span>
+                        </button>
+
+                        <button type="button" class="method-item" onclick="openPanel('mercadopago')">
+                            <span class="method-box"><span class="method-logo mp-logo"><i class="fa-solid fa-handshake"></i> mercado pago</span></span>
+                            <span class="method-name">Mercado Pago</span>
+                        </button>
+
+                        <button type="button" class="method-item" onclick="openPanel('tarjeta')">
+                            <span class="method-box"><span class="method-logo card-logo"><i class="fa-regular fa-credit-card"></i></span></span>
+                            <span class="method-name">Tarjetas</span>
+                        </button>
+
+                        <button type="button" class="method-item" onclick="openPanel('codi')">
+                            <span class="method-box"><span class="method-logo codi-logo"><i class="fa-solid fa-qrcode"></i> CoDi</span></span>
+                            <span class="method-name">CoDi</span>
+                        </button>
+                    </div>
+
+                    <div class="methods-extra">
+                        <div class="extra-card">
+                            <div class="extra-title"><i class="fa-solid fa-bolt"></i> Recarga automática</div>
+                            <p class="muted">Activa la recarga automática para mantener créditos disponibles.</p>
+                            <button type="button" class="extra-link" disabled>Programar recarga</button>
+                        </div>
+                        <div class="extra-card">
+                            <div class="extra-title"><i class="fa-regular fa-credit-card"></i> Cartera</div>
+                            <p class="muted">Tarjetas guardadas (0). Adminístralas cuando lo necesites.</p>
+                            <button type="button" class="extra-link" disabled>Gestionar tarjetas</button>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- ── SPEI / STP ── --}}
+                <section id="panelSpei" class="cm-panel">
+                    <div class="spei-warning">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <div>
+                            <strong>Tus depósitos STP pueden tardar más de lo habitual</strong>
+                            <p>En quincena y catorcena, se recibe mayor volumen de transferencias. Esto no afecta tu operación: tu saldo se reflejará, aunque puede tomar más tiempo del usual.</p>
+                        </div>
+                    </div>
+
+                    <p class="cm-text">Esta opción no genera ninguna comisión. Los créditos se verán reflejados en un lapso de aproximadamente una hora.</p>
+
+                    <div class="spei-info">Para generar la transferencia se te solicitarán los siguientes datos</div>
+
+                    <div class="spei-card">
+                        <div class="spei-row">
+                            <span>Banco:</span>
+                            <strong>STP</strong>
+                        </div>
+                        <div class="spei-row">
+                            <span>No. de cuenta:</span>
+                            <strong class="mono">{{ $wallet->stp_account_number ?: 'Por asignar' }}</strong>
+                            @if ($wallet->stp_account_number)
+                                <button type="button" class="copy-icon" onclick="copyValue(this)" data-copy="{{ $wallet->stp_account_number }}" aria-label="Copiar número de cuenta"><i class="fa-regular fa-copy"></i></button>
+                            @endif
+                        </div>
+                        <div class="spei-row">
+                            <span>CLABE:</span>
+                            <strong class="mono">{{ $wallet->stp_clabe ?: 'Por asignar' }}</strong>
+                            @if ($wallet->stp_clabe)
+                                <button type="button" class="copy-icon" onclick="copyValue(this)" data-copy="{{ $wallet->stp_clabe }}" aria-label="Copiar CLABE"><i class="fa-regular fa-copy"></i></button>
+                            @endif
+                        </div>
+                        <div class="spei-row">
+                            <span>Beneficiario:</span>
+                            <strong>{{ $beneficiary }}</strong>
+                            <button type="button" class="copy-icon" onclick="copyValue(this)" data-copy="{{ $beneficiary }}" aria-label="Copiar beneficiario"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="spei-row">
+                            <span>RFC:</span>
+                            <strong class="mono">{{ $beneficiaryRfc }}</strong>
+                            <button type="button" class="copy-icon" onclick="copyValue(this)" data-copy="{{ $beneficiaryRfc }}" aria-label="Copiar RFC"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <p class="cm-hint">Transfiere por SPEI a esta CLABE. Tu saldo se acredita automáticamente cuando STP confirma el depósito.</p>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+                {{-- ── PayPal ── --}}
+                <section id="panelPaypal" class="cm-panel">
+                    <div class="cm-title-sub">PayPal</div>
+                    <p class="cm-text">PayPal cobra un {{ number_format($fees['paypal'], 2) }}% + ${{ number_format($fees['paypal_fixed'], 2) }} por su servicio en cada transacción.</p>
+
+                    <form id="formPaypal" onsubmit="submitRecharge(event, 'paypal')" class="cm-box">
+                        <label for="paypal_amount">Cantidad a depositar</label>
+                        <div class="money-input">
+                            <span>$</span>
+                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="paypal_amount" name="amount" value="0" required oninput="updateQuote('paypal')">
+                        </div>
+                        <small class="cm-hint">El depósito mínimo es de ${{ number_format($fees['low_min'], 0) }} MXN.</small>
+
+                        <div class="quote-line"><span>Comisión PayPal</span><b id="paypal_fee">$0.00</b></div>
+                        <div class="quote-line total"><span>Créditos a agregar</span><b id="paypal_credits">$0.00</b></div>
+
+                        <button type="submit" class="btn-paypal"><span class="paypal-logo">Pay<span>Pal</span></span></button>
+                        <button type="submit" class="btn-card-dark"><i class="fa-regular fa-credit-card"></i> Tarjeta de débito o crédito</button>
+                        <div class="powered">Desarrollado por <span class="paypal-logo">Pay<span>Pal</span></span></div>
+                        <div class="cm-error" data-error></div>
+                    </form>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+                {{-- ── OXXO Pay ── --}}
+                <section id="panelOxxo" class="cm-panel">
+                    <div class="cm-title-sub">OXXO Pay</div>
+                    <p class="cm-text">Se generará una referencia para que puedas pagar en tiendas OXXO.</p>
+
+                    <div class="method-info-box">
+                        <span class="oxxo-badge"><b>OXXO</b> PAY</span>
+                        <p>Paga con efectivo o tarjetas bancarias Visa o Mastercard. No se aceptan tarjetas AMEX ni vales de despensa.</p>
+                    </div>
+
+                    <div id="oxxoFormWrap">
+                        <p class="cm-text">Ingresa el monto que deseas depositar y revisa el resumen de tu referencia.</p>
+
+                        <form id="formOxxo" onsubmit="submitRecharge(event, 'oxxo')" class="cm-box">
+                            <label for="oxxo_amount">Cantidad a depositar</label>
+                            <div class="money-input">
+                                <span>$</span>
+                                <input type="number" step="0.01" min="{{ $minRecharge }}" max="{{ $maxRecharge }}" id="oxxo_amount" name="amount" value="1000" required oninput="updateQuote('oxxo')">
+                                <em>MXN</em>
+                            </div>
+
+                            <div class="summary-box">
+                                <div class="summary-title">Resumen de la referencia de pago</div>
+                                <div class="quote-line"><span>Depósito</span><b id="oxxo_deposit">$1,000.00 MXN</b></div>
+                                <div class="quote-line"><span>Costo por transacción OXXO del {{ number_format($fees['oxxo'], 2) }}%</span><b id="oxxo_fee">-$45.20 MXN</b></div>
+                                <div class="quote-line total"><span>Créditos a agregar:</span><b id="oxxo_credits">$954.80 MXN</b></div>
+                            </div>
+
+                            <p class="cm-hint">OXXO aplica un cargo del {{ number_format($fees['oxxo'], 2) }}% por transacción, más un cobro adicional que se paga en caja.</p>
+
+                            <button type="submit" class="btn-purple">Crear referencia de pago</button>
+                            <div class="cm-error" data-error></div>
+                        </form>
+                    </div>
+
+                    <div id="oxxoResult" class="oxxo-result" hidden>
+                        <div class="oxxo-result-title">Tu referencia de pago OXXO</div>
+                        <div class="oxxo-ref mono" id="oxxo_ref">—</div>
+                        <button type="button" class="btn-purple" onclick="copyValue(this)" data-copy="" id="oxxoCopyBtn">Copiar referencia</button>
+                        <div class="summary-box">
+                            <div class="quote-line"><span>Depósito</span><b id="oxxo_res_deposit">—</b></div>
+                            <div class="quote-line"><span>Comisión OXXO</span><b id="oxxo_res_fee">—</b></div>
+                            <div class="quote-line total"><span>Créditos a agregar</span><b id="oxxo_res_credits">—</b></div>
+                        </div>
+                        <p class="cm-hint">Paga en cualquier tienda OXXO con esta referencia. Tu saldo se acredita al confirmarse el pago.</p>
+                        <a id="oxxoShowLink" href="#" class="btn-purple" style="text-decoration:none;display:block;text-align:center;">Ver estado de la orden</a>
+                    </div>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+                {{-- ── Mercado Pago ── --}}
+                <section id="panelMercadopago" class="cm-panel">
+                    <div class="cm-title-sub">Mercado Pago</div>
+
+                    <div class="method-info-box">
+                        <span class="mp-badge"><i class="fa-solid fa-handshake"></i> mercado pago</span>
+                        <p>Completa el pago con Mercado Pago. Al confirmarse, los créditos se verán reflejados en tu cuenta.</p>
+                    </div>
+
+                    <form id="formMercadopago" onsubmit="submitRecharge(event, 'mercadopago')" class="cm-box">
+                        <label for="mp_amount">Cantidad a depositar</label>
+                        <div class="money-input">
+                            <span>$</span>
+                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="mp_amount" name="amount" value="0" required oninput="updateQuote('mercadopago')">
+                            <em>MXN</em>
+                        </div>
+                        <small class="cm-hint">El depósito mínimo es de ${{ number_format($fees['low_min'], 0) }} MXN.</small>
+
+                        <div class="summary-box">
+                            <div class="summary-title">Resumen de la transacción</div>
+                            <div class="quote-line"><span>Depósito</span><b id="mp_deposit">$0.00</b></div>
+                            <div class="quote-line"><span>Costo por transacción Mercado Pago ({{ number_format($fees['mercadopago'], 2) }}%)</span><b id="mp_fee">-$0.00</b></div>
+                            <div class="quote-line total"><span>Créditos a agregar</span><b id="mp_credits">$0.00</b></div>
+                        </div>
+
+                        <button type="submit" class="btn-mp">Pagar con Mercado Pago</button>
+                        <div class="cm-error" data-error></div>
+                    </form>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+                {{-- ── Tarjetas ── --}}
+                <section id="panelTarjeta" class="cm-panel">
+                    <div class="cm-title-sub">Tarjetas</div>
+                    <p class="cm-text">Agrega créditos con una tarjeta guardada o con una nueva. Mercado Pago cobra un {{ number_format($fees['tarjeta'], 2) }}% por su servicio en cada transacción.</p>
+
+                    <form id="formTarjeta" onsubmit="submitRecharge(event, 'tarjeta')" class="cm-box">
+                        <label for="card_amount">Cuánto vas a agregar</label>
+                        <div class="money-input">
+                            <span>$</span>
+                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="card_amount" name="amount" value="0" required oninput="updateQuote('tarjeta')">
+                            <em>MXN</em>
+                        </div>
+                        <small class="cm-hint">El monto mínimo es de ${{ number_format($fees['low_min'], 2) }} MXN.</small>
+
+                        <label for="card_number">Número de tarjeta</label>
+                        <div class="money-input">
+                            <input type="text" id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="•••• •••• •••• ••••">
+                            <i class="fa-regular fa-credit-card"></i>
+                        </div>
+
+                        <div class="cm-grid-2">
+                            <div>
+                                <label for="card_exp">Fecha de expiración</label>
+                                <input type="text" id="card_exp" name="card_exp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+                            </div>
+                            <div>
+                                <label for="card_cvv">Código de seguridad</label>
+                                <input type="text" id="card_cvv" name="card_cvv" placeholder="CVV" maxlength="4" autocomplete="cc-csc">
+                            </div>
+                        </div>
+
+                        <label for="card_name">Titular de la tarjeta</label>
+                        <input type="text" id="card_name" name="card_name" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">
+
+                        <div class="switch-row">
+                            <div>
+                                <strong>Guardar tarjeta</strong>
+                                <small>Guardada para próximos pagos.</small>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span></span></label>
+                        </div>
+
+                        <label for="card_alias">Alias (opcional)</label>
+                        <input type="text" id="card_alias" name="card_alias" placeholder="Ej. envíos locales">
+
+                        <div class="summary-box">
+                            <div class="quote-line"><span>Depósito:</span><b id="card_deposit">$0.00</b></div>
+                            <div class="quote-line"><span>Costo por transacción:</span><b id="card_fee">-$0.00</b></div>
+                            <div class="quote-line total"><span>Créditos a agregar:</span><b id="card_credits">$0.00</b></div>
+                        </div>
+
+                        <label class="terms-row"><input type="checkbox" required> Al guardar este método de pago aceptas los <a href="#">Términos y Condiciones</a>.</label>
+
+                        <button type="submit" class="btn-purple">Continuar</button>
+                        <div class="cm-error" data-error></div>
+                    </form>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+                {{-- ── CoDi ── --}}
+                <section id="panelCodi" class="cm-panel">
+                    <div class="cm-title-sub">CoDi (STP)</div>
+                    <p class="cm-text">Paga con CoDi desde tu app bancaria. No genera comisión.</p>
+
+                    <form id="formCodi" onsubmit="submitRecharge(event, 'codi')" class="cm-box">
+                        <label for="codi_amount">Cantidad a depositar</label>
+                        <div class="money-input">
+                            <span>$</span>
+                            <input type="number" step="0.01" min="{{ $minRecharge }}" max="{{ $maxRecharge }}" id="codi_amount" name="amount" value="1000" required>
+                            <em>MXN</em>
+                        </div>
+                        <small class="cm-hint">Mínimo ${{ number_format($minRecharge, 2) }} MXN.</small>
+                        <button type="submit" class="btn-purple">Generar orden CoDi</button>
+                        <div class="cm-error" data-error></div>
+                    </form>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+
+            </div>
+        </aside>
+    </div>
+
+    <div id="toast" class="toast">Copiado</div>
+
 @endsection
 
 @push('styles')
@@ -228,7 +448,7 @@
         .flash-ok { background: #f5f3ff; border: 1px solid #ddd6fe; color: #2f6b12; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; font-weight: 600; }
         .alert-error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
         .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
-        .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 700; }
+        .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
         .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; }
         .card h3 { margin: 0 0 10px; color: #1e1b4b; }
@@ -241,45 +461,6 @@
         .muted { color: #64748b; font-size: 14px; margin: 4px 0; }
         .pad { padding: 18px; }
         .section-title { font-size: 20px; color: #1e1b4b; margin: 26px 0 12px; }
-        .recharge-card { margin-bottom: 8px; }
-        .recharge-card .section-title { margin-top: 0; }
-        .recharge-head { margin-bottom: 14px; }
-        .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 22px; margin-bottom: 20px; }
-        .method-item { background: transparent; border: none; padding: 0; cursor: pointer; font: inherit; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .method-box { position: relative; width: 100%; height: 96px; border: 1px solid #dbe1ea; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; transition: border-color .15s ease, box-shadow .15s ease; }
-        .method-item:hover .method-box { border-color: #a5b4fc; }
-        .method-item.selected .method-box { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79, 70, 229, .15); }
-        .method-radio { position: absolute; top: 12px; left: 12px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #94a3b8; background: #fff; }
-        .method-item.selected .method-radio { border-color: #4f46e5; border-width: 5px; }
-        .method-name { font-size: 16px; color: #0f172a; font-weight: 500; }
-        .method-item.selected .method-name { font-weight: 700; color: #1e1b4b; }
-        .method-item.disabled { cursor: not-allowed; opacity: .62; }
-        .method-item.disabled .method-box { background: #f8fafc; }
-        .method-logo { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
-        .spei-logo { color: #2563eb; font-size: 26px; font-style: italic; }
-        .spei-logo small { color: #f97316; font-size: 14px; font-style: normal; align-self: flex-end; margin-bottom: 4px; }
-        .codi-logo { color: #0f766e; font-size: 21px; }
-        .codi-logo i { font-size: 24px; }
-        .paypal-logo { color: #1565c0; font-size: 22px; font-style: italic; }
-        .paypal-logo span { color: #0b3d91; }
-        .oxxo-logo { font-size: 15px; color: #e11d48; }
-        .oxxo-logo b { background: #e11d48; color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 13px; }
-        .mp-logo { color: #0b5fa5; font-size: 15px; }
-        .mp-logo i { color: #111827; font-size: 20px; }
-        .card-logo { color: #334155; font-size: 28px; }
-        .soon-tag { position: absolute; top: 10px; right: 10px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #64748b; background: #eef2f7; border-radius: 999px; padding: 3px 7px; }
-        .methods-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
-        .extra-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; text-align: center; }
-        .extra-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #0f172a; font-size: 16px; }
-        .extra-card .muted { margin: 8px 0 10px; }
-        .extra-link { background: transparent; border: none; color: #4f46e5; font-weight: 700; font-size: 13.5px; cursor: pointer; }
-        .extra-link:disabled { opacity: .7; cursor: not-allowed; }
-        .amount-block { margin-bottom: 16px; }
-        .presets { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 12px; }
-        .preset { background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 12px; padding: 10px 18px; font-weight: 800; cursor: pointer; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-        label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 13px; color: #334155; }
-        input, select { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 0 14px; background: #fff; }
         .btn-primary { display: inline-block; background: #1e1b4b; color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px; overflow-x: auto; }
         .wallet-table { width: 100%; border-collapse: collapse; }
@@ -292,22 +473,309 @@
         .pill.credit, .pill.paid { background: #ecfdf5; color: #059669; }
         .pill.debit, .pill.cancelled, .pill.failed { background: #fff1f2; color: #9f1239; }
         .pill.pending { background: #eff6ff; color: #2563eb; }
-        @media (max-width: 900px) { .cards-grid, .form-row { grid-template-columns: 1fr; } .page-title { font-size: 32px; } }
-        @media (max-width: 700px) { .methods-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .methods-extra { grid-template-columns: 1fr; } .method-box { height: 84px; } }
+
+        /* ── Ventana "Agregar créditos" (panel lateral compacto) ── */
+        .credits-overlay {
+            position: fixed; inset: 0; z-index: 90;
+            background: rgba(15, 23, 42, .45);
+            display: flex; justify-content: flex-end;
+            opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility .18s ease;
+        }
+        .credits-overlay.show { opacity: 1; visibility: visible; }
+        .credits-drawer {
+            width: min(430px, 100vw); height: 100%; background: #fff;
+            box-shadow: -12px 0 40px rgba(15, 23, 42, .18);
+            display: flex; flex-direction: column;
+            transform: translateX(24px); transition: transform .2s ease;
+        }
+        .credits-overlay.show .credits-drawer { transform: translateX(0); }
+        .cm-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 12px; }
+        .cm-head h2 { margin: 0; font-size: 19px; font-weight: 800; color: #0f172a; }
+        .cm-close { background: transparent; border: none; font-size: 20px; color: #64748b; cursor: pointer; padding: 6px; border-radius: 8px; }
+        .cm-close:hover { background: #f1f5f9; color: #0f172a; }
+        .cm-body { flex: 1; overflow-y: auto; padding: 6px 22px 26px; }
+        .cm-panel { display: none; }
+        .cm-panel.active { display: block; }
+        .cm-lead { margin: 0 0 16px; color: #64748b; font-size: 13.5px; line-height: 1.55; }
+        .cm-text { margin: 0 0 12px; color: #475569; font-size: 13.5px; line-height: 1.55; }
+        .cm-title-sub { font-size: 17px; font-weight: 800; color: #0f172a; margin: 2px 0 12px; }
+        .cm-hint { display: block; color: #64748b; font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
+        .cm-error { color: #b91c1c; font-size: 12.5px; font-weight: 600; margin-top: 10px; }
+        .cm-error:empty { display: none; }
+        .cm-box { background: #fff; border: 1px solid #e6e9f2; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+        .cm-box label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
+        .cm-box label:first-child { margin-top: 0; }
+        .cm-box input[type="text"], .cm-box input[type="number"] {
+            width: 100%; height: 42px; border-radius: 10px; border: 1px solid #dfe3ee;
+            padding: 0 12px; background: #fff; color: #0f172a; font-size: 13.5px; font-family: inherit;
+        }
+        .cm-box input::placeholder { color: #94a3b8; }
+        .money-input { display: flex; align-items: center; height: 42px; border: 1px solid #dfe3ee; border-radius: 10px; padding: 0 12px; background: #fff; gap: 6px; }
+        .money-input input { border: none !important; height: 100% !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; }
+        .money-input span { color: #64748b; font-size: 14px; }
+        .money-input em { font-style: normal; color: #94a3b8; font-size: 12px; font-weight: 700; }
+        .money-input i { color: #94a3b8; }
+        .cm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .summary-box { background: #f8fafc; border: 1px solid #eef0f6; border-radius: 12px; padding: 14px; margin-top: 14px; }
+        .summary-title { font-weight: 800; font-size: 13px; color: #0f172a; margin-bottom: 8px; }
+        .quote-line { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #475569; padding: 5px 0; }
+        .quote-line b { color: #0f172a; white-space: nowrap; }
+        .quote-line.total { color: #5b21b6; font-weight: 800; border-top: 1px solid #e6e9f2; margin-top: 8px; padding-top: 10px; }
+        .quote-line.total b { color: #5b21b6; }
+        .cm-footer { display: flex; justify-content: flex-end; margin-top: 18px; }
+        .btn-back-panel { background: #fff; border: 1px solid #e2e8f0; color: #334155; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-back-panel:hover { background: #f8fafc; }
+        .btn-purple { display: block; width: 100%; margin-top: 14px; background: #5b34ea; color: #fff; border: none; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+        .btn-purple:hover { background: #4b28d6; }
+        .btn-paypal { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 16px; height: 44px; background: #ffc439; border: none; border-radius: 22px; cursor: pointer; }
+        .btn-card-dark { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; height: 42px; background: #1f1f1f; color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .btn-mp { display: block; width: 100%; margin-top: 14px; background: #009ee3; color: #fff; border: none; border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+        .powered { text-align: center; font-size: 11px; color: #64748b; font-style: italic; margin-top: 10px; }
+        .powered .paypal-logo { font-size: 14px; }
+        .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+        .switch-row strong { display: block; font-size: 13px; color: #0f172a; }
+        .switch-row small { color: #64748b; font-size: 11.5px; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; margin: 0; flex-shrink: 0; }
+        .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .switch span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: background .15s; cursor: pointer; }
+        .switch span::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+        .switch input:checked + span { background: #5b34ea; }
+        .switch input:checked + span::before { transform: translateX(18px); }
+        .terms-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #475569; font-weight: 500; margin-top: 12px; }
+        .terms-row a { color: #5b34ea; font-weight: 700; text-decoration: none; }
+        .terms-row input { width: auto !important; height: auto !important; accent-color: #5b34ea; }
+
+        .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin-bottom: 16px; }
+        .method-item { background: transparent; border: none; padding: 0; cursor: pointer; font: inherit; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+        .method-box { width: 100%; height: 74px; border: 1px solid #e2e6f0; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; transition: border-color .15s ease, box-shadow .15s ease; }
+        .method-item:hover .method-box { border-color: #a5b4fc; box-shadow: 0 0 0 2px rgba(79, 70, 229, .12); }
+        .method-name { font-size: 12.5px; color: #334155; font-weight: 500; }
+        .method-logo { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
+        .spei-logo { color: #2563eb; font-size: 20px; font-style: italic; }
+        .spei-logo small { color: #f97316; font-size: 11px; font-style: normal; align-self: flex-end; margin-bottom: 3px; }
+        .codi-logo { color: #0f766e; font-size: 15px; }
+        .codi-logo i { font-size: 18px; }
+        .paypal-logo { color: #1565c0; font-size: 17px; font-style: italic; }
+        .paypal-logo span { color: #0b3d91; }
+        .oxxo-logo { font-size: 12px; color: #e11d48; }
+        .oxxo-logo b { background: #e11d48; color: #fff; padding: 2px 5px; border-radius: 3px; font-size: 10px; }
+        .mp-logo { color: #0b5fa5; font-size: 12px; }
+        .mp-logo i { color: #111827; font-size: 16px; }
+        .card-logo { color: #334155; font-size: 22px; }
+        .methods-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+        .extra-card { background: #fff; border: 1px solid #e6e9f2; border-radius: 12px; padding: 12px; text-align: center; }
+        .extra-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #0f172a; font-size: 12.5px; }
+        .extra-card .muted { margin: 6px 0 8px; font-size: 11.5px; line-height: 1.45; }
+        .extra-link { background: transparent; border: none; color: #5b34ea; font-weight: 700; font-size: 11.5px; cursor: pointer; }
+        .extra-link:disabled { opacity: .7; cursor: not-allowed; }
+
+        .spei-warning { display: flex; gap: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; color: #78350f; }
+        .spei-warning i { color: #b45309; font-size: 16px; margin-top: 2px; }
+        .spei-warning strong { display: block; font-size: 13px; margin-bottom: 4px; }
+        .spei-warning p { margin: 0; font-size: 12px; line-height: 1.5; }
+        .spei-info { background: #eff6ff; border-radius: 10px; padding: 12px 14px; color: #1d4ed8; font-size: 12.5px; margin-bottom: 12px; }
+        .spei-card { background: #fff; border: 1px solid #e6e9f2; border-radius: 12px; padding: 6px 14px; }
+        .spei-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid #f1f5f9; }
+        .spei-row:first-child { border-top: none; }
+        .spei-row span { width: 92px; flex-shrink: 0; color: #64748b; font-size: 12px; }
+        .spei-row strong { font-size: 13px; color: #0f172a; word-break: break-all; }
+        .spei-row .mono { font-size: 12.5px; }
+        .copy-icon { margin-left: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; width: 30px; height: 30px; color: #475569; cursor: pointer; flex-shrink: 0; }
+        .copy-icon:hover { background: #eef2ff; color: #1e1b4b; }
+        .spei-row strong + .copy-icon { margin-left: auto; }
+        .method-info-box { display: flex; gap: 12px; align-items: center; background: #f8f9fc; border: 1px solid #eef0f6; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+        .method-info-box p { margin: 0; font-size: 12px; color: #475569; line-height: 1.5; }
+        .oxxo-badge { background: #fff; border: 1px solid #e6e9f2; border-radius: 8px; padding: 12px 14px; font-size: 12px; color: #e11d48; font-weight: 800; white-space: nowrap; }
+        .oxxo-badge b { background: #e11d48; color: #fff; padding: 2px 5px; border-radius: 3px; font-size: 10px; }
+        .mp-badge { background: #fff; border: 1px solid #e6e9f2; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #0b5fa5; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .oxxo-result { background: #fff; border: 1px solid #e6e9f2; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+        .oxxo-result-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+        .oxxo-ref { font-size: 22px; font-weight: 800; text-align: center; letter-spacing: 1px; color: #0f172a; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px; word-break: break-all; }
+
+        .toast { position: fixed; bottom: 24px; right: 24px; z-index: 120; background: #1e1b4b; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+
+        @media (max-width: 900px) { .cards-grid { grid-template-columns: 1fr; } .page-title { font-size: 32px; } }
+        @media (max-width: 480px) { .cm-body { padding: 6px 16px 22px; } .cm-head { padding: 16px 16px 10px; } .methods-grid { gap: 10px 8px; } }
     </style>
 @endpush
 
 @push('scripts')
     <script>
-        function setAmount(value) {
-            document.getElementById('amount').value = value;
+        'use strict';
+
+        const RECHARGE_FEES = @json($fees);
+        const RECHARGE_URL = @json(route('wallet.recharges.store', [], false));
+
+        function openCredits() {
+            const overlay = document.getElementById('creditsOverlay');
+            overlay.classList.add('show');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            showMethods();
         }
 
-        function selectMethod(method) {
-            document.getElementById('method').value = method;
-            document.querySelectorAll('.method-item[data-method]').forEach(function (item) {
-                item.classList.toggle('selected', item.dataset.method === method);
-            });
+        function closeCredits() {
+            const overlay = document.getElementById('creditsOverlay');
+            overlay.classList.remove('show');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
         }
+
+        function showMethods() {
+            document.querySelectorAll('.cm-panel').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('[data-error]').forEach(function (e) { e.textContent = ''; });
+            document.getElementById('panelMethods').classList.add('active');
+        }
+
+        function openPanel(method) {
+            const names = {
+                spei: 'panelSpei',
+                paypal: 'panelPaypal',
+                oxxo: 'panelOxxo',
+                mercadopago: 'panelMercadopago',
+                tarjeta: 'panelTarjeta',
+                codi: 'panelCodi',
+            };
+            const target = names[method];
+            if (!target) return;
+
+            document.querySelectorAll('.cm-panel').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('[data-error]').forEach(function (e) { e.textContent = ''; });
+            document.getElementById(target).classList.add('active');
+
+            if (method === 'oxxo') {
+                const formWrap = document.getElementById('oxxoFormWrap');
+                const result = document.getElementById('oxxoResult');
+                if (formWrap && result && !result.hidden) {
+                    // Si ya hay una referencia generada, mostrar la forma para crear otra.
+                    result.hidden = true;
+                    formWrap.hidden = false;
+                }
+                updateQuote('oxxo');
+            }
+            if (method === 'paypal') updateQuote('paypal');
+            if (method === 'mercadopago') updateQuote('mercadopago');
+            if (method === 'tarjeta') updateQuote('tarjeta');
+        }
+
+        function formatMoney(n) {
+            return '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function calcQuote(method, deposit) {
+            const base = Number(deposit) || 0;
+            let rate = 0, fixed = 0;
+            if (method === 'oxxo') rate = RECHARGE_FEES.oxxo;
+            if (method === 'mercadopago') rate = RECHARGE_FEES.mercadopago;
+            if (method === 'tarjeta') rate = RECHARGE_FEES.tarjeta;
+            if (method === 'paypal') { rate = RECHARGE_FEES.paypal; fixed = RECHARGE_FEES.paypal_fixed; }
+            const fee = Math.min(base, Math.round((base * rate / 100 + fixed) * 100) / 100);
+            return { deposit: base, fee: fee, credits: Math.max(0, Math.round((base - fee) * 100) / 100) };
+        }
+
+        function updateQuote(method) {
+            const input = document.getElementById(({ paypal: 'paypal_amount', oxxo: 'oxxo_amount', mercadopago: 'mp_amount', tarjeta: 'card_amount' })[method]);
+            if (!input) return;
+            const q = calcQuote(method, input.value);
+
+            const set = function (id, value) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
+
+            if (method === 'paypal') {
+                set('paypal_fee', '-' + formatMoney(q.fee));
+                set('paypal_credits', formatMoney(q.credits));
+            }
+            if (method === 'oxxo') {
+                set('oxxo_deposit', formatMoney(q.deposit) + ' MXN');
+                set('oxxo_fee', '-' + formatMoney(q.fee) + ' MXN');
+                set('oxxo_credits', formatMoney(q.credits) + ' MXN');
+            }
+            if (method === 'mercadopago') {
+                set('mp_deposit', formatMoney(q.deposit));
+                set('mp_fee', '-' + formatMoney(q.fee));
+                set('mp_credits', formatMoney(q.credits));
+            }
+            if (method === 'tarjeta') {
+                set('card_deposit', formatMoney(q.deposit));
+                set('card_fee', '-' + formatMoney(q.fee));
+                set('card_credits', formatMoney(q.credits));
+            }
+        }
+
+        async function submitRecharge(event, method) {
+            event.preventDefault();
+            const form = event.target;
+            const errorBox = form.querySelector('[data-error]');
+            if (errorBox) errorBox.textContent = '';
+
+            const amount = form.querySelector('input[name="amount"]').value;
+            const button = form.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
+
+            try {
+                const res = await fetch(RECHARGE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                    },
+                    body: JSON.stringify({ amount: amount, method: method }),
+                });
+
+                const data = await res.json().catch(function () { return {}; });
+
+                if (!res.ok) {
+                    const msg = data.message || (data.errors && data.errors.amount && data.errors.amount[0]) || 'No se pudo generar la orden.';
+                    if (errorBox) errorBox.textContent = msg;
+                    return;
+                }
+
+                if (method === 'oxxo') {
+                    document.getElementById('oxxoFormWrap').hidden = true;
+                    const result = document.getElementById('oxxoResult');
+                    result.hidden = false;
+                    document.getElementById('oxxo_ref').textContent = data.oxxo_reference || data.reference;
+                    const copyBtn = document.getElementById('oxxoCopyBtn');
+                    copyBtn.dataset.copy = data.oxxo_reference || data.reference;
+                    document.getElementById('oxxo_res_deposit').textContent = formatMoney(data.deposit) + ' MXN';
+                    document.getElementById('oxxo_res_fee').textContent = '-' + formatMoney(data.fee) + ' MXN';
+                    document.getElementById('oxxo_res_credits').textContent = formatMoney(data.credits) + ' MXN';
+                    document.getElementById('oxxoShowLink').href = data.show_url;
+                    return;
+                }
+
+                if (data.show_url) {
+                    window.location.href = data.show_url;
+                }
+            } catch (e) {
+                if (errorBox) errorBox.textContent = 'Sin conexión. Intenta de nuevo.';
+            } finally {
+                if (button) button.disabled = false;
+            }
+        }
+
+        function copyValue(btn) {
+            const text = btn.getAttribute('data-copy') || '';
+            if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(function () { toast.classList.remove('show'); }, 1400);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeCredits();
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const overlay = document.getElementById('creditsOverlay');
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closeCredits();
+            });
+            if (window.location.hash === '#recargar') openCredits();
+        });
     </script>
 @endpush

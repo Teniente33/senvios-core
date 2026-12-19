@@ -12,6 +12,8 @@ class Wallet extends Model
         'user_id',
         'balance',
         'currency',
+        'stp_account_number',
+        'stp_clabe',
     ];
 
     protected $casts = [

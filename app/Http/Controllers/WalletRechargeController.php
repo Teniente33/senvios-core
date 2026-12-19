@@ -13,7 +13,7 @@ class WalletRechargeController extends Controller
     {
         $data = $request->validate([
             'amount' => ['required', 'numeric'],
-            'method' => ['nullable', 'in:spei,codi'],
+            'method' => ['nullable', 'in:spei,codi,oxxo,paypal,mercadopago,tarjeta'],
         ]);
 
         try {
@@ -23,7 +23,15 @@ class WalletRechargeController extends Controller
                 $data['method'] ?? 'spei'
             );
         } catch (RuntimeException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
             return back()->withInput()->withErrors(['amount' => $e->getMessage()]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json($this->payload($recharge));
         }
 
         return redirect()->route('wallet.recharges.show', $recharge)
@@ -34,7 +42,38 @@ class WalletRechargeController extends Controller
     {
         abort_unless($recharge->user_id === $request->user()->id, 403);
 
-        return view('wallet.recharges.show', compact('recharge'));
+        return view('wallet.recharges.show', [
+            'recharge' => $recharge,
+            'beneficiary' => (string) config('services.stp.beneficiary', 'Shipkraken SAPI DE CV'),
+            'beneficiaryRfc' => (string) config('services.stp.beneficiary_rfc', 'SHI171108R23'),
+        ]);
+    }
+
+    protected function payload(WalletRecharge $recharge): array
+    {
+        $recharge->loadMissing(['wallet', 'user']);
+        $spei = $recharge->speiData();
+        $oxxo = $recharge->oxxoData();
+
+        return [
+            'id' => $recharge->id,
+            'recharge_number' => $recharge->recharge_number,
+            'method' => $recharge->method,
+            'method_label' => $recharge->methodLabel(),
+            'status' => $recharge->status,
+            'reference' => $recharge->reference,
+            'amount' => (float) $recharge->amount,
+            'deposit' => $recharge->depositAmount(),
+            'fee' => $recharge->feeAmount(),
+            'credits' => (float) $recharge->amount,
+            'clabe' => $recharge->clabe,
+            'account_number' => $spei['account_number'] ?? $recharge->wallet?->stp_account_number,
+            'beneficiary' => $spei['beneficiary'] ?? (string) config('services.stp.beneficiary', 'Shipkraken SAPI DE CV'),
+            'beneficiary_rfc' => $spei['beneficiary_rfc'] ?? (string) config('services.stp.beneficiary_rfc', 'SHI171108R23'),
+            'oxxo_reference' => $oxxo['reference'] ?? null,
+            'expires_at' => $recharge->expires_at?->toDateTimeString(),
+            'show_url' => route('wallet.recharges.show', $recharge, false),
+        ];
     }
 
     public function status(Request $request, WalletRecharge $recharge)
