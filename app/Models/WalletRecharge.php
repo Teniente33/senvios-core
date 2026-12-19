@@ -51,6 +51,11 @@ class WalletRecharge extends Model
         return $this->status === 'pending';
     }
 
+    public function isFailed(): bool
+    {
+        return $this->status === 'failed';
+    }
+
     public function isCodi(): bool
     {
         return $this->method === 'codi';
@@ -92,5 +97,27 @@ class WalletRecharge extends Model
     public function feeAmount(): float
     {
         return (float) ($this->provider_payload['fee'] ?? 0);
+    }
+
+    public function paymentData(string $gateway): array
+    {
+        return (array) ($this->provider_payload[$gateway] ?? []);
+    }
+
+    /**
+     * URL a la que se redirige al cliente para pagar (PayPal o Mercado Pago).
+     */
+    public function redirectUrl(): ?string
+    {
+        return match ($this->method) {
+            'paypal' => $this->paymentData('paypal')['approve_url'] ?? null,
+            'mercadopago' => $this->paymentData('mercadopago')['init_point'] ?? null,
+            default => null,
+        };
+    }
+
+    public function paymentStatus(): string
+    {
+        return (string) ($this->provider_payload['payment_status'] ?? $this->status);
     }
 }

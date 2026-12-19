@@ -36,6 +36,8 @@ class WalletController extends Controller
             'maxRecharge' => (float) config('services.stp.max_recharge', 100000),
             'beneficiary' => (string) config('services.stp.beneficiary', 'Shipkraken SAPI DE CV'),
             'beneficiaryRfc' => (string) config('services.stp.beneficiary_rfc', 'SHI171108R23'),
+            'mpPublicKey' => (string) config('services.mercadopago.public_key'),
+            'userEmail' => (string) $user->email,
             'fees' => [
                 'oxxo' => (float) config('services.stp.oxxo_fee_rate', 4.52),
                 'mercadopago' => (float) config('services.stp.mercadopago_fee_rate', 2.55),

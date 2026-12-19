@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AdminCarrierController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\HsCodeController;
+use App\Http\Controllers\MercadoPagoWebhookController;
+use App\Http\Controllers\PayPalWebhookController;
 use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SatClaveProdServController;
@@ -172,6 +174,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::post('/webhooks/stp', [StpWebhookController::class, 'handle'])->name('webhooks.stp');
+Route::post('/webhooks/paypal', [PayPalWebhookController::class, 'handle'])->name('webhooks.paypal');
+Route::post('/webhooks/mercadopago', [MercadoPagoWebhookController::class, 'handle'])->name('webhooks.mercadopago');
 
 /*
 |--------------------------------------------------------------------------

@@ -15,8 +15,12 @@
         <div id="statusBanner" class="banner {{ $recharge->status }}">
             @if ($recharge->isPaid())
                 Recarga confirmada el {{ $recharge->paid_at?->format('d/m/Y H:i') }}. El saldo ya está en tu cartera.
+            @elseif ($recharge->status === 'failed')
+                El pago fue rechazado o cancelado. No se hizo ningún cargo a tu saldo; puedes intentar de nuevo.
             @elseif ($recharge->status === 'cancelled')
                 Esta orden fue cancelada.
+            @elseif (data_get($recharge->provider_payload, 'tarjeta.status') === 'in_process')
+                Tu pago está en revisión por Mercado Pago. Te avisaremos en cuanto se confirme.
             @else
                 Esperando tu pago…
             @endif
@@ -115,6 +119,18 @@
 
                         <div class="oxxo-ref mono" id="reference">{{ $oxxo['reference'] ?? $recharge->reference }}</div>
                         <button type="button" class="btn-sim" onclick="copyText({{ json_encode($oxxo['reference'] ?? $recharge->reference) }}, this)">Copiar referencia</button>
+                        @if (! empty($oxxo['external_resource_url']))
+                            <p style="margin-top:14px;">
+                                <a href="{{ $oxxo['external_resource_url'] }}" target="_blank" rel="noopener" class="btn-primary">Abrir cupón OXXO</a>
+                            </p>
+                        @endif
+                        @if (! empty($oxxo['barcode']))
+                            <div class="data-row">
+                                <span>Código de barras</span>
+                                <strong class="mono">{{ $oxxo['barcode'] }}</strong>
+                                <button type="button" class="copy-btn" onclick="copyText({{ json_encode($oxxo['barcode']) }}, this)">Copiar</button>
+                            </div>
+                        @endif
 
                         <div class="data-row">
                             <span>Depósito</span>
@@ -140,9 +156,28 @@
                         @endif
                     </div>
                 @else
+                    @php($payUrl = $recharge->redirectUrl())
                     <div class="card">
                         <h3>Pago con {{ $recharge->methodLabel() }}</h3>
-                        <p class="muted">Tu orden de recarga quedó registrada. Completa el pago para acreditar los créditos.</p>
+                        <p class="muted">
+                            @if ($recharge->method === 'tarjeta')
+                                Completa el pago con tarjeta. Mercado Pago procesa el cobro de forma segura.
+                            @else
+                                Tu orden de recarga quedó registrada. Completa el pago en la pasarela para acreditar los créditos.
+                            @endif
+                        </p>
+
+                        @if ($payUrl)
+                            <p style="margin: 0 0 14px;">
+                                <a href="{{ $payUrl }}" class="btn-primary">
+                                    {{ $recharge->method === 'paypal' ? 'Pagar con PayPal' : 'Continuar en Mercado Pago' }}
+                                </a>
+                            </p>
+                        @endif
+
+                        @if (! empty(data_get($recharge->provider_payload, 'tarjeta.status_detail')))
+                            <p class="muted">Estado Mercado Pago: {{ data_get($recharge->provider_payload, 'tarjeta.status') }} ({{ data_get($recharge->provider_payload, 'tarjeta.status_detail') }})</p>
+                        @endif
 
                         <div class="data-row">
                             <span>Orden</span>
@@ -218,6 +253,11 @@
             <div class="card">
                 <p>Saldo acreditado: <strong>${{ number_format((float) $recharge->amount, 2) }} {{ $recharge->currency }}</strong>.</p>
                 <p><a href="{{ route('wallet.index') }}" class="btn-primary">Ver mi saldo</a></p>
+            </div>
+        @elseif ($recharge->isFailed())
+            <div class="card">
+                <p>No se acreditó saldo porque el pago no se completó.</p>
+                <p><a href="{{ route('wallet.index') }}#recargar" class="btn-primary">Intentar otra recarga</a></p>
             </div>
         @endif
 

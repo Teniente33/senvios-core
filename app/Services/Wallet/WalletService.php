@@ -7,7 +7,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletRecharge;
 use App\Models\WalletTransaction;
-use App\Services\Payments\Contracts\PaymentGateway;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -16,7 +16,7 @@ class WalletService
 {
     public const METHODS = ['spei', 'codi', 'oxxo', 'paypal', 'mercadopago', 'tarjeta'];
 
-    public function __construct(protected PaymentGateway $gateway) {}
+    public function __construct(protected PaymentGatewayManager $gateways) {}
 
     public function walletFor(User $user): Wallet
     {
@@ -67,7 +67,7 @@ class WalletService
      * Crea una orden de recarga de saldo. No crea suscripciones: el saldo se
      * acredita cuando se confirma el pago.
      */
-    public function createRecharge(User $user, float $amount, string $method = 'spei'): WalletRecharge
+    public function createRecharge(User $user, float $amount, string $method = 'spei', array $options = []): WalletRecharge
     {
         if (! in_array($method, self::METHODS, true)) {
             throw new RuntimeException('Método de recarga no disponible.');
@@ -92,7 +92,14 @@ class WalletService
 
         $wallet = $this->walletFor($user);
 
-        return DB::transaction(function () use ($user, $wallet, $quote, $method) {
+        $recharge = DB::transaction(function () use ($user, $wallet, $quote, $method, $options) {
+            $payload = $quote + ['method' => $method];
+
+            // Datos tokenizados de tarjeta (nunca PAN/CVV): solo se usan una vez.
+            if ($options) {
+                $payload['payment_input'] = $options;
+            }
+
             $recharge = WalletRecharge::create([
                 'recharge_number' => 'REC-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
                 'user_id' => $user->id,
@@ -100,16 +107,53 @@ class WalletService
                 'amount' => $quote['credits'],
                 'currency' => $wallet->currency ?? 'MXN',
                 'method' => $method,
-                'provider' => in_array($method, ['spei', 'codi'], true) ? 'stp' : $method,
+                'provider' => match (true) {
+                    in_array($method, ['spei', 'codi'], true) => 'stp',
+                    $method === 'paypal' => 'paypal',
+                    default => 'mercadopago',
+                },
                 'status' => 'pending',
                 'reference' => $this->makeReference(),
                 'concept' => 'Recarga de saldo Senvios',
-                'provider_payload' => $quote + ['method' => $method],
+                'provider_payload' => $payload,
             ]);
 
-            $this->gateway->createCharge($recharge, $method);
+            $this->gateways->forMethod($method)->createCharge($recharge, $method);
 
             return $recharge->refresh();
+        });
+
+        // Algunos pagos (tarjeta) se aprueban en la misma respuesta de la pasarela.
+        if ($recharge->isPending() && ($recharge->provider_payload['payment_status'] ?? null) === 'approved') {
+            $this->markRechargePaid($recharge, (array) ($recharge->provider_payload['payment_result'] ?? []));
+            $recharge->refresh();
+        }
+
+        return $recharge;
+    }
+
+    /**
+     * Marca una recarga pendiente como fallida (pago rechazado/cancelado).
+     * No toca recargas ya pagadas.
+     */
+    public function markRechargeFailed(WalletRecharge $recharge, array $payload = []): WalletRecharge
+    {
+        return DB::transaction(function () use ($recharge, $payload) {
+            $fresh = WalletRecharge::whereKey($recharge->id)->lockForUpdate()->first();
+
+            if (! $fresh || ! $fresh->isPending()) {
+                return $fresh ?? $recharge;
+            }
+
+            $fresh->update([
+                'status' => 'failed',
+                'provider_payload' => array_merge($fresh->provider_payload ?? [], [
+                    'payment_status' => 'failed',
+                    'failed_payload' => $payload,
+                ]),
+            ]);
+
+            return $fresh;
         });
     }
 

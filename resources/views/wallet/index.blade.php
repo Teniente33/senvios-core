@@ -304,6 +304,7 @@
                             <div class="quote-line total"><span>Créditos a agregar</span><b id="oxxo_res_credits">—</b></div>
                         </div>
                         <p class="cm-hint">Paga en cualquier tienda OXXO con esta referencia. Tu saldo se acredita al confirmarse el pago.</p>
+                        <a id="oxxoVoucherLink" href="#" target="_blank" rel="noopener" class="btn-purple" style="text-decoration:none;text-align:center;display:none;">Abrir cupón OXXO</a>
                         <a id="oxxoShowLink" href="#" class="btn-purple" style="text-decoration:none;display:block;text-align:center;">Ver estado de la orden</a>
                     </div>
 
@@ -351,45 +352,71 @@
                     <div class="cm-title-sub">Tarjetas</div>
                     <p class="cm-text">Agrega créditos con una tarjeta guardada o con una nueva. Mercado Pago cobra un {{ number_format($fees['tarjeta'], 2) }}% por su servicio en cada transacción.</p>
 
-                    <form id="formTarjeta" onsubmit="submitRecharge(event, 'tarjeta')" class="cm-box">
+                    <form id="formTarjeta" class="cm-box">
                         <label for="card_amount">Cuánto vas a agregar</label>
                         <div class="money-input">
                             <span>$</span>
-                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="card_amount" name="amount" value="0" required oninput="updateQuote('tarjeta')">
+                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="card_amount" name="amount" value="1000" required oninput="updateQuote('tarjeta')">
                             <em>MXN</em>
                         </div>
-                        <small class="cm-hint">El monto mínimo es de ${{ number_format($fees['low_min'], 2) }} MXN.</small>
+                        <small class="cm-hint">El monto mínimo es de ${{ number_format($fees['low_min'], 2) }} MXN · El cobro lo procesa Mercado Pago de forma segura.</small>
 
                         <label for="card_number">Número de tarjeta</label>
-                        <div class="money-input">
-                            <input type="text" id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="•••• •••• •••• ••••">
-                            <i class="fa-regular fa-credit-card"></i>
-                        </div>
+                        @if ($mpPublicKey !== '')
+                            <div id="card_number" class="mp-field"></div>
+                        @else
+                            <div class="money-input">
+                                <input type="text" id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="•••• •••• •••• ••••">
+                                <i class="fa-regular fa-credit-card"></i>
+                            </div>
+                        @endif
 
                         <div class="cm-grid-2">
                             <div>
                                 <label for="card_exp">Fecha de expiración</label>
-                                <input type="text" id="card_exp" name="card_exp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+                                @if ($mpPublicKey !== '')
+                                    <div id="card_exp" class="mp-field"></div>
+                                @else
+                                    <input type="text" id="card_exp" name="card_exp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+                                @endif
                             </div>
                             <div>
                                 <label for="card_cvv">Código de seguridad</label>
-                                <input type="text" id="card_cvv" name="card_cvv" placeholder="CVV" maxlength="4" autocomplete="cc-csc">
+                                @if ($mpPublicKey !== '')
+                                    <div id="card_cvv" class="mp-field"></div>
+                                @else
+                                    <input type="text" id="card_cvv" name="card_cvv" placeholder="CVV" maxlength="4" autocomplete="cc-csc">
+                                @endif
                             </div>
                         </div>
 
                         <label for="card_name">Titular de la tarjeta</label>
-                        <input type="text" id="card_name" name="card_name" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">
+                        <input type="text" id="card_name" name="card_name" placeholder="Como aparece en la tarjeta" autocomplete="cc-name" required>
 
-                        <div class="switch-row">
-                            <div>
-                                <strong>Guardar tarjeta</strong>
-                                <small>Guardada para próximos pagos.</small>
+                        @if ($mpPublicKey !== '')
+                            <div class="cm-grid-2">
+                                <div>
+                                    <label for="card_id_type">Tipo de documento</label>
+                                    <select id="card_id_type" name="identification_type"></select>
+                                </div>
+                                <div>
+                                    <label for="card_id_number">Número de documento</label>
+                                    <input type="text" id="card_id_number" name="identification_number" placeholder="RFC / CURP" autocomplete="off" required>
+                                </div>
                             </div>
-                            <label class="switch"><input type="checkbox" checked><span></span></label>
-                        </div>
 
-                        <label for="card_alias">Alias (opcional)</label>
-                        <input type="text" id="card_alias" name="card_alias" placeholder="Ej. envíos locales">
+                            <label for="card_issuer">Banco emisor</label>
+                            <select id="card_issuer" name="issuer_id"></select>
+
+                            <label for="card_installments">Meses sin intereses</label>
+                            <select id="card_installments" name="installments"></select>
+
+                            <input type="hidden" id="card_email" value="{{ $userEmail }}">
+                        @else
+                            <div class="cm-hint" style="margin-top:12px;">
+                                Tarjetas en modo pruebas sin credenciales de Mercado Pago: la orden quedará pendiente y podrás simularla.
+                            </div>
+                        @endif
 
                         <div class="summary-box">
                             <div class="quote-line"><span>Depósito:</span><b id="card_deposit">$0.00</b></div>
@@ -397,9 +424,9 @@
                             <div class="quote-line total"><span>Créditos a agregar:</span><b id="card_credits">$0.00</b></div>
                         </div>
 
-                        <label class="terms-row"><input type="checkbox" required> Al guardar este método de pago aceptas los <a href="#">Términos y Condiciones</a>.</label>
+                        <label class="terms-row"><input type="checkbox" required> Al pagar aceptas los <a href="#">Términos y Condiciones</a>.</label>
 
-                        <button type="submit" class="btn-purple">Continuar</button>
+                        <button type="submit" class="btn-purple">Pagar con tarjeta</button>
                         <div class="cm-error" data-error></div>
                     </form>
 
@@ -504,9 +531,13 @@
         .cm-box { background: #fff; border: 1px solid #e6e9f2; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
         .cm-box label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
         .cm-box label:first-child { margin-top: 0; }
-        .cm-box input[type="text"], .cm-box input[type="number"] {
+        .cm-box input[type="text"], .cm-box input[type="number"], .cm-box input[type="email"], .cm-box select {
             width: 100%; height: 42px; border-radius: 10px; border: 1px solid #dfe3ee;
             padding: 0 12px; background: #fff; color: #0f172a; font-size: 13.5px; font-family: inherit;
+        }
+        .mp-field {
+            width: 100%; height: 42px; border-radius: 10px; border: 1px solid #dfe3ee;
+            padding: 0 8px; background: #fff; display: flex; align-items: center; overflow: hidden;
         }
         .cm-box input::placeholder { color: #94a3b8; }
         .money-input { display: flex; align-items: center; height: 42px; border: 1px solid #dfe3ee; border-radius: 10px; padding: 0 12px; background: #fff; gap: 6px; }
@@ -600,6 +631,9 @@
 @endpush
 
 @push('scripts')
+    @if ($mpPublicKey !== '')
+        <script src="https://sdk.mercadopago.com/js/v2"></script>
+    @endif
     <script>
         'use strict';
 
@@ -707,7 +741,7 @@
             }
         }
 
-        async function submitRecharge(event, method) {
+        async function submitRecharge(event, method, extra) {
             event.preventDefault();
             const form = event.target;
             const errorBox = form.querySelector('[data-error]');
@@ -717,6 +751,8 @@
             const button = form.querySelector('button[type="submit"]');
             if (button) button.disabled = true;
 
+            const payload = Object.assign({ amount: amount, method: method }, extra || {});
+
             try {
                 const res = await fetch(RECHARGE_URL, {
                     method: 'POST',
@@ -725,13 +761,14 @@
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': @json(csrf_token()),
                     },
-                    body: JSON.stringify({ amount: amount, method: method }),
+                    body: JSON.stringify(payload),
                 });
 
                 const data = await res.json().catch(function () { return {}; });
 
                 if (!res.ok) {
-                    const msg = data.message || (data.errors && data.errors.amount && data.errors.amount[0]) || 'No se pudo generar la orden.';
+                    const firstError = data.errors ? Object.values(data.errors)[0] : null;
+                    const msg = data.message || (Array.isArray(firstError) ? firstError[0] : firstError) || 'No se pudo generar la orden.';
                     if (errorBox) errorBox.textContent = msg;
                     return;
                 }
@@ -740,13 +777,28 @@
                     document.getElementById('oxxoFormWrap').hidden = true;
                     const result = document.getElementById('oxxoResult');
                     result.hidden = false;
-                    document.getElementById('oxxo_ref').textContent = data.oxxo_reference || data.reference;
+                    const reference = data.oxxo_reference || data.reference;
+                    document.getElementById('oxxo_ref').textContent = reference;
                     const copyBtn = document.getElementById('oxxoCopyBtn');
-                    copyBtn.dataset.copy = data.oxxo_reference || data.reference;
+                    copyBtn.dataset.copy = reference;
                     document.getElementById('oxxo_res_deposit').textContent = formatMoney(data.deposit) + ' MXN';
                     document.getElementById('oxxo_res_fee').textContent = '-' + formatMoney(data.fee) + ' MXN';
                     document.getElementById('oxxo_res_credits').textContent = formatMoney(data.credits) + ' MXN';
                     document.getElementById('oxxoShowLink').href = data.show_url;
+                    const voucher = document.getElementById('oxxoVoucherLink');
+                    if (voucher) {
+                        if (data.oxxo_url) {
+                            voucher.href = data.oxxo_url;
+                            voucher.style.display = 'block';
+                        } else {
+                            voucher.style.display = 'none';
+                        }
+                    }
+                    return;
+                }
+
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
                     return;
                 }
 
@@ -781,6 +833,64 @@
             window.addEventListener('hashchange', function () {
                 if (window.location.hash === '#recargar') openCredits();
             });
+
+            const mpPublicKey = @json($mpPublicKey);
+            const tarjetaForm = document.getElementById('formTarjeta');
+
+            if (tarjetaForm && !mpPublicKey) {
+                // Respaldo de pruebas sin credenciales: solo crea la orden pendiente.
+                tarjetaForm.addEventListener('submit', function (event) {
+                    submitRecharge(event, 'tarjeta');
+                });
+            }
+
+            if (tarjetaForm && mpPublicKey && window.MercadoPago) {
+                try {
+                    const mp = new MercadoPago(mpPublicKey, { locale: 'es-MX' });
+                    const cardForm = mp.cardForm({
+                        amount: '1000',
+                        iframe: true,
+                        form: {
+                            id: 'formTarjeta',
+                            cardNumber: { id: 'card_number', placeholder: '•••• •••• •••• ••••' },
+                            expirationDate: { id: 'card_exp', placeholder: 'MM/AA' },
+                            securityCode: { id: 'card_cvv', placeholder: 'CVV' },
+                            cardholderName: { id: 'card_name', placeholder: 'Como aparece en la tarjeta' },
+                            cardholderEmail: { id: 'card_email' },
+                            identificationType: { id: 'card_id_type' },
+                            identificationNumber: { id: 'card_id_number', placeholder: 'RFC / CURP' },
+                            issuer: { id: 'card_issuer' },
+                            installments: { id: 'card_installments' },
+                        },
+                        callbacks: {
+                            onFormMounted: function (error) {
+                                if (error) console.error('MercadoPago CardForm:', error);
+                            },
+                            onError: function (errors) {
+                                const box = tarjetaForm.querySelector('[data-error]');
+                                if (box && errors && errors.length) {
+                                    box.textContent = errors.map(function (e) { return e.message || e; }).join(' ');
+                                }
+                            },
+                            onSubmit: function (event) {
+                                event.preventDefault();
+                                const data = cardForm.getCardFormData();
+                                submitRecharge(event, 'tarjeta', {
+                                    token: data.token,
+                                    payment_method_id: data.paymentMethodId,
+                                    installments: parseInt(data.installments || '1', 10),
+                                    issuer_id: data.issuerId,
+                                    identification_type: data.identificationType,
+                                    identification_number: data.identificationNumber,
+                                });
+                            },
+                        },
+                    });
+                    cardForm.mount();
+                } catch (e) {
+                    console.error('No se pudo iniciar MercadoPago.js:', e);
+                }
+            }
         });
     </script>
 @endpush

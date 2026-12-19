@@ -10,6 +10,8 @@ use App\Models\WalletRecharge;
 use App\Models\WalletTransaction;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -286,6 +288,318 @@ class WalletTest extends TestCase
         ], $payload)->assertStatus(422);
 
         $this->assertSame('pending', $recharge->fresh()->status);
+        $this->assertDatabaseCount('wallet_transactions', 0);
+    }
+
+    public function test_paypal_recharge_creates_real_order_and_captures_on_return(): void
+    {
+        Cache::flush();
+        config()->set('services.paypal.mode', 'sandbox');
+        config()->set('services.paypal.client_id', 'pp-client');
+        config()->set('services.paypal.client_secret', 'pp-secret');
+        config()->set('services.paypal.webhook_id', 'wh-1');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response(['access_token' => 'tok', 'expires_in' => 3600], 200),
+            'api-m.sandbox.paypal.com/v2/checkout/orders' => Http::response([
+                'id' => 'ORDER-1',
+                'status' => 'CREATED',
+                'links' => [['rel' => 'approve', 'href' => 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER-1']],
+            ], 201),
+            'api-m.sandbox.paypal.com/v2/checkout/orders/ORDER-1/capture' => Http::response([
+                'id' => 'ORDER-1',
+                'status' => 'COMPLETED',
+                'purchase_units' => [[
+                    'payments' => ['captures' => [[
+                        'id' => 'CAP-1',
+                        'status' => 'COMPLETED',
+                        'amount' => ['currency_code' => 'MXN', 'value' => '1000.00'],
+                    ]]],
+                ]],
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 1000, 'method' => 'paypal'])
+            ->assertOk()
+            ->assertJsonPath('redirect_url', 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER-1');
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('ORDER-1', data_get($recharge->provider_payload, 'paypal.order_id'));
+        $this->assertSame('pending', $recharge->status);
+
+        $this->actingAs($user)->get('/wallet/recharges/'.$recharge->id.'?paypal=return&token=ORDER-1&PayerID=XYZ')
+            ->assertOk()
+            ->assertSee('Recarga confirmada');
+
+        $recharge->refresh();
+
+        $this->assertSame('paid', $recharge->status);
+        $this->assertSame('965.16', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+        $this->assertDatabaseCount('wallet_transactions', 1);
+    }
+
+    public function test_paypal_webhook_credits_captured_payment(): void
+    {
+        Cache::flush();
+        config()->set('services.paypal.mode', 'sandbox');
+        config()->set('services.paypal.client_id', 'pp-client');
+        config()->set('services.paypal.client_secret', 'pp-secret');
+        config()->set('services.paypal.webhook_id', 'wh-1');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response(['access_token' => 'tok', 'expires_in' => 3600], 200),
+            'api-m.sandbox.paypal.com/v2/checkout/orders' => Http::response([
+                'id' => 'ORDER-2',
+                'status' => 'CREATED',
+                'links' => [['rel' => 'approve', 'href' => 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER-2']],
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 500, 'method' => 'paypal'])->assertOk();
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        Http::fake([
+            'api-m.sandbox.paypal.com/v1/notifications/verify-webhook-signature' => Http::response(['verification_status' => 'SUCCESS'], 200),
+        ]);
+
+        $headers = [
+            'PAYPAL-AUTH-ALGO' => 'SHA256withRSA',
+            'PAYPAL-CERT-URL' => 'https://api.sandbox.paypal.com/cert',
+            'PAYPAL-TRANSMISSION-ID' => 'tx-1',
+            'PAYPAL-TRANSMISSION-SIG' => 'sig',
+            'PAYPAL-TRANSMISSION-TIME' => '2026-12-19T00:00:00Z',
+        ];
+
+        $this->postJson('/webhooks/paypal', [
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource' => [
+                'id' => 'CAP-2',
+                'amount' => ['currency_code' => 'MXN', 'value' => '500.00'],
+                'supplementary_data' => ['related_ids' => ['order_id' => 'ORDER-2']],
+            ],
+        ], $headers)->assertOk()->assertJsonPath('ok', true);
+
+        $this->assertSame('paid', $recharge->fresh()->status);
+        $this->assertSame('480.26', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+    }
+
+    public function test_mercadopago_checkout_creates_preference_and_webhook_credits(): void
+    {
+        config()->set('services.mercadopago.mode', 'sandbox');
+        config()->set('services.mercadopago.access_token', 'mp-token');
+        config()->set('services.mercadopago.public_key', 'mp-public');
+        config()->set('services.mercadopago.webhook_secret', 'mp-secret');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.mercadopago.com/checkout/preferences' => Http::response([
+                'id' => 'PREF-1',
+                'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=PREF-1',
+                'sandbox_init_point' => 'https://sandbox.mercadopago.com.mx/checkout/v1/redirect?pref_id=PREF-1',
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 1000, 'method' => 'mercadopago'])
+            ->assertOk()
+            ->assertJsonPath('redirect_url', 'https://sandbox.mercadopago.com.mx/checkout/v1/redirect?pref_id=PREF-1');
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('PREF-1', data_get($recharge->provider_payload, 'mercadopago.preference_id'));
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments/555' => Http::response([
+                'id' => 555,
+                'status' => 'approved',
+                'external_reference' => $recharge->recharge_number,
+                'transaction_amount' => 1000,
+            ], 200),
+        ]);
+
+        $ts = '1700000000';
+        $v1 = hash_hmac('sha256', "id:555;request-id:req-1;ts:{$ts};", 'mp-secret');
+
+        $this->postJson('/webhooks/mercadopago?data.id=555&type=payment', [
+            'type' => 'payment',
+            'action' => 'payment.updated',
+            'data' => ['id' => '555'],
+        ], [
+            'x-signature' => "ts={$ts},v1={$v1}",
+            'x-request-id' => 'req-1',
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $this->assertSame('paid', $recharge->fresh()->status);
+        $this->assertSame('974.50', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+    }
+
+    public function test_mercadopago_webhook_rejects_invalid_signature(): void
+    {
+        config()->set('services.mercadopago.mode', 'sandbox');
+        config()->set('services.mercadopago.access_token', 'mp-token');
+        config()->set('services.mercadopago.webhook_secret', 'mp-secret');
+
+        $user = User::factory()->create();
+        Http::fake([
+            'api.mercadopago.com/checkout/preferences' => Http::response([
+                'id' => 'PREF-1',
+                'init_point' => 'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=PREF-1',
+                'sandbox_init_point' => 'https://sandbox.mercadopago.com.mx/checkout/v1/redirect?pref_id=PREF-1',
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 1000, 'method' => 'mercadopago'])->assertOk();
+
+        $this->postJson('/webhooks/mercadopago?data.id=555&type=payment', [
+            'type' => 'payment',
+            'data' => ['id' => '555'],
+        ], [
+            'x-signature' => 'ts=1700000000,v1=firma-mala',
+            'x-request-id' => 'req-1',
+        ])->assertStatus(401);
+
+        $this->assertSame('pending', WalletRecharge::firstOrFail()->status);
+    }
+
+    public function test_oxxo_real_recharge_creates_mercadopago_payment_and_credits_when_paid(): void
+    {
+        config()->set('services.mercadopago.mode', 'sandbox');
+        config()->set('services.mercadopago.access_token', 'mp-token');
+        config()->set('services.mercadopago.public_key', 'mp-public');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments' => Http::response([
+                'id' => 777,
+                'status' => 'pending',
+                'status_detail' => 'pending_waiting_payment',
+                'payment_method_id' => 'oxxo',
+                'transaction_amount' => 1000,
+                'payment_method_reference_id' => '9876543210123456',
+                'date_of_expiration' => '2026-12-25T23:59:59.000-06:00',
+                'transaction_details' => [
+                    'external_resource_url' => 'https://www.mercadopago.com.mx/payments/777/ticket',
+                    'barcode' => ['content' => '1234567890123'],
+                ],
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 1000, 'method' => 'oxxo'])
+            ->assertOk()
+            ->assertJsonPath('oxxo_reference', '9876543210123456')
+            ->assertJsonPath('oxxo_url', 'https://www.mercadopago.com.mx/payments/777/ticket')
+            ->assertJsonPath('fee', 45.2)
+            ->assertJsonPath('credits', 954.8);
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('pending', $recharge->status);
+        $this->assertSame('777', data_get($recharge->provider_payload, 'oxxo.payment_id'));
+        $this->assertSame('9876543210123456', $recharge->reference);
+
+        $this->actingAs($user)->get('/wallet/recharges/'.$recharge->id)
+            ->assertOk()
+            ->assertSee('Abrir cupón OXXO')
+            ->assertSee('9876543210123456');
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments/777' => Http::response([
+                'id' => 777,
+                'status' => 'approved',
+                'external_reference' => $recharge->recharge_number,
+                'transaction_amount' => 1000,
+                'payment_method_id' => 'oxxo',
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->getJson('/wallet/recharges/'.$recharge->id.'/status')
+            ->assertOk()
+            ->assertJsonPath('status', 'paid');
+
+        $this->assertSame('954.80', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+    }
+
+    public function test_card_recharge_charges_with_mercadopago_token_and_credits(): void
+    {
+        config()->set('services.mercadopago.mode', 'sandbox');
+        config()->set('services.mercadopago.access_token', 'mp-token');
+        config()->set('services.mercadopago.public_key', 'mp-public');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments' => Http::response([
+                'id' => 888,
+                'status' => 'approved',
+                'status_detail' => 'accredited',
+                'payment_method_id' => 'visa',
+                'transaction_amount' => 1000,
+                'installments' => 1,
+            ], 201),
+        ]);
+
+        $response = $this->actingAs($user)->postJson('/wallet/recharges', [
+            'amount' => 1000,
+            'method' => 'tarjeta',
+            'token' => 'tok_123',
+            'payment_method_id' => 'visa',
+            'installments' => 1,
+            'identification_type' => 'RFC',
+            'identification_number' => 'ABC010101AAA',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('status', 'paid')
+            ->assertJsonPath('credits', 974.5);
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('paid', $recharge->status);
+        $this->assertNotNull($recharge->paid_at);
+        $this->assertSame('888', data_get($recharge->provider_payload, 'tarjeta.payment_id'));
+        $this->assertStringNotContainsString('tok_123', json_encode($recharge->provider_payload));
+        $this->assertSame('974.50', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://api.mercadopago.com/v1/payments'
+                && $request['token'] === 'tok_123'
+                && $request['transaction_amount'] == 1000
+                && $request['payer']['identification']['number'] === 'ABC010101AAA';
+        });
+    }
+
+    public function test_rejected_card_payment_does_not_create_pending_recharge(): void
+    {
+        config()->set('services.mercadopago.mode', 'sandbox');
+        config()->set('services.mercadopago.access_token', 'mp-token');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.mercadopago.com/v1/payments' => Http::response([
+                'id' => 889,
+                'status' => 'rejected',
+                'status_detail' => 'cc_rejected_insufficient_amount',
+                'payment_method_id' => 'visa',
+            ], 201),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', [
+            'amount' => 1000,
+            'method' => 'tarjeta',
+            'token' => 'tok_456',
+            'payment_method_id' => 'visa',
+            'installments' => 1,
+        ])->assertStatus(422)->assertJsonPath('message', 'Fondos insuficientes en la tarjeta.');
+
+        $this->assertDatabaseCount('wallet_recharges', 0);
         $this->assertDatabaseCount('wallet_transactions', 0);
     }
 
