@@ -17,6 +17,25 @@
             </a>
         </div>
 
+        <div class="quick-actions">
+            <a href="{{ route('quotes.create') }}" class="qa-primary">
+                <span class="qa-icon"><i class="fa-solid fa-calculator"></i></span>
+                <strong>Cotizar</strong>
+            </a>
+            <a href="{{ route('tracking.index') }}">
+                <span class="qa-icon"><i class="fa-solid fa-magnifying-glass-location"></i></span>
+                <strong>Rastreo</strong>
+            </a>
+            <a href="{{ route('pickups.index') }}">
+                <span class="qa-icon"><i class="fa-solid fa-truck-ramp-box"></i></span>
+                <strong>Recolección</strong>
+            </a>
+            <a href="{{ route('incidents.index') }}">
+                <span class="qa-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <strong>Incidencias</strong>
+            </a>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-card">
                 <span class="stat-icon tint-violet"><i class="fa-solid fa-cubes-stacked"></i></span>
@@ -43,41 +62,26 @@
                 <small>Cotizaciones</small>
                 <strong>{{ $stats['quotes'] }}</strong>
             </div>
-        </div>
-
-        <div class="quick-actions">
-            <a href="{{ route('quotes.create') }}">
-                <span class="qa-icon"><i class="fa-solid fa-calculator"></i></span>
-                <div>
-                    <strong>Cotizar</strong>
-                    <small>Comparar tarifas de paqueterías</small>
-                </div>
-                <i class="fa-solid fa-chevron-right qa-arrow"></i>
-            </a>
-            <a href="{{ route('shipments.create') }}">
-                <span class="qa-icon"><i class="fa-solid fa-box"></i></span>
-                <div>
-                    <strong>Crear envío</strong>
-                    <small>Generar guía con tu saldo</small>
-                </div>
-                <i class="fa-solid fa-chevron-right qa-arrow"></i>
-            </a>
-            <a href="{{ route('tracking.index') }}">
-                <span class="qa-icon"><i class="fa-solid fa-route"></i></span>
-                <div>
-                    <strong>Rastrear</strong>
-                    <small>Consultar estado de una guía</small>
-                </div>
-                <i class="fa-solid fa-chevron-right qa-arrow"></i>
-            </a>
-            <a href="{{ route('wallet.index') }}#recargar">
-                <span class="qa-icon"><i class="fa-solid fa-wallet"></i></span>
-                <div>
-                    <strong>Recargar saldo</strong>
-                    <small>SPEI, transferencia o CoDi</small>
-                </div>
-                <i class="fa-solid fa-chevron-right qa-arrow"></i>
-            </a>
+            <div class="stat-card">
+                <span class="stat-icon tint-amber"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <small>Incidencias abiertas</small>
+                <strong>{{ $stats['incidents'] }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon tint-green"><i class="fa-solid fa-sack-dollar"></i></span>
+                <small>Gasto total</small>
+                <strong>${{ number_format($stats['spent'], 2) }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon tint-blue"><i class="fa-solid fa-receipt"></i></span>
+                <small>Ticket promedio</small>
+                <strong>${{ number_format($stats['avg'], 2) }}</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon tint-violet"><i class="fa-solid fa-shield-halved"></i></span>
+                <small>Valor declarado</small>
+                <strong>${{ number_format($stats['declared'], 2) }}</strong>
+            </div>
         </div>
 
         <div class="panel-card">
@@ -142,7 +146,7 @@
         }
         .dash-cta:hover { background: var(--btn-primary-hover); box-shadow: 0 4px 12px rgba(30, 58, 138, .28); }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
         .stat-card {
             background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 20px;
             transition: transform .15s ease, box-shadow .15s ease;
@@ -161,21 +165,22 @@
         .stat-card small { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
         .stat-card strong { font-family: "Sora", system-ui, sans-serif; font-size: 32px; color: var(--ink); line-height: 1; }
 
-        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
         .quick-actions a {
-            background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px;
-            display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink);
+            background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 13px 16px;
+            display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink);
+            font-size: 14.5px; font-weight: 600;
             transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
         }
         .quick-actions a:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .07); border-color: #ddd6fe; }
         .qa-icon {
-            width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+            width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
             background: #f5f3ff; color: var(--violet);
-            display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
         }
-        .quick-actions strong { display: block; font-size: 14.5px; font-weight: 600; }
-        .quick-actions small { color: var(--muted); font-size: 12.5px; }
-        .qa-arrow { margin-left: auto; color: #cbd5e1; font-size: 12px; }
+        .quick-actions a.qa-primary { background: var(--btn-primary); color: #fff; border-color: var(--btn-primary); }
+        .quick-actions a.qa-primary .qa-icon { background: rgba(255, 255, 255, .16); color: #fff; }
+        .quick-actions a.qa-primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
 
         .panel-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
         .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -192,10 +197,10 @@
         .recent-table td { padding: 13px 8px; border-top: 1px solid #eef2ff; font-size: 14px; }
         .status { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f5f3ff; color: #6d28d9; }
 
-        @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } .quick-actions { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .quick-actions { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 768px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .quick-actions { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
             .dash-page .page-title { font-size: 28px; }
         }
     </style>

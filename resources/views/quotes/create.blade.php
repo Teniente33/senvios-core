@@ -623,6 +623,40 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   .results-cards  { grid-template-columns: 1fr 1fr; }
   .quote-metrics  { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ── TIPO DE ENVÍO ── */
+.ship-type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.ship-type .st-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-right: 4px;
+}
+.ship-type .st-opt {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--muted);
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.ship-type .st-opt:hover { border-color: var(--blue-mid); color: var(--blue-mid); }
+.ship-type .st-opt.active { background: var(--blue-zodiac); border-color: var(--blue-zodiac); color: #fff; }
+.ship-type .st-error { color: #dc2626; font-size: 12px; font-weight: 600; display: none; }
+.ship-type.error .st-error { display: inline; }
+
 @media(max-width: 768px) {
   .quote-head, .result-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .location-grid, .package-grid, .quote-metrics { grid-template-columns: 1fr; }
@@ -660,6 +694,14 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   <section class="quote-box">
     <form id="quoteForm" novalidate>
       @csrf
+
+      <div class="ship-type" id="shipTypeWrap">
+        <span class="st-label">Tipo de envío *</span>
+        <button type="button" class="st-opt" data-type="nacional">Nacional</button>
+        <button type="button" class="st-opt" data-type="internacional">Internacional</button>
+        <span class="st-error" id="shipTypeError">Selecciona Nacional o Internacional.</span>
+      </div>
+      <input type="hidden" id="shipment_type" name="shipment_type" value="">
 
       <div class="location-grid">
 
@@ -1150,9 +1192,40 @@ function showResultSections() {
   });
 }
 
+// ── Tipo de envío (obligatorio) ──────────────────────────────────────────
+const shipTypeInput = document.getElementById('shipment_type');
+const shipTypeWrap = document.getElementById('shipTypeWrap');
+const originCountryEl = document.getElementById('origin_country');
+const destinationCountryEl = document.getElementById('destination_country');
+
+function setShipmentType(type) {
+  shipTypeInput.value = type;
+  document.querySelectorAll('.st-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === type);
+  });
+  shipTypeWrap.classList.remove('error');
+
+  if (type === 'nacional') {
+    originCountryEl.value = 'MX';
+    destinationCountryEl.value = 'MX';
+  } else if (type === 'internacional' && originCountryEl.value === destinationCountryEl.value) {
+    destinationCountryEl.value = originCountryEl.value === 'MX' ? 'US' : 'MX';
+  }
+}
+
+document.querySelectorAll('.st-opt').forEach(btn => {
+  btn.addEventListener('click', () => setShipmentType(btn.dataset.type));
+});
+
 // ── Submit del formulario ────────────────────────────────────────────────
 document.getElementById('quoteForm').addEventListener('submit', async function(e) {
   e.preventDefault();
+
+  if (!shipTypeInput.value) {
+    shipTypeWrap.classList.add('error');
+    showToast('Selecciona el tipo de envío', true);
+    return;
+  }
 
   const btn = document.getElementById('btnCotizar');
   btn.disabled = true;

@@ -38,6 +38,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'in_transit' => $shipments()->where('status', 'in_transit')->count(),
             'delivered' => $shipments()->where('status', 'delivered')->count(),
             'quotes' => $user->hasRole('super_admin') ? Quote::count() : Quote::where('user_id', $user->id)->count(),
+            'spent' => (float) $shipments()->sum('service_price'),
+            'avg' => (float) $shipments()->avg('service_price'),
+            'declared' => (float) $shipments()->sum('declared_value'),
+            'incidents' => 0,
         ];
 
         $recentShipments = $shipments()->latest()->take(5)->get();
@@ -87,6 +91,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/tracking', [ShipmentTrackingController::class, 'index'])
         ->name('tracking.index');
+
+    Route::view('/recoleccion', 'recoleccion')->name('pickups.index');
+
+    Route::view('/incidencias', 'incidencias')->name('incidents.index');
 
     Route::post('/tracking/search', [ShipmentTrackingController::class, 'search'])
         ->name('tracking.search');

@@ -14,6 +14,7 @@ class ShipmentQuoteController extends Controller
     public function calculate(Request $request, CarrierManager $manager): JsonResponse
     {
         $data = $request->validate([
+            'shipment_type' => ['required', 'in:nacional,internacional'],
             'origin_country' => ['required', 'string', 'max:2'],
             'origin_zip' => ['required', 'string', 'max:10'],
             'destination_country' => ['required', 'string', 'max:2'],
@@ -23,7 +24,25 @@ class ShipmentQuoteController extends Controller
             'width' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'height' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'declared_value' => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'shipment_type.required' => 'Selecciona el tipo de envío (Nacional o Internacional).',
         ]);
+
+        $sameCountry = strtoupper($data['origin_country']) === strtoupper($data['destination_country']);
+
+        if ($data['shipment_type'] === 'nacional' && ! $sameCountry) {
+            return response()->json([
+                'message' => 'Un envío nacional debe tener el mismo país en origen y destino.',
+                'errors' => ['shipment_type' => ['Un envío nacional debe tener el mismo país en origen y destino.']],
+            ], 422);
+        }
+
+        if ($data['shipment_type'] === 'internacional' && $sameCountry) {
+            return response()->json([
+                'message' => 'Un envío internacional debe tener países distintos en origen y destino.',
+                'errors' => ['shipment_type' => ['Un envío internacional debe tener países distintos en origen y destino.']],
+            ], 422);
+        }
 
         $results = $manager->quote($data);
 
