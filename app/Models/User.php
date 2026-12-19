@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -54,5 +55,20 @@ class User extends Authenticatable
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);
+    }
+
+    public function storeIntegrations(): HasMany
+    {
+        return $this->hasMany(StoreIntegration::class);
+    }
+
+    public function extraCharges(): HasMany
+    {
+        return $this->hasMany(ExtraCharge::class);
+    }
+
+    public function pickups(): HasMany
+    {
+        return $this->hasMany(Pickup::class);
     }
 }

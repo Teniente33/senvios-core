@@ -12,6 +12,10 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 use App\Http\Controllers\StpWebhookController;
+use App\Http\Controllers\ExtraChargeController;
+use App\Http\Controllers\PickupController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WalletRechargeController;
 use App\Models\Quote;
@@ -170,6 +174,34 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/wallet/recharges/{recharge}/simulate', [WalletRechargeController::class, 'simulate'])
         ->name('wallet.recharges.simulate');
+
+    // Integraciones con tiendas en línea
+    Route::post('/wallet/integrations', [StoreIntegrationController::class, 'store'])
+        ->name('wallet.integrations.store');
+    Route::delete('/wallet/integrations/{integration}', [StoreIntegrationController::class, 'destroy'])
+        ->name('wallet.integrations.destroy');
+
+    // Cargos extras
+    Route::post('/wallet/extra-charges', [ExtraChargeController::class, 'store'])
+        ->name('wallet.extra-charges.store');
+    Route::delete('/wallet/extra-charges/{charge}', [ExtraChargeController::class, 'destroy'])
+        ->name('wallet.extra-charges.destroy');
+
+    // Recolecciones
+    Route::post('/wallet/pickups', [PickupController::class, 'store'])
+        ->name('wallet.pickups.store');
+    Route::delete('/wallet/pickups/{pickup}', [PickupController::class, 'destroy'])
+        ->name('wallet.pickups.destroy');
+
+    // Reportes (descarga CSV)
+    Route::get('/wallet/reports/shipments', [ReportController::class, 'shipments'])
+        ->name('wallet.reports.shipments');
+    Route::get('/wallet/reports/recharges', [ReportController::class, 'recharges'])
+        ->name('wallet.reports.recharges');
+    Route::get('/wallet/reports/transactions', [ReportController::class, 'transactions'])
+        ->name('wallet.reports.transactions');
+    Route::get('/wallet/reports/extra-charges', [ReportController::class, 'extraCharges'])
+        ->name('wallet.reports.extra-charges');
 
 });
 

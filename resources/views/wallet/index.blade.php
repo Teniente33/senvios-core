@@ -147,12 +147,25 @@
                             <small>{{ implode(' · ', $store['fields']) }}</small>
                         </div>
                     </div>
+                    @php $conn = $connectedStores[$store['key']] ?? null; @endphp
                     <div class="integration-status">
-                        <span class="pill pending">No conectada</span>
+                        @if ($conn)
+                            <span class="pill credit">Conectada</span>
+                        @else
+                            <span class="pill pending">No conectada</span>
+                        @endif
                     </div>
-                    <button type="button" class="btn-primary integration-connect" data-store="{{ $store['key'] }}" data-store-name="{{ $store['name'] }}" onclick="openIntegration(this)">
-                        Conectar
-                    </button>
+                    @if ($conn)
+                        <form method="POST" action="{{ route('wallet.integrations.destroy', $conn) }}" onsubmit="return confirm('¿Desconectar {{ $store['name'] }}?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-light integration-connect">Desconectar</button>
+                        </form>
+                    @else
+                        <button type="button" class="btn-primary integration-connect" data-store="{{ $store['key'] }}" data-store-name="{{ $store['name'] }}" onclick="openIntegration(this)">
+                            Conectar
+                        </button>
+                    @endif
                 </article>
             @endforeach
         </div>
@@ -172,28 +185,47 @@
                         <th>Monto</th>
                         <th>Estado</th>
                         <th>Fecha</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td colspan="5" class="muted pad">Aún no tienes cargos extras registrados.</td>
-                    </tr>
+                    @forelse ($extraCharges as $charge)
+                        <tr>
+                            <td>{{ $charge->concept }}</td>
+                            <td>{{ $charge->shipment_id ? '#'.$charge->shipment_id : '—' }}</td>
+                            <td>${{ number_format((float) $charge->amount, 2) }}</td>
+                            <td><span class="pill {{ $charge->status }}">{{ $charge->status }}</span></td>
+                            <td>{{ $charge->created_at?->format('d/m/Y H:i') }}</td>
+                            <td>
+                                <form method="POST" action="{{ route('wallet.extra-charges.destroy', $charge) }}" onsubmit="return confirm('¿Eliminar cargo extra?')" style="display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-light">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="muted pad">Aún no tienes cargos extras registrados.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
-        <form class="cm-box" style="margin-top:14px;" onsubmit="return false;">
+        <form class="cm-box" style="margin-top:14px;" method="POST" action="{{ route('wallet.extra-charges.store') }}">
+            @csrf
             <div class="cm-grid-2">
                 <div>
                     <label>Concepto</label>
-                    <input type="text" placeholder="Ej. Seguro adicional">
+                    <input type="text" name="concept" placeholder="Ej. Seguro adicional" required>
                 </div>
                 <div>
                     <label>Monto (MXN)</label>
-                    <input type="number" step="0.01" placeholder="0.00">
+                    <input type="number" name="amount" step="0.01" placeholder="0.00" required>
                 </div>
             </div>
-            <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: guardar cargo extra')">Agregar cargo extra</button>
+            <button type="submit" class="btn-primary" style="margin-top:12px;">Agregar cargo extra</button>
         </form>
     </section>
 
@@ -202,22 +234,23 @@
         <h2 class="section-title">Recolecciones</h2>
         <p class="muted">Agenda la recolección de tus paquetes en tu domicilio.</p>
 
-        <form class="cm-box" onsubmit="return false;">
+        <form class="cm-box" method="POST" action="{{ route('wallet.pickups.store') }}">
+            @csrf
             <div class="cm-grid-2">
                 <div>
                     <label>Fecha de recolección</label>
-                    <input type="date">
+                    <input type="date" name="scheduled_date" required>
                 </div>
                 <div>
                     <label>Hora preferida</label>
-                    <input type="time">
+                    <input type="time" name="preferred_time">
                 </div>
             </div>
             <label>Dirección de recolección</label>
-            <input type="text" placeholder="Calle, número, colonia, ciudad">
+            <input type="text" name="address" placeholder="Calle, número, colonia, ciudad" required>
             <label>Paquetes (cantidad)</label>
-            <input type="number" min="1" value="1">
-            <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: agendar recolección')">Agendar recolección</button>
+            <input type="number" name="packages" min="1" value="1" required>
+            <button type="submit" class="btn-primary" style="margin-top:12px;">Agendar recolección</button>
         </form>
 
         <div class="table-card" style="margin-top:14px;">
@@ -225,15 +258,34 @@
                 <thead>
                     <tr>
                         <th>Fecha</th>
+                        <th>Hora</th>
                         <th>Dirección</th>
                         <th>Paquetes</th>
                         <th>Estado</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td colspan="4" class="muted pad">Aún no tienes recolecciones agendadas.</td>
-                    </tr>
+                    @forelse ($pickups as $pickup)
+                        <tr>
+                            <td>{{ $pickup->scheduled_date?->format('d/m/Y') }}</td>
+                            <td>{{ $pickup->preferred_time ?: '—' }}</td>
+                            <td>{{ $pickup->address }}</td>
+                            <td>{{ $pickup->packages }}</td>
+                            <td><span class="pill {{ $pickup->status }}">{{ $pickup->status }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ route('wallet.pickups.destroy', $pickup) }}" onsubmit="return confirm('¿Cancelar recolección?')" style="display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-light">Cancelar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="muted pad">Aún no tienes recolecciones agendadas.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -245,26 +297,26 @@
         <p class="muted">Descarga reportes de tus envíos, recargas y movimientos.</p>
 
         <div class="reports-grid">
-            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de envíos')">
+            <a href="{{ route('wallet.reports.shipments') }}" class="report-card">
                 <i class="fa-solid fa-truck-fast"></i>
                 <strong>Envíos</strong>
-                <small>Historial de guías y costos</small>
-            </button>
-            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de recargas')">
+                <small>Historial de guías y costos (CSV)</small>
+            </a>
+            <a href="{{ route('wallet.reports.recharges') }}" class="report-card">
                 <i class="fa-solid fa-wallet"></i>
                 <strong>Recargas</strong>
-                <small>Órdenes y métodos de pago</small>
-            </button>
-            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de movimientos')">
+                <small>Órdenes y métodos de pago (CSV)</small>
+            </a>
+            <a href="{{ route('wallet.reports.transactions') }}" class="report-card">
                 <i class="fa-solid fa-list"></i>
                 <strong>Movimientos</strong>
-                <small>Abonos y cargos de saldo</small>
-            </button>
-            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de cargos extras')">
+                <small>Abonos y cargos de saldo (CSV)</small>
+            </a>
+            <a href="{{ route('wallet.reports.extra-charges') }}" class="report-card">
                 <i class="fa-solid fa-receipt"></i>
                 <strong>Cargos extras</strong>
-                <small>Seguros y servicios adicionales</small>
-            </button>
+                <small>Seguros y servicios adicionales (CSV)</small>
+            </a>
         </div>
     </section>
 
@@ -302,7 +354,7 @@
                 <p class="cm-lead" id="integrationLead">Ingresa los datos de tu tienda para conectarla.</p>
                 <form class="cm-box" onsubmit="return false;">
                     <div id="integrationFields"></div>
-                    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: guardar integración')">Guardar conexión</button>
+                    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="saveIntegration()">Guardar conexión</button>
                 </form>
             </div>
         </aside>
@@ -1105,6 +1157,8 @@
                 }
             }
         });
+        const INTEGRATION_STORE_URL = @json(route('wallet.integrations.store'));
+        let currentIntegrationStore = null;
         const integrationFieldsMap = {
             shopify: ['Tienda (URL)', 'Token de acceso (Admin API)'],
             woocommerce: ['URL del sitio', 'Consumer key', 'Consumer secret'],
@@ -1118,6 +1172,7 @@
 
         function openIntegration(btn) {
             const key = btn.getAttribute('data-store');
+            currentIntegrationStore = key;
             const name = btn.getAttribute('data-store-name');
             document.getElementById('integrationTitle').textContent = 'Conectar ' + name;
             document.getElementById('integrationLead').textContent = 'Ingresa los datos de ' + name + ' para conectarla.';
@@ -1152,6 +1207,37 @@
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+        }
+
+        async function saveIntegration() {
+            if (!currentIntegrationStore) return;
+            const container = document.getElementById('integrationFields');
+            const inputs = container.querySelectorAll('input');
+            const credentials = {};
+            const labels = integrationFieldsMap[currentIntegrationStore] || [];
+            inputs.forEach(function (input, idx) {
+                const label = labels[idx] || ('campo_' + idx);
+                credentials[label] = input.value;
+            });
+
+            try {
+                const res = await fetch(INTEGRATION_STORE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                    },
+                    body: JSON.stringify({ store: currentIntegrationStore, credentials: credentials }),
+                });
+                if (!res.ok) {
+                    alert('No se pudo guardar la integración.');
+                    return;
+                }
+                window.location.reload();
+            } catch (e) {
+                alert('Sin conexión. Intenta de nuevo.');
+            }
         }
 
     </script>

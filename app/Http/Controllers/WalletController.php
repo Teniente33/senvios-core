@@ -27,11 +27,19 @@ class WalletController extends Controller
         $recharges = $wallet->recharges()->latest()->take(20)->get();
         $pendingRecharge = $wallet->recharges()->where('status', 'pending')->latest()->first();
 
+        $integrations = $user->storeIntegrations()->latest()->get();
+        $extraCharges = $user->extraCharges()->latest()->take(30)->get();
+        $pickups = $user->pickups()->latest()->take(20)->get();
+
         return view('wallet.index', [
             'wallet' => $wallet,
             'transactions' => $transactions,
             'recharges' => $recharges,
             'pendingRecharge' => $pendingRecharge,
+            'integrations' => $integrations,
+            'connectedStores' => $integrations->keyBy('store'),
+            'extraCharges' => $extraCharges,
+            'pickups' => $pickups,
             'minRecharge' => (float) config('services.stp.min_recharge', 100),
             'maxRecharge' => (float) config('services.stp.max_recharge', 100000),
             'beneficiary' => (string) config('services.stp.beneficiary', 'Shipkraken SAPI DE CV'),
