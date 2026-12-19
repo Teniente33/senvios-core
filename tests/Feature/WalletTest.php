@@ -45,7 +45,7 @@ class WalletTest extends TestCase
 
         $this->actingAs($user)->get('/wallet')
             ->assertOk()
-            ->assertSee('Mi saldo')
+            ->assertSee('Wallet')
             ->assertSee('Recargar saldo')
             ->assertSee('$0.00');
     }

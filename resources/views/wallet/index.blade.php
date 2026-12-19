@@ -7,7 +7,7 @@
         <div class="head-row">
             <div>
                 <span class="section-kicker">// CARTERA</span>
-                <h1 class="page-title">Mi saldo</h1>
+                <h1 class="page-title">Wallet</h1>
             </div>
         </div>
 
@@ -115,6 +115,197 @@
             @endif
         </div>
 
+    </div>
+
+    {{-- ══════════ INTEGRACIONES Y TIENDAS EN LÍNEA ══════════ --}}
+    <section class="wallet-section" id="integraciones">
+        <h2 class="section-title">Integraciones y tiendas en línea</h2>
+        <p class="muted">Conecta tu tienda para generar envíos automáticamente. Cada plataforma pide datos distintos.</p>
+
+        <div class="integrations-grid">
+            @php
+                $stores = [
+                    ['key' => 'shopify', 'name' => 'Shopify', 'icon' => 'fa-shop', 'color' => '#96bf48', 'fields' => ['Tienda (URL)', 'Token de acceso (Admin API)']],
+                    ['key' => 'woocommerce', 'name' => 'WooCommerce', 'icon' => 'fa-wordpress', 'color' => '#7f54b3', 'fields' => ['URL del sitio', 'Consumer key', 'Consumer secret']],
+                    ['key' => 'tiendatube', 'name' => 'Tiendatube', 'icon' => 'fa-store', 'color' => '#0ea5e9', 'fields' => ['ID de tienda', 'API key']],
+                    ['key' => 'wix', 'name' => 'Wix', 'icon' => 'fa-globe', 'color' => '#0c6eef', 'fields' => ['Site ID', 'API key']],
+                    ['key' => 'prestashop', 'name' => 'PrestaShop', 'icon' => 'fa-bag-shopping', 'color' => '#df0067', 'fields' => ['URL de la tienda', 'API key (webservice)']],
+                    ['key' => 'mercadolibre', 'name' => 'Mercado Libre', 'icon' => 'fa-handshake', 'color' => '#ffe600', 'fields' => ['Client ID', 'Client secret', 'Código de autorización']],
+                    ['key' => 'temu', 'name' => 'Temu', 'icon' => 'fa-box', 'color' => '#fb7299', 'fields' => ['App key', 'App secret']],
+                    ['key' => 'walmart', 'name' => 'Walmart', 'icon' => 'fa-building', 'color' => '#0071ce', 'fields' => ['Client ID', 'Client secret', 'Tipo de canal']],
+                ];
+            @endphp
+
+            @foreach ($stores as $store)
+                <article class="integration-card">
+                    <div class="integration-head">
+                        <span class="integration-logo" style="background: {{ $store['color'] }}22; color: {{ $store['color'] }};">
+                            <i class="fa-solid {{ $store['icon'] }}"></i>
+                        </span>
+                        <div>
+                            <strong>{{ $store['name'] }}</strong>
+                            <small>{{ implode(' · ', $store['fields']) }}</small>
+                        </div>
+                    </div>
+                    <div class="integration-status">
+                        <span class="pill pending">No conectada</span>
+                    </div>
+                    <button type="button" class="btn-primary integration-connect" data-store="{{ $store['key'] }}" data-store-name="{{ $store['name'] }}" onclick="openIntegration(this)">
+                        Conectar
+                    </button>
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- ══════════ CARGOS EXTRAS ══════════ --}}
+    <section class="wallet-section" id="cargos-extras">
+        <h2 class="section-title">Cargos extras</h2>
+        <p class="muted">Cargos adicionales a tus envíos: seguro, empaque, recolección especial, etc.</p>
+
+        <div class="table-card">
+            <table class="wallet-table">
+                <thead>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Envío</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="muted pad">Aún no tienes cargos extras registrados.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <form class="cm-box" style="margin-top:14px;" onsubmit="return false;">
+            <div class="cm-grid-2">
+                <div>
+                    <label>Concepto</label>
+                    <input type="text" placeholder="Ej. Seguro adicional">
+                </div>
+                <div>
+                    <label>Monto (MXN)</label>
+                    <input type="number" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+            <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: guardar cargo extra')">Agregar cargo extra</button>
+        </form>
+    </section>
+
+    {{-- ══════════ RECOLECCIONES ══════════ --}}
+    <section class="wallet-section" id="recolecciones">
+        <h2 class="section-title">Recolecciones</h2>
+        <p class="muted">Agenda la recolección de tus paquetes en tu domicilio.</p>
+
+        <form class="cm-box" onsubmit="return false;">
+            <div class="cm-grid-2">
+                <div>
+                    <label>Fecha de recolección</label>
+                    <input type="date">
+                </div>
+                <div>
+                    <label>Hora preferida</label>
+                    <input type="time">
+                </div>
+            </div>
+            <label>Dirección de recolección</label>
+            <input type="text" placeholder="Calle, número, colonia, ciudad">
+            <label>Paquetes (cantidad)</label>
+            <input type="number" min="1" value="1">
+            <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: agendar recolección')">Agendar recolección</button>
+        </form>
+
+        <div class="table-card" style="margin-top:14px;">
+            <table class="wallet-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Dirección</th>
+                        <th>Paquetes</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="muted pad">Aún no tienes recolecciones agendadas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {{-- ══════════ REPORTES ══════════ --}}
+    <section class="wallet-section" id="reportes">
+        <h2 class="section-title">Reportes</h2>
+        <p class="muted">Descarga reportes de tus envíos, recargas y movimientos.</p>
+
+        <div class="reports-grid">
+            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de envíos')">
+                <i class="fa-solid fa-truck-fast"></i>
+                <strong>Envíos</strong>
+                <small>Historial de guías y costos</small>
+            </button>
+            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de recargas')">
+                <i class="fa-solid fa-wallet"></i>
+                <strong>Recargas</strong>
+                <small>Órdenes y métodos de pago</small>
+            </button>
+            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de movimientos')">
+                <i class="fa-solid fa-list"></i>
+                <strong>Movimientos</strong>
+                <small>Abonos y cargos de saldo</small>
+            </button>
+            <button type="button" class="report-card" onclick="alert('Próximamente: reporte de cargos extras')">
+                <i class="fa-solid fa-receipt"></i>
+                <strong>Cargos extras</strong>
+                <small>Seguros y servicios adicionales</small>
+            </button>
+        </div>
+    </section>
+
+    {{-- ══════════ AVISOS ══════════ --}}
+    <section class="wallet-section" id="avisos">
+        <h2 class="section-title">Avisos</h2>
+        <p class="muted">Notificaciones y avisos de tu cuenta.</p>
+
+        <div class="avisos-list">
+            <div class="aviso-item aviso-info">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>Bienvenido a tu cartera</strong>
+                    <p>Recarga saldo para crear tus envíos. Sin suscripciones.</p>
+                </div>
+            </div>
+            <div class="aviso-item aviso-warn">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Depósitos STP</strong>
+                    <p>En quincena los depósitos SPEI pueden tardar más de lo habitual.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ══════════ MODAL INTEGRACIÓN ══════════ --}}
+    <div class="credits-overlay" id="integrationOverlay" aria-hidden="true">
+        <aside class="credits-drawer" role="dialog" aria-modal="true" aria-labelledby="integrationTitle">
+            <div class="cm-head">
+                <h2 id="integrationTitle">Conectar tienda</h2>
+                <button type="button" class="cm-close" onclick="closeIntegration()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="cm-body">
+                <p class="cm-lead" id="integrationLead">Ingresa los datos de tu tienda para conectarla.</p>
+                <form class="cm-box" onsubmit="return false;">
+                    <div id="integrationFields"></div>
+                    <button type="button" class="btn-primary" style="margin-top:12px;" onclick="alert('Próximamente: guardar integración')">Guardar conexión</button>
+                </form>
+            </div>
+        </aside>
     </div>
 
     {{-- ══════════ VENTANA "AGREGAR CRÉDITOS" ══════════ --}}
@@ -622,6 +813,28 @@
         .oxxo-result-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
         .oxxo-ref { font-size: 22px; font-weight: 800; text-align: center; letter-spacing: 1px; color: #0f172a; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; margin-bottom: 12px; word-break: break-all; }
 
+        .wallet-section { margin-top: 28px; }
+        .integrations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 14px; }
+        .integration-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .integration-head { display: flex; align-items: center; gap: 12px; }
+        .integration-logo { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .integration-head strong { display: block; font-size: 14px; color: #0f172a; }
+        .integration-head small { color: #64748b; font-size: 11.5px; line-height: 1.4; }
+        .integration-status { margin-top: -4px; }
+        .integration-connect { width: 100%; }
+        .reports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+        .report-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit; }
+        .report-card i { font-size: 22px; color: #2563eb; }
+        .report-card strong { font-size: 14px; color: #0f172a; }
+        .report-card small { color: #64748b; font-size: 12px; }
+        .report-card:hover { border-color: #bfdbfe; box-shadow: 0 4px 14px rgba(37, 99, 235, .12); }
+        .avisos-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+        .aviso-item { display: flex; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; }
+        .aviso-item i { font-size: 18px; margin-top: 2px; }
+        .aviso-item strong { display: block; font-size: 13.5px; color: #0f172a; margin-bottom: 4px; }
+        .aviso-item p { margin: 0; font-size: 12.5px; color: #475569; line-height: 1.5; }
+        .aviso-info i { color: #2563eb; }
+        .aviso-warn i { color: #d97706; }
         .toast { position: fixed; bottom: 24px; right: 24px; z-index: 120; background: #1e1b4b; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
         .toast.show { opacity: 1; }
 
@@ -892,5 +1105,54 @@
                 }
             }
         });
+        const integrationFieldsMap = {
+            shopify: ['Tienda (URL)', 'Token de acceso (Admin API)'],
+            woocommerce: ['URL del sitio', 'Consumer key', 'Consumer secret'],
+            tiendatube: ['ID de tienda', 'API key'],
+            wix: ['Site ID', 'API key'],
+            prestashop: ['URL de la tienda', 'API key (webservice)'],
+            mercadolibre: ['Client ID', 'Client secret', 'Código de autorización'],
+            temu: ['App key', 'App secret'],
+            walmart: ['Client ID', 'Client secret', 'Tipo de canal'],
+        };
+
+        function openIntegration(btn) {
+            const key = btn.getAttribute('data-store');
+            const name = btn.getAttribute('data-store-name');
+            document.getElementById('integrationTitle').textContent = 'Conectar ' + name;
+            document.getElementById('integrationLead').textContent = 'Ingresa los datos de ' + name + ' para conectarla.';
+            const fields = integrationFieldsMap[key] || [];
+            const container = document.getElementById('integrationFields');
+            container.innerHTML = '';
+            fields.forEach(function (label) {
+                const wrap = document.createElement('div');
+                wrap.style.marginBottom = '10px';
+                const l = document.createElement('label');
+                l.textContent = label;
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = label;
+                input.style.width = '100%';
+                input.style.height = '42px';
+                input.style.borderRadius = '10px';
+                input.style.border = '1px solid #dfe3ee';
+                input.style.padding = '0 12px';
+                wrap.appendChild(l);
+                wrap.appendChild(input);
+                container.appendChild(wrap);
+            });
+            const overlay = document.getElementById('integrationOverlay');
+            overlay.classList.add('show');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeIntegration() {
+            const overlay = document.getElementById('integrationOverlay');
+            overlay.classList.remove('show');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
     </script>
 @endpush

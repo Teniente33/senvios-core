@@ -77,8 +77,8 @@
 
                 <nav class="up-links" role="none">
                     <a href="{{ route('wallet.index') }}" class="up-link-item" role="menuitem">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Cupones</span>
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Wallet</span>
                     </a>
                     <a href="{{ route('profile.edit') }}" class="up-link-item" role="menuitem">
                         <i class="fa-regular fa-circle-user"></i>

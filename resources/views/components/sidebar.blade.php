@@ -61,9 +61,9 @@
                 <span>Cuenta</span>
             </div>
 
-            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->is('wallet') ? 'active' : '' }}" title="Mi saldo">
+            <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->is('wallet') ? 'active' : '' }}" title="Wallet">
                 <i class="fa-solid fa-money-bill-wave"></i>
-                <span>Mi saldo</span>
+                <span>Wallet</span>
             </a>
 
             <a href="{{ route('wallet.index', [], false) }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
