@@ -27,6 +27,8 @@ class Shipment extends Model
         'sender_postal_code',
         'sender_country',
         'sender_references',
+        'sender_rfc',
+        'sender_additional_info',
 
         'receiver_name',
         'receiver_company',
@@ -41,13 +43,17 @@ class Shipment extends Model
         'receiver_postal_code',
         'receiver_country',
         'receiver_references',
+        'receiver_rfc',
+        'receiver_additional_info',
 
         'package_type',
+        'package_content',
         'weight',
         'length',
         'width',
         'height',
         'declared_value',
+        'insured',
 
         'service_name',
         'service_price',

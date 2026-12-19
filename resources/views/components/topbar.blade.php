@@ -6,7 +6,7 @@
 <header class="topbar-vuela">
 
     <div class="top-left">
-        <button type="button" class="top-icon-btn" title="Menú" aria-label="Abrir menú"
+        <button type="button" class="top-icon-btn menu-toggle" title="Menú" aria-label="Abrir menú"
                 onclick="document.body.classList.toggle('sidebar-open')">
             <i class="fa-solid fa-bars"></i>
         </button>
@@ -90,6 +90,10 @@
     }
 
     .top-icon-btn:hover { background: var(--lilac); color: var(--violet); }
+
+    @media (min-width: 993px) {
+        .topbar-vuela .menu-toggle { display: none; }
+    }
 
     .brand-pill {
         display: inline-flex;

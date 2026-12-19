@@ -6,6 +6,9 @@ use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\Shipments\StoreShipmentRequest;
 use App\Models\Quote;
 use App\Models\Shipment;
+use App\Models\User;
+use App\Models\UserAddress;
+use App\Models\UserPackage;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,9 +29,17 @@ class ShipmentController extends Controller
         return view('shipments.index', compact('shipments'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('shipments.create');
+        $user = $request->user();
+
+        $addresses = UserAddress::where('user_id', $user->id)->latest()->get();
+        $packages = UserPackage::where('user_id', $user->id)->latest()->get();
+
+        $senderAddresses = $addresses->where('type', 'sender')->values();
+        $receiverAddresses = $addresses->where('type', 'receiver')->values();
+
+        return view('shipments.create', compact('senderAddresses', 'receiverAddresses', 'packages'));
     }
 
     public function store(StoreShipmentRequest $request, WalletService $wallets)
@@ -63,17 +74,25 @@ class ShipmentController extends Controller
         $data['quote_id'] = $quote->id;
         $data['service_name'] = $chosen['carrier'].' - '.$chosen['service'];
         $data['service_price'] = (float) $chosen['price'];
+        $data['insured'] = $request->boolean('insured');
 
         unset($data['quote_number'], $data['service_carrier']);
 
         $data['tracking_number'] = $this->generateTrackingNumber();
         $data['status'] = 'pending';
 
-        $price = (float) $data['service_price'];
+        $controlFields = [
+            'save_sender', 'update_sender', 'sender_address_id',
+            'save_receiver', 'update_receiver', 'receiver_address_id',
+            'save_package', 'update_package', 'package_id',
+        ];
+
+        $shipmentData = collect($data)->except($controlFields)->all();
+        $price = (float) $shipmentData['service_price'];
 
         try {
-            $shipment = DB::transaction(function () use ($data, $price, $request, $wallets) {
-                $shipment = Shipment::create($data);
+            $shipment = DB::transaction(function () use ($shipmentData, $price, $data, $request, $wallets, $user) {
+                $shipment = Shipment::create($shipmentData);
 
                 $shipment->events()->create([
                     'status' => 'pending',
@@ -90,6 +109,18 @@ class ShipmentController extends Controller
                         ['shipment_id' => $shipment->id, 'tracking_number' => $shipment->tracking_number],
                         $shipment->id
                     );
+                }
+
+                if (($data['save_sender'] ?? false) || ($data['update_sender'] ?? false)) {
+                    $this->saveAddress($user, 'sender', $shipmentData, (bool) ($data['update_sender'] ?? false), $data['sender_address_id'] ?? null);
+                }
+
+                if (($data['save_receiver'] ?? false) || ($data['update_receiver'] ?? false)) {
+                    $this->saveAddress($user, 'receiver', $shipmentData, (bool) ($data['update_receiver'] ?? false), $data['receiver_address_id'] ?? null);
+                }
+
+                if (($data['save_package'] ?? false) || ($data['update_package'] ?? false)) {
+                    $this->savePackage($user, $shipmentData, (bool) ($data['update_package'] ?? false), $data['package_id'] ?? null);
                 }
 
                 return $shipment;
@@ -112,6 +143,98 @@ class ShipmentController extends Controller
         $shipment->load('events');
 
         return view('shipments.show', compact('shipment'));
+    }
+
+    /**
+     * Guarda o actualiza una dirección del usuario (remitente o destinatario).
+     */
+    protected function saveAddress(User $user, string $type, array $data, bool $update, $addressId): void
+    {
+        $attributes = [
+            'type' => $type,
+            'name' => (string) ($data["{$type}_name"] ?? ''),
+            'company' => $data["{$type}_company"] ?? null,
+            'phone' => $data["{$type}_phone"] ?? null,
+            'email' => $data["{$type}_email"] ?? null,
+            'rfc' => $data["{$type}_rfc"] ?? null,
+            'delivery_type' => $data["{$type}_delivery_type"] ?? 'domicilio',
+            'country' => $data["{$type}_country"] ?? 'MX',
+            'address' => $data["{$type}_address"] ?? null,
+            'interior' => $data["{$type}_interior"] ?? null,
+            'postal_code' => $data["{$type}_postal_code"] ?? null,
+            'colony' => $data["{$type}_colony"] ?? null,
+            'city' => $data["{$type}_city"] ?? null,
+            'state' => $data["{$type}_state"] ?? null,
+            'references' => $data["{$type}_references"] ?? null,
+            'additional_info' => $data["{$type}_additional_info"] ?? null,
+        ];
+
+        if ($update && $addressId) {
+            $address = UserAddress::where('user_id', $user->id)
+                ->where('type', $type)
+                ->find($addressId);
+
+            if ($address) {
+                $address->update($attributes);
+
+                return;
+            }
+        }
+
+        $existing = UserAddress::where('user_id', $user->id)
+            ->where('type', $type)
+            ->where('name', $attributes['name'])
+            ->where('postal_code', $attributes['postal_code'])
+            ->where('address', $attributes['address'])
+            ->first();
+
+        if ($existing) {
+            $existing->update($attributes);
+
+            return;
+        }
+
+        UserAddress::create($attributes + ['user_id' => $user->id]);
+    }
+
+    /**
+     * Guarda o actualiza un paquete frecuente del usuario.
+     */
+    protected function savePackage(User $user, array $data, bool $update, $packageId): void
+    {
+        $name = trim((string) ($data['package_content'] ?? '')) ?: 'Paquete';
+
+        $attributes = [
+            'name' => Str::limit($name, 120, ''),
+            'package_type' => $data['package_type'] ?? null,
+            'content' => $data['package_content'] ?? null,
+            'weight' => $data['weight'] ?? null,
+            'length' => $data['length'] ?? null,
+            'width' => $data['width'] ?? null,
+            'height' => $data['height'] ?? null,
+        ];
+
+        if ($update && $packageId) {
+            $package = UserPackage::where('user_id', $user->id)->find($packageId);
+
+            if ($package) {
+                $package->update($attributes);
+
+                return;
+            }
+        }
+
+        $existing = UserPackage::where('user_id', $user->id)
+            ->where('name', $attributes['name'])
+            ->first();
+
+        if ($existing) {
+            $existing->update($attributes);
+
+            return;
+        }
+
+        UserPackage::create($attributes + ['user_id' => $user->id]);
     }
 
     /**
