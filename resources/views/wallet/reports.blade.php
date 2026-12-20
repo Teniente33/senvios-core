@@ -4,7 +4,7 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
+        <div class="wallet-hero" style="background:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#a78bfa 100%);">
             <div class="wallet-hero-text">
                 <span class="section-kicker">// REPORTES</span>
                 <h1 class="page-title">Reportes</h1>
@@ -17,9 +17,19 @@
         @endif
 
         <div class="reports-grid">
+            @php
+                $reportIcons = [
+                    'shipments' => ['fa-truck-fast', '#2563eb'],
+                    'recharges' => ['fa-wallet', '#059669'],
+                    'transactions' => ['fa-list-ul', '#7c3aed'],
+                    'extra-charges' => ['fa-receipt', '#d97706'],
+                    'pickups' => ['fa-truck-pickup', '#0d9488'],
+                    'incidents' => ['fa-triangle-exclamation', '#dc2626'],
+                ];
+            @endphp
             @foreach ($reportTypes as $key => $label)
                 <a href="{{ route('wallet.reports', ['report' => $key]) }}" class="report-card {{ $reportType === $key ? 'active' : '' }}">
-                    <i class="fa-solid fa-file-lines"></i>
+                    <i class="fa-solid {{ $reportIcons[$key][0] ?? 'fa-file-lines' }}" style="color:{{ $reportIcons[$key][1] ?? '#2563eb' }};"></i>
                     <strong>{{ $label }}</strong>
                     <small>Ver y descargar</small>
                 </a>
@@ -29,10 +39,10 @@
         <div class="table-card" style="margin-top:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px;">
                 <h2 class="section-title" style="margin:0;">{{ $reportLabel }}</h2>
-                <div style="display:flex; gap:8px;">
-                    <a href="{{ route('wallet.reports.export', ['type' => $reportType, 'format' => 'excel']) }}" class="btn-mini">Descargar Excel</a>
-                    <a href="{{ route('wallet.reports.export', ['type' => $reportType, 'format' => 'pdf']) }}" class="btn-mini">Descargar PDF</a>
-                    <a href="{{ route($csvRoute) }}" class="btn-mini" style="background:#64748b;">CSV</a>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="{{ route('wallet.reports.export', ['type' => $reportType, 'format' => 'excel']) }}" class="btn-excel"><i class="fa-solid fa-file-excel"></i> Excel</a>
+                    <a href="{{ route('wallet.reports.export', ['type' => $reportType, 'format' => 'pdf']) }}" class="btn-pdf"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+                    <a href="{{ route($csvRoute) }}" class="btn-csv"><i class="fa-solid fa-file-csv"></i> CSV</a>
                 </div>
             </div>
             <table class="wallet-table">

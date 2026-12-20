@@ -196,6 +196,15 @@
         .toast { position: fixed; bottom: 24px; right: 24px; z-index: 120; background: #1e1b4b; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
         .toast.show { opacity: 1; }
 
+        .btn-excel, .btn-pdf, .btn-csv { display: inline-flex; align-items: center; gap: 6px; color: #fff; border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; transition: filter .15s ease, transform .1s ease; }
+        .btn-excel { background: linear-gradient(135deg,#16a34a,#22c55e); box-shadow: 0 4px 12px rgba(22,163,74,.25); }
+        .btn-pdf { background: linear-gradient(135deg,#dc2626,#f87171); box-shadow: 0 4px 12px rgba(220,38,38,.25); }
+        .btn-csv { background: linear-gradient(135deg,#475569,#94a3b8); box-shadow: 0 4px 12px rgba(71,85,105,.25); }
+        .btn-excel:hover, .btn-pdf:hover, .btn-csv:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .report-card.active { border-color: #7c3aed; box-shadow: 0 4px 14px rgba(124,58,237,.18); }
+        .report-card i { transition: transform .15s ease; }
+        .report-card:hover i { transform: scale(1.12); }
+
         @media (max-width: 900px) { .cards-grid { grid-template-columns: 1fr; } .page-title { font-size: 32px; } }
         @media (max-width: 480px) { .cm-body { padding: 6px 16px 22px; } .cm-head { padding: 16px 16px 10px; } .methods-grid { gap: 10px 8px; } }
     </style>

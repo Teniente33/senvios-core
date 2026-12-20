@@ -4,7 +4,7 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
+        <div class="wallet-hero" style="background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 50%,#6366f1 100%);">
             <div class="wallet-hero-text">
                 <span class="section-kicker">// CARTERA DIGITAL</span>
                 <h1 class="page-title">Wallet</h1>
