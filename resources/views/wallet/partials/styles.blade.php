@@ -3,7 +3,7 @@
         .wallet-page { max-width: 1200px; }
         .wallet-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: transparent; color: inherit; border-radius: 0; padding: 8px 0 18px; margin-bottom: 12px; box-shadow: none; border-bottom: 1px solid #e2e8f0; }
         .wallet-hero-text .section-kicker { color: #7c3aed; }
-        .wallet-hero .page-title { font-size: 46px; font-weight: 900; color: #111827; transition: transform .18s ease; display: inline-block; }
+        .wallet-hero .page-title { font-size: 34px; font-weight: 900; color: #111827; transition: transform .18s ease; display: inline-block; }
         .wallet-hero .page-title:hover { transform: translateY(-3px); }
         .wallet-hero-text { flex: 1; min-width: 240px; }
         .wallet-hero-text .section-kicker { color: #7c3aed; }
@@ -27,8 +27,16 @@
         .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
         .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
         .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; box-shadow: 0 8px 24px rgba(15,23,42,.06); transition: box-shadow .18s ease, transform .18s ease; }
-        .card:hover { box-shadow: 0 14px 34px rgba(15,23,42,.10); transform: translateY(-1px); }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; box-shadow: 0 6px 18px rgba(15,23,42,.05); transition: box-shadow .18s ease, transform .18s ease; }
+        .card:hover { box-shadow: 0 10px 26px rgba(15,23,42,.08); transform: translateY(-1px); }
+        .card label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
+        .card label:first-child { margin-top: 0; }
+        .card input, .card select, .card textarea {
+            width: 100%; height: 40px; border-radius: 10px; border: 1px solid #dfe3ee;
+            padding: 0 12px; background: #fff; color: #0f172a; font-size: 13.5px; font-family: inherit;
+        }
+        .card textarea { height: auto; padding: 10px 12px; }
+        .card input::placeholder { color: #94a3b8; }
         .card h3 { margin: 0 0 10px; color: #1e1b4b; }
         .balance-card { background: linear-gradient(135deg, #0f1f4b, #1d4ed8); color: #fff; border: none; }
         .balance-card h3 { color: #cbd5f5; }
@@ -38,7 +46,7 @@
         .balance-card .muted { color: #cbd5f5; }
         .muted { color: #64748b; font-size: 14px; margin: 4px 0; }
         .pad { padding: 18px; }
-        .section-title { font-size: 20px; color: #1e1b4b; margin: 26px 0 12px; }
+        .section-title { font-size: 17px; color: #1e1b4b; margin: 16px 0 10px; }
         .btn-primary { display: inline-block; background: #1e1b4b; color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px; overflow-x: auto; }
         .wallet-table { width: 100%; border-collapse: collapse; }
