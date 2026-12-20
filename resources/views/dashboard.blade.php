@@ -86,7 +86,7 @@
 
         <div class="panel-card">
             <div class="panel-head">
-                <h2>Envíos recientes</h2>
+                <h2><i class="fa-solid fa-clock-rotate-left" style="margin-right:8px; color:var(--violet);"></i> Envíos recientes</h2>
                 @if (! $recentShipments->isEmpty())
                     <a href="{{ route('shipments.index') }}" class="panel-link">Ver todos</a>
                 @endif
@@ -135,7 +135,8 @@
         .dash-page { max-width: 1280px; }
         .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 24px; flex-wrap: wrap; }
         .section-kicker { color: var(--violet); font-size: 11.5px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
-        .dash-page .page-title { font-size: 38px; font-weight: 800; color: var(--ink); margin: 6px 0 6px; letter-spacing: -.8px; }
+        .dash-page .page-title { font-size: 38px; font-weight: 800; color: #111827; margin: 6px 0 6px; letter-spacing: -.8px; transition: transform .18s ease; display: inline-block; }
+        .dash-page .page-title:hover { transform: translateY(-3px); }
         .page-sub { color: var(--muted); margin: 0; font-size: 15px; }
         .dash-cta {
             display: inline-flex; align-items: center; gap: 8px;
@@ -153,9 +154,10 @@
         }
         .stat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .07); }
         .stat-icon {
-            width: 42px; height: 42px; border-radius: 12px;
+            width: 52px; height: 52px; border-radius: 16px;
             display: inline-flex; align-items: center; justify-content: center;
-            font-size: 16px; margin-bottom: 14px;
+            font-size: 20px; margin-bottom: 14px;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, .08);
         }
         .tint-violet { background: #f1f0ff; color: #7c3aed; }
         .tint-blue   { background: #eff6ff; color: #2563eb; }
@@ -174,9 +176,10 @@
         }
         .quick-actions a:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .07); border-color: #ddd6fe; }
         .qa-icon {
-            width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+            width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
             background: #f5f3ff; color: var(--violet);
-            display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+            box-shadow: 0 4px 10px rgba(124, 58, 237, .12);
         }
         .quick-actions a.qa-primary { background: var(--btn-primary); color: #fff; border-color: var(--btn-primary); }
         .quick-actions a.qa-primary .qa-icon { background: rgba(255, 255, 255, .16); color: #fff; }
