@@ -17,22 +17,71 @@
             </a>
         </div>
 
-        <div class="quick-actions">
-            <a href="{{ route('quotes.create') }}" class="qa-primary">
-                <span class="qa-icon"><i class="fa-solid fa-calculator"></i></span>
-                <strong>Cotizar</strong>
+        <div class="magnet-grid">
+            <a href="{{ route('quotes.create') }}" class="magnet-card">
+                <span class="magnet-icon tint-violet"><i class="fa-solid fa-calculator"></i></span>
+                <strong>Cotizaciones</strong>
+                <small>Crear y guardar cotizaciones</small>
             </a>
-            <a href="{{ route('tracking.index') }}">
-                <span class="qa-icon"><i class="fa-solid fa-magnifying-glass-location"></i></span>
+            <a href="{{ route('shipments.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-blue"><i class="fa-solid fa-box"></i></span>
+                <strong>Envíos</strong>
+                <small>Ver y gestionar envíos</small>
+            </a>
+            <a href="{{ route('tracking.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-green"><i class="fa-solid fa-magnifying-glass-location"></i></span>
                 <strong>Rastreo</strong>
+                <small>Seguir guías en tiempo real</small>
             </a>
-            <a href="{{ route('pickups.index') }}">
-                <span class="qa-icon"><i class="fa-solid fa-truck-ramp-box"></i></span>
-                <strong>Recolección</strong>
+            <a href="{{ route('wallet.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-amber"><i class="fa-solid fa-wallet"></i></span>
+                <strong>Wallet</strong>
+                <small>Saldo, recargas y movimientos</small>
             </a>
-            <a href="{{ route('incidents.index') }}">
-                <span class="qa-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <a href="{{ route('wallet.pickups') }}" class="magnet-card">
+                <span class="magnet-icon tint-pink"><i class="fa-solid fa-truck-ramp-box"></i></span>
+                <strong>Recolecciones</strong>
+                <small>Programar recolecciones</small>
+            </a>
+            <a href="{{ route('wallet.extra-charges') }}" class="magnet-card">
+                <span class="magnet-icon tint-violet"><i class="fa-solid fa-receipt"></i></span>
+                <strong>Cargos extra</strong>
+                <small>Costos adicionales</small>
+            </a>
+            <a href="{{ route('wallet.integrations') }}" class="magnet-card">
+                <span class="magnet-icon tint-blue"><i class="fa-solid fa-store"></i></span>
+                <strong>Integraciones</strong>
+                <small>Tiendas conectadas</small>
+            </a>
+            <a href="{{ route('incidents.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-amber"><i class="fa-solid fa-triangle-exclamation"></i></span>
                 <strong>Incidencias</strong>
+                <small>Reportar y dar seguimiento</small>
+            </a>
+            <a href="{{ route('wallet.reports') }}" class="magnet-card">
+                <span class="magnet-icon tint-green"><i class="fa-solid fa-chart-line"></i></span>
+                <strong>Reportes</strong>
+                <small>KPIs y descargas</small>
+            </a>
+            <a href="{{ route('wallet.notices') }}" class="magnet-card">
+                <span class="magnet-icon tint-pink"><i class="fa-solid fa-bell"></i></span>
+                <strong>Avisos</strong>
+                <small>Notificaciones del sistema</small>
+            </a>
+            <a href="{{ route('account.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-blue"><i class="fa-solid fa-user-gear"></i></span>
+                <strong>Cuenta</strong>
+                <small>Perfil y seguridad</small>
+            </a>
+            <a href="{{ route('team.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-violet"><i class="fa-solid fa-users"></i></span>
+                <strong>Mi equipo</strong>
+                <small>Colaboradores</small>
+            </a>
+            <a href="{{ route('brand.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-green"><i class="fa-solid fa-palette"></i></span>
+                <strong>Mi marca</strong>
+                <small>Personalización</small>
             </a>
         </div>
 
@@ -201,9 +250,33 @@
         .status { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f5f3ff; color: #6d28d9; }
 
         @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .quick-actions { grid-template-columns: repeat(2, 1fr); } }
+        .magnet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+        .magnet-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+            text-decoration: none; color: var(--ink);
+            display: flex; flex-direction: column; gap: 6px;
+            transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease;
+            box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.04);
+        }
+        .magnet-card:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 18px 40px rgba(15,23,42,.12);
+            border-color: #ddd6fe;
+        }
+        .magnet-icon {
+            width: 44px; height: 44px; border-radius: 14px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 18px; margin-bottom: 4px;
+            box-shadow: 0 4px 10px rgba(15,23,42,.08);
+        }
+        .magnet-card strong { font-size: 15px; font-weight: 700; }
+        .magnet-card small { color: var(--muted); font-size: 12.5px; }
+
+        @media (max-width: 1024px) { .magnet-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 768px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .quick-actions { grid-template-columns: repeat(2, 1fr); }
+            .magnet-grid { grid-template-columns: repeat(2, 1fr); }
             .dash-page .page-title { font-size: 28px; }
         }
     </style>
