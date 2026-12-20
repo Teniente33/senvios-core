@@ -13,6 +13,7 @@ use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 use App\Http\Controllers\StpWebhookController;
 use App\Http\Controllers\ExtraChargeController;
+use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\PickupController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StoreIntegrationController;
@@ -112,7 +113,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::view('/recoleccion', 'recoleccion')->name('pickups.index');
 
-    Route::view('/incidencias', 'incidencias')->name('incidents.index');
+    Route::get('/incidencias', [IncidentController::class, 'index'])->name('incidents.index');
+    Route::post('/incidencias', [IncidentController::class, 'store'])->name('incidents.store');
 
     Route::post('/tracking/search', [ShipmentTrackingController::class, 'search'])
         ->name('tracking.search');
@@ -165,7 +167,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/wallet/integraciones', [WalletController::class, 'integrations'])->name('wallet.integrations');
     Route::get('/wallet/cargos-extras', [WalletController::class, 'extraCharges'])->name('wallet.extra-charges');
     Route::get('/wallet/recolecciones', [WalletController::class, 'pickups'])->name('wallet.pickups');
-    Route::get('/wallet/reportes', [WalletController::class, 'reports'])->name('wallet.reports');
+    Route::get('/wallet/reportes', [ReportController::class, 'index'])->name('wallet.reports');
     Route::get('/wallet/avisos', [WalletController::class, 'notices'])->name('wallet.notices');
 
     Route::post('/wallet/recharges', [WalletRechargeController::class, 'store'])
@@ -207,6 +209,12 @@ Route::middleware('auth')->group(function () {
         ->name('wallet.reports.transactions');
     Route::get('/wallet/reports/extra-charges', [ReportController::class, 'extraCharges'])
         ->name('wallet.reports.extra-charges');
+    Route::get('/wallet/reports/pickups', [ReportController::class, 'pickups'])
+        ->name('wallet.reports.pickups');
+    Route::get('/wallet/reports/incidents', [ReportController::class, 'incidents'])
+        ->name('wallet.reports.incidents');
+    Route::get('/wallet/reports/export/{type}/{format}', [ReportController::class, 'export'])
+        ->name('wallet.reports.export');
 
 });
 

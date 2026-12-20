@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Shipment;
 use App\Services\Payments\StpGateway;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
@@ -82,9 +83,11 @@ class WalletController extends Controller
     {
         $user = $request->user();
         $pickups = $user->pickups()->latest()->take(20)->get();
+        $shipments = Shipment::where('user_id', $user->id)->latest()->take(50)->get();
 
         return view('wallet.pickups', [
             'pickups' => $pickups,
+            'shipments' => $shipments,
         ]);
     }
 

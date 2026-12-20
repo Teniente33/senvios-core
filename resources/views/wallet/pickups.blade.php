@@ -8,10 +8,9 @@
             <div class="wallet-hero-text">
                 <span class="section-kicker">// RECOLECCIONES</span>
                 <h1 class="page-title">Recolecciones</h1>
-                <p class="muted">Agenda la recolección de tus paquetes en tu domicilio.</p>
+                <p class="muted">Agenda la recolección de un envío existente en tu domicilio.</p>
             </div>
         </div>
-
 
         @if (session('status'))
             <div class="flash-ok">{{ session('status') }}</div>
@@ -30,7 +29,14 @@
 
         <form class="cm-box" method="POST" action="{{ route('wallet.pickups.store') }}">
             @csrf
-            <div class="cm-grid-2">
+            <label>Envío existente</label>
+            <select name="shipment_id" required>
+                <option value="">Selecciona un envío</option>
+                @foreach ($shipments as $shipment)
+                    <option value="{{ $shipment->id }}">{{ $shipment->tracking_number ?? $shipment->id }} — {{ $shipment->receiver_name }} ({{ $shipment->receiver_city }})</option>
+                @endforeach
+            </select>
+            <div class="cm-grid-2" style="margin-top:12px;">
                 <div>
                     <label>Fecha de recolección</label>
                     <input type="date" name="scheduled_date" required>
@@ -53,6 +59,7 @@
                     <tr>
                         <th>Fecha</th>
                         <th>Hora</th>
+                        <th>Tracking</th>
                         <th>Dirección</th>
                         <th>Paquetes</th>
                         <th>Estado</th>
@@ -64,6 +71,7 @@
                         <tr>
                             <td>{{ $pickup->scheduled_date?->format('d/m/Y') }}</td>
                             <td>{{ $pickup->preferred_time ?: '—' }}</td>
+                            <td>{{ $pickup->shipment?->tracking_number ?? $pickup->shipment_id ?? '—' }}</td>
                             <td>{{ $pickup->address }}</td>
                             <td>{{ $pickup->packages }}</td>
                             <td><span class="pill {{ $pickup->status }}">{{ $pickup->status }}</span></td>
@@ -77,7 +85,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="muted pad">Aún no tienes recolecciones agendadas.</td>
+                            <td colspan="7" class="muted pad">Aún no tienes recolecciones agendadas.</td>
                         </tr>
                     @endforelse
                 </tbody>

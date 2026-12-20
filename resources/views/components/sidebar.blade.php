@@ -53,6 +53,11 @@
                 <i class="fa-solid fa-magnifying-glass-location"></i>
                 <span>Rastreo</span>
             </a>
+
+            <a href="{{ route('incidents.index') }}" class="sb-link sb-sublink {{ request()->routeIs('incidents.*') ? 'active' : '' }}" title="Incidencias">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Incidencias</span>
+            </a>
         </div>
 
         <div class="sb-group">
