@@ -19,5 +19,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(RolesAndUsersSeeder::class);
         $this->call(CarrierAccountSeeder::class);
+        $this->call(MockDataSeeder::class);
     }
 }

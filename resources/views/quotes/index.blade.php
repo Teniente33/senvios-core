@@ -13,23 +13,23 @@
     <div class="magnet-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
         <div class="magnet-card" style="cursor:default;">
             <span class="magnet-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fa-solid fa-calculator"></i></span>
-            <strong>{{ $stats['count'] }}</strong>
+            <strong>{{ $stats['quotes'] }}</strong>
             <small>Cotizaciones</small>
         </div>
         <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-arrow-down"></i></span>
-            <strong>${{ number_format($stats['best'], 2) }}</strong>
-            <small>Mejor precio</small>
+            <span class="magnet-icon" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-box"></i></span>
+            <strong>{{ $stats['shipments'] }}</strong>
+            <small>Envíos generados</small>
         </div>
         <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-chart-line"></i></span>
-            <strong>${{ number_format($stats['avg'], 2) }}</strong>
-            <small>Precio promedio</small>
+            <span class="magnet-icon" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-check"></i></span>
+            <strong>{{ $stats['conversions'] }}</strong>
+            <small>Conversiones</small>
         </div>
         <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#fff7ed;color:#ea580c;"><i class="fa-solid fa-arrows-left-right"></i></span>
-            <strong>${{ number_format($stats['diff'], 2) }}</strong>
-            <small>Diferencia</small>
+            <span class="magnet-icon" style="background:#fff7ed;color:#ea580c;"><i class="fa-solid fa-percent"></i></span>
+            <strong>{{ $stats['rate'] }}%</strong>
+            <small>Tasa de conversión</small>
         </div>
     </div>
 
@@ -85,6 +85,9 @@
     .magnet-icon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 4px; box-shadow: 0 4px 10px rgba(15,23,42,.08); }
     .magnet-card strong { font-size: 22px; font-weight: 800; }
     .magnet-card small { color: #64748b; font-size: 12.5px; text-transform: uppercase; font-weight: 700; }
+    .recent-table, .recent-table th, .recent-table td { border: none !important; }
+    .recent-table { border-collapse: separate; border-spacing: 0 6px; }
+    .recent-table tbody tr { background: #fff; border-radius: 10px; }
     @media (max-width: 1024px) { .magnet-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .magnet-grid { grid-template-columns: 1fr; } }
 </style>
