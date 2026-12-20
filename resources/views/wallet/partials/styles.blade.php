@@ -27,7 +27,8 @@
         .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
         .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
         .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; box-shadow: 0 8px 24px rgba(15,23,42,.06); transition: box-shadow .18s ease, transform .18s ease; }
+        .card:hover { box-shadow: 0 14px 34px rgba(15,23,42,.10); transform: translateY(-1px); }
         .card h3 { margin: 0 0 10px; color: #1e1b4b; }
         .balance-card { background: linear-gradient(135deg, #0f1f4b, #1d4ed8); color: #fff; border: none; }
         .balance-card h3 { color: #cbd5f5; }

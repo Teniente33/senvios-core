@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="wallet-page">
+<div class="wallet-page" style="max-width:820px;margin:0 auto;">
     <div class="wallet-hero"><div class="wallet-hero-text">
         <span class="section-kicker">// MI EQUIPO</span>
         <h1 class="page-title">Mi equipo</h1>
