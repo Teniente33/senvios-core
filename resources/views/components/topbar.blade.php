@@ -80,20 +80,18 @@
                         <i class="fa-solid fa-wallet"></i>
                         <span>Wallet</span>
                     </a>
-                    <a href="{{ route('profile.edit') }}" class="up-link-item" role="menuitem">
+                    <a href="{{ route('account.index') }}" class="up-link-item" role="menuitem">
                         <i class="fa-regular fa-circle-user"></i>
                         <span>Cuenta</span>
                     </a>
-                    <button type="button" class="up-link-item is-soon" role="menuitem" disabled>
+                    <a href="{{ route('team.index') }}" class="up-link-item" role="menuitem">
                         <i class="fa-solid fa-user-group"></i>
-                        <span>Colaboradores</span>
-                        <em>Pronto</em>
-                    </button>
-                    <button type="button" class="up-link-item is-soon" role="menuitem" disabled>
+                        <span>Mi equipo</span>
+                    </a>
+                    <a href="{{ route('brand.index') }}" class="up-link-item" role="menuitem">
                         <i class="fa-solid fa-tag"></i>
-                        <span>Identidad de marca</span>
-                        <em>Pronto</em>
-                    </button>
+                        <span>Mi marca</span>
+                    </a>
                 </nav>
 
                 <form method="POST" action="{{ route('logout') }}" class="up-logout-form">

@@ -1,0 +1,66 @@
+@extends('layouts.app')
+@section('content')
+<div class="wallet-page">
+    <div class="wallet-hero"><div class="wallet-hero-text">
+        <span class="section-kicker">// MI MARCA</span>
+        <h1 class="page-title">Mi marca</h1>
+        <p class="muted">Agrega los elementos de tu marca y personaliza la experiencia de tus clientes.</p>
+    </div></div>
+
+    @if (session('status')) <div class="flash-ok">{{ session('status') }}</div> @endif
+
+    <form method="POST" action="{{ route('brand.update') }}" enctype="multipart/form-data">
+        @csrf
+        <div class="card" style="margin-bottom:16px;">
+            <h2 class="section-title" style="margin-top:0;">Personalización</h2>
+            <label>Nombre de tu empresa</label>
+            <input type="text" name="company_name" value="{{ old('company_name',$brand->company_name) }}">
+            <label style="margin-top:10px;display:block;">Color</label>
+            <input type="text" name="color" value="{{ old('color',$brand->color) }}" placeholder="#D68205">
+            <div class="cm-grid-2" style="margin-top:10px;">
+                <div><label>Logotipo</label><input type="file" name="logo" accept=".jpg,.png"></div>
+                <div><label>Favicon</label><input type="file" name="favicon" accept=".ico,.png"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+            <h2 class="section-title" style="margin-top:0;">Información de contacto</h2>
+            <label>Email de tu empresa</label>
+            <input type="email" name="contact_email" value="{{ old('contact_email',$brand->contact_email) }}">
+            <label style="margin-top:10px;display:block;">Celular</label>
+            <input type="text" name="phone" value="{{ old('phone',$brand->phone) }}">
+            <label style="margin-top:10px;display:block;">URL de tu empresa</label>
+            <input type="url" name="website" value="{{ old('website',$brand->website) }}">
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+            <h2 class="section-title" style="margin-top:0;">Redes sociales</h2>
+            @php $s = $brand->socials ?? []; @endphp
+            <label>WhatsApp</label>
+            <input type="text" name="whatsapp" value="{{ old('whatsapp',$s['whatsapp'] ?? '') }}">
+            <label style="margin-top:10px;display:block;">TikTok</label>
+            <input type="url" name="tiktok" value="{{ old('tiktok',$s['tiktok'] ?? '') }}">
+            <label style="margin-top:10px;display:block;">Instagram</label>
+            <input type="url" name="instagram" value="{{ old('instagram',$s['instagram'] ?? '') }}">
+            <label style="margin-top:10px;display:block;">Facebook</label>
+            <input type="url" name="facebook" value="{{ old('facebook',$s['facebook'] ?? '') }}">
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+            <h2 class="section-title" style="margin-top:0;">Configuración de página de rastreo</h2>
+            <label>Banner</label>
+            <input type="file" name="banner" accept=".jpg,.png">
+            <label style="margin-top:10px;display:block;">Enlace del banner</label>
+            <input type="url" name="banner_url" value="{{ old('banner_url',$brand->banner_url) }}">
+            <label style="margin-top:10px;display:block;">CSS personalizado</label>
+            <textarea name="custom_css" rows="6" style="width:100%;border-radius:10px;border:1px solid #e2e8f0;padding:10px;">{{ old('custom_css',$brand->custom_css) }}</textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn-primary">Guardar</button>
+            <a href="{{ route('brand.index') }}" class="btn-light">Cancelar</a>
+        </div>
+    </form>
+</div>
+@endsection
+@include('wallet.partials.styles')

@@ -23,9 +23,12 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'company',
         'email',
+        'phone',
         'password',
         'pricing_profiles',
+        'notification_preferences',
     ];
 
     /**
@@ -49,6 +52,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'pricing_profiles' => 'array',
+                'notification_preferences' => 'array',
         ];
     }
 
@@ -70,5 +74,15 @@ class User extends Authenticatable
     public function pickups(): HasMany
     {
         return $this->hasMany(Pickup::class);
+    }
+
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(TeamMember::class, 'owner_id');
+    }
+
+    public function brand(): HasOne
+    {
+        return $this->hasOne(Brand::class);
     }
 }

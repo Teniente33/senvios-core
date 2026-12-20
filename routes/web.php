@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminCarrierController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\Admin\AdminWalletController;
 use App\Http\Controllers\HsCodeController;
 use App\Http\Controllers\MercadoPagoWebhookController;
@@ -233,6 +236,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
 
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::get('/cuenta', [AccountController::class, 'index'])->name('account.index');
+    Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
+    Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');
+
+    Route::get('/cuenta/equipo', [TeamController::class, 'index'])->name('team.index');
+    Route::post('/cuenta/equipo', [TeamController::class, 'store'])->name('team.store');
+    Route::delete('/cuenta/equipo/{teamMember}', [TeamController::class, 'destroy'])->name('team.destroy');
+
+    Route::get('/cuenta/marca', [BrandController::class, 'index'])->name('brand.index');
+    Route::post('/cuenta/marca', [BrandController::class, 'update'])->name('brand.update');
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
