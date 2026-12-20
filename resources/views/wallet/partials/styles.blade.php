@@ -31,7 +31,7 @@
         .card:hover { box-shadow: 0 10px 26px rgba(15,23,42,.08); transform: translateY(-1px); }
         .card label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
         .card label:first-child { margin-top: 0; }
-        .card input, .card select, .card textarea {
+        .card input:not([type="checkbox"]):not([type="radio"]), .card select, .card textarea {
             width: 100%; height: 40px; border-radius: 10px; border: 1px solid #dfe3ee;
             padding: 0 12px; background: #fff; color: #0f172a; font-size: 13.5px; font-family: inherit;
         }
