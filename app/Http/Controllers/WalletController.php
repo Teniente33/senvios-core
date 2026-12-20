@@ -128,6 +128,63 @@ class WalletController extends Controller
         ]);
     }
 
+    public function pickupsExport(Request $request)
+    {
+        $user = $request->user();
+        $isAdmin = $user->hasRole('super_admin');
+
+        $query = $isAdmin ? Pickup::query() : Pickup::where('user_id', $user->id);
+        $query->with(['shipment', 'shipment.incidents']);
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('address', 'like', '%' . $search . '%')
+                  ->orWhereHas('shipment', function ($sq) use ($search) {
+                      $sq->where('tracking_number', 'like', '%' . $search . '%')
+                        ->orWhere('service_name', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        if ($from = $request->input('date_from')) {
+            $query->whereDate('scheduled_date', '>=', $from);
+        }
+        if ($to = $request->input('date_to')) {
+            $query->whereDate('scheduled_date', '<=', $to);
+        }
+
+        $pickups = $query->orderBy('scheduled_date', 'asc')->get();
+
+        $filename = 'recolecciones_' . now()->format('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        $callback = function () use ($pickups) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Folio', 'Fecha', 'Horario', 'Paquetería', 'Guía', 'Paquetes', 'Dirección', 'Estado', 'Incidencias']);
+            foreach ($pickups as $p) {
+                fputcsv($out, [
+                    'REC-' . str_pad($p->id, 6, '0', STR_PAD_LEFT),
+                    $p->scheduled_date?->format('d/m/Y'),
+                    $p->preferred_time ?: '',
+                    $p->shipment?->service_name,
+                    $p->shipment?->tracking_number,
+                    $p->packages,
+                    $p->address,
+                    $p->status,
+                    $p->shipment?->incidents?->count() ?? 0,
+                ]);
+            }
+            fclose($out);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
     public function reports()
     {
         return view('wallet.reports');

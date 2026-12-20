@@ -73,6 +73,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
+    Route::get('/shipments/export', [ShipmentController::class, 'export'])->name('shipments.export');
+
     Route::resource('shipments', ShipmentController::class)
         ->only(['index', 'create', 'store', 'show']);
 
@@ -178,6 +180,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/wallet/integraciones', [WalletController::class, 'integrations'])->name('wallet.integrations');
     Route::get('/wallet/cargos-extras', [WalletController::class, 'extraCharges'])->name('wallet.extra-charges');
     Route::get('/wallet/recolecciones', [WalletController::class, 'pickups'])->name('wallet.pickups');
+    Route::get('/wallet/recolecciones/export', [WalletController::class, 'pickupsExport'])->name('wallet.pickups.export');
     Route::get('/wallet/reportes', [ReportController::class, 'index'])->name('wallet.reports');
     Route::get('/wallet/avisos', [WalletController::class, 'notices'])->name('wallet.notices');
 

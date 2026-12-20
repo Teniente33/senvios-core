@@ -62,6 +62,60 @@ class ShipmentController extends Controller
         return view('shipments.index', compact('shipments'));
     }
 
+    public function export(Request $request)
+    {
+        $user = $request->user();
+        $query = Shipment::query();
+
+        if (! $user->hasRole('super_admin')) {
+            $query->where('user_id', $user->id);
+        }
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('tracking_number', 'like', '%' . $search . '%')
+                  ->orWhere('sender_name', 'like', '%' . $search . '%')
+                  ->orWhere('receiver_name', 'like', '%' . $search . '%');
+            });
+        }
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        if ($from = $request->input('date_from')) {
+            $query->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('date_to')) {
+            $query->whereDate('created_at', '<=', $to);
+        }
+
+        $shipments = $query->latest()->get();
+
+        $filename = 'envios_' . now()->format('Ymd_His') . '.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        $callback = function () use ($shipments) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Guía', 'Remitente', 'Destinatario', 'Servicio', 'Precio', 'Estado', 'Fecha']);
+            foreach ($shipments as $s) {
+                fputcsv($out, [
+                    $s->tracking_number,
+                    $s->sender_name,
+                    $s->receiver_name,
+                    $s->service_name,
+                    $s->service_price !== null ? number_format((float) $s->service_price, 2) : '',
+                    $s->status,
+                    $s->created_at?->format('d/m/Y H:i'),
+                ]);
+            }
+            fclose($out);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
     public function create(Request $request)
     {
         $user = $request->user();

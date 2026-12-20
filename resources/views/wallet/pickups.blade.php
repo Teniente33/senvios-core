@@ -74,6 +74,7 @@
             </div>
             <button type="submit" class="btn-compact primary"><i class="fa-solid fa-filter"></i> Filtrar</button>
             <a href="{{ route('wallet.pickups') }}" class="btn-compact"><i class="fa-solid fa-xmark"></i> Limpiar</a>
+            <a href="{{ route('wallet.pickups.export', request()->query()) }}" class="btn-compact"><i class="fa-solid fa-download"></i> CSV</a>
         </form>
 
         <div class="table-card" style="margin-top:14px; overflow-x:auto;">
