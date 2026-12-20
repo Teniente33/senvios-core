@@ -15,16 +15,20 @@ class MercadoPagoWebhookController extends Controller
     {
         $secret = trim((string) config('services.mercadopago.webhook_secret'));
 
-        if ($secret !== '') {
-            if (! $mercadoPago->verifyWebhook($request)) {
-                Log::warning('Mercado Pago webhook: firma inválida', ['ip' => $request->ip()]);
-
-                return response()->json(['ok' => false, 'message' => 'Firma inválida'], 401);
+        if ($secret === '') {
+            if (! $mercadoPago->isEnabled()) {
+                return response()->json(['ok' => false, 'message' => 'Pasarela no configurada'], 401);
             }
-        } elseif (! $mercadoPago->isEnabled()) {
-            return response()->json(['ok' => false, 'message' => 'Pasarela no configurada'], 401);
-        } else {
-            Log::warning('Mercado Pago webhook: MERCADOPAGO_WEBHOOK_SECRET no configurado; se valida consultando el pago');
+
+            Log::warning('Mercado Pago webhook: MERCADOPAGO_WEBHOOK_SECRET no configurado; webhook rechazado');
+
+            return response()->json(['ok' => false, 'message' => 'Secreto no configurado'], 401);
+        }
+
+        if (! $mercadoPago->verifyWebhook($request)) {
+            Log::warning('Mercado Pago webhook: firma inválida', ['ip' => $request->ip()]);
+
+            return response()->json(['ok' => false, 'message' => 'Firma inválida'], 401);
         }
 
         $event = $mercadoPago->parseWebhook($request);

@@ -58,7 +58,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'incidents' => 0,
         ];
 
-        $recentShipments = $shipments()->latest()->take(5)->get();
+        $recentShipments = $shipments()->with('user')->latest()->take(5)->get();
 
         return view('dashboard', compact('stats', 'recentShipments'));
     })->name('dashboard');

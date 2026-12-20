@@ -486,6 +486,8 @@
             overlay.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             showMethods();
+            if (window._creditsTrapCleanup) window._creditsTrapCleanup();
+            window._creditsTrapCleanup = window.trapFocus ? window.trapFocus(overlay) : function () {};
         }
 
         function closeCredits() {
@@ -493,6 +495,7 @@
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (window._creditsTrapCleanup) { window._creditsTrapCleanup(); window._creditsTrapCleanup = null; }
             if (window.location.hash === '#recargar') {
                 history.replaceState(null, '', window.location.pathname + window.location.search);
             }

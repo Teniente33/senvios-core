@@ -66,13 +66,20 @@ class ShipmentController extends Controller
         }
         $carriers = $carriers->select('service_name')->distinct()->pluck('service_name')->filter()->values();
 
+        $statusCounts = (clone $query)
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $total = (int) $statusCounts->sum();
+
         $kpis = [
-            'total' => (clone $query)->count(),
-            'guides' => (clone $query)->count(),
-            'pending_pickup' => (clone $query)->where('status', 'pending')->count(),
-            'in_transit' => (clone $query)->where('status', 'in_transit')->count(),
-            'out_for_delivery' => (clone $query)->where('status', 'out_for_delivery')->count(),
-            'delivered' => (clone $query)->where('status', 'delivered')->count(),
+            'total' => $total,
+            'guides' => $total,
+            'pending_pickup' => (int) ($statusCounts['pending'] ?? 0),
+            'in_transit' => (int) ($statusCounts['in_transit'] ?? 0),
+            'out_for_delivery' => (int) ($statusCounts['out_for_delivery'] ?? 0),
+            'delivered' => (int) ($statusCounts['delivered'] ?? 0),
             'incidents' => (clone $query)->whereHas('incidents')->count(),
         ];
 

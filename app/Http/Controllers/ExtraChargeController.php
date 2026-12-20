@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExtraCharge;
+use App\Models\Shipment;
 use Illuminate\Http\Request;
 
 class ExtraChargeController extends Controller
@@ -14,6 +15,14 @@ class ExtraChargeController extends Controller
             'amount' => ['required', 'numeric', 'min:0.01'],
             'shipment_id' => ['nullable', 'integer', 'exists:shipments,id'],
         ]);
+
+        if (!empty($data['shipment_id'])) {
+            $shipment = Shipment::findOrFail($data['shipment_id']);
+            abort_unless(
+                $request->user()->hasRole('super_admin') || $shipment->user_id === $request->user()->id,
+                403
+            );
+        }
 
         $charge = ExtraCharge::create([
             'user_id' => $request->user()->id,

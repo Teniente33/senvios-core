@@ -61,6 +61,20 @@
 
         * { box-sizing: border-box; }
 
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 8px;
+            z-index: 100;
+            background: var(--btn-primary);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip-link:focus { left: 8px; outline: 3px solid rgba(37, 99, 235, .4); }
+
         html, body { margin: 0; }
 
         body {
@@ -243,6 +257,8 @@
 
 <body>
 
+<a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
 <div class="app-shell">
 
     @include('components.sidebar')
@@ -252,7 +268,7 @@
     <div class="app-main">
         @include('components.topbar')
 
-        <main class="app-content">
+        <main class="app-content" id="main-content" tabindex="-1">
             @if (session('status'))
                 <div class="flash-status">{{ session('status') }}</div>
             @endif
@@ -264,6 +280,39 @@
 </div>
 
 @stack('scripts')
+
+<script>
+(function () {
+    // Reusable focus trap for custom modals.
+    window.trapFocus = function (modal) {
+        if (!modal) return function () {};
+        var selector = 'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        function focusables() {
+            return Array.prototype.slice.call(modal.querySelectorAll(selector))
+                .filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+        }
+        var previouslyFocused = document.activeElement;
+        var nodes = focusables();
+        if (nodes.length) nodes[0].focus();
+        function handler(e) {
+            if (e.key !== 'Tab') return;
+            var list = focusables();
+            if (!list.length) { e.preventDefault(); return; }
+            var first = list[0], last = list[list.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+            } else {
+                if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        }
+        modal.addEventListener('keydown', handler);
+        return function () {
+            modal.removeEventListener('keydown', handler);
+            if (previouslyFocused && typeof previouslyFocused.focus === 'function') previouslyFocused.focus();
+        };
+    };
+})();
+</script>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script>
@@ -314,6 +363,57 @@
             navigator.serviceWorker.register('/sw.js').catch(function () {});
         });
     }
+</script>
+
+<div id="pwa-install-banner" role="dialog" aria-live="polite"
+     style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;box-shadow:0 12px 40px rgba(15,23,42,.18);max-width:calc(100vw - 24px);width:360px;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+        <img src="/icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px;flex-shrink:0;" aria-hidden="true">
+        <div style="min-width:0;">
+            <strong style="display:block;font-size:14px;color:#0f172a;">Instalar Senvios</strong>
+            <small style="color:#64748b;font-size:12px;">Acceso rápido desde tu pantalla de inicio</small>
+        </div>
+    </div>
+    <button type="button" id="pwa-install-btn" style="border:none;background:#1e3a8a;color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;">Instalar</button>
+    <button type="button" id="pwa-install-dismiss" aria-label="Cerrar" style="border:none;background:transparent;color:#64748b;font-size:18px;cursor:pointer;padding:4px;flex-shrink:0;">&times;</button>
+</div>
+
+<script>
+(function () {
+    var deferredPrompt = null;
+    var banner = document.getElementById('pwa-install-banner');
+    var installBtn = document.getElementById('pwa-install-btn');
+    var dismissBtn = document.getElementById('pwa-install-dismiss');
+    if (!banner) return;
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (sessionStorage.getItem('pwa-dismissed')) return;
+        banner.style.display = 'flex';
+    });
+
+    if (installBtn) {
+        installBtn.addEventListener('click', function () {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function (choice) {
+                if (choice.outcome === 'accepted') banner.style.display = 'none';
+                deferredPrompt = null;
+            });
+        });
+    }
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', function () {
+            banner.style.display = 'none';
+            sessionStorage.setItem('pwa-dismissed', '1');
+        });
+    }
+    window.addEventListener('appinstalled', function () {
+        banner.style.display = 'none';
+        deferredPrompt = null;
+    });
+})();
 </script>
 
 </body>

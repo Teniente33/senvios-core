@@ -70,37 +70,37 @@
                     </div>
                     <div>
                         <label>Código postal*</label>
-                        <input type="text" name="sender_postal_code" id="sender_postal_code" value="{{ old('sender_postal_code', request('sender_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code">
+                        <input type="text" name="sender_postal_code" id="sender_postal_code" value="{{ old('sender_postal_code', request('sender_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code" @if($errors->has('sender_postal_code')) aria-invalid="true" aria-describedby="sender_postal_code-error" @endif>
                         <div class="cp-status idle" id="sender_cp_status"><span class="cp-spin"></span><span id="sender_cp_message"></span></div>
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
-                        <input type="text" name="sender_address" id="sender_address" value="{{ old('sender_address') }}">
+                        <input type="text" name="sender_address" id="sender_address" value="{{ old('sender_address') }}" @if($errors->has('sender_address')) aria-invalid="true" aria-describedby="sender_address-error" @endif>
                     </div>
                     <div>
                         <label>Número interior</label>
-                        <input type="text" name="sender_interior" id="sender_interior" value="{{ old('sender_interior') }}">
+                        <input type="text" name="sender_interior" id="sender_interior" value="{{ old('sender_interior') }}" @if($errors->has('sender_interior')) aria-invalid="true" aria-describedby="sender_interior-error" @endif>
                     </div>
                     <div>
                         <label>Referencia*</label>
-                        <input type="text" name="sender_references" id="sender_references" value="{{ old('sender_references') }}" placeholder="Ej. entre calle 5 y 7">
+                        <input type="text" name="sender_references" id="sender_references" value="{{ old('sender_references') }}" placeholder="Ej. entre calle 5 y 7" @if($errors->has('sender_references')) aria-invalid="true" aria-describedby="sender_references-error" @endif>
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony', request('sender_colony')) }}">
+                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony', request('sender_colony')) }}" @if($errors->has('sender_colony')) aria-invalid="true" aria-describedby="sender_colony-error" @endif>
                         <div class="cp-colonies" id="sender_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
-                        <input type="text" name="sender_city" id="sender_city" value="{{ old('sender_city') }}">
+                        <input type="text" name="sender_city" id="sender_city" value="{{ old('sender_city') }}" @if($errors->has('sender_city')) aria-invalid="true" aria-describedby="sender_city-error" @endif>
                     </div>
                     <div>
                         <label>Estado*</label>
-                        <input type="text" name="sender_state" id="sender_state" value="{{ old('sender_state') }}">
+                        <input type="text" name="sender_state" id="sender_state" value="{{ old('sender_state') }}" @if($errors->has('sender_state')) aria-invalid="true" aria-describedby="sender_state-error" @endif>
                     </div>
                     <div>
                         <label>Información adicional</label>
-                        <input type="text" name="sender_additional_info" id="sender_additional_info" value="{{ old('sender_additional_info') }}" placeholder="Ej. casa blanca y reja negra.">
+                        <input type="text" name="sender_additional_info" id="sender_additional_info" value="{{ old('sender_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('sender_additional_info')) aria-invalid="true" aria-describedby="sender_additional_info-error" @endif>
                     </div>
                 </div>
 
@@ -109,36 +109,36 @@
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
-                        <input type="text" name="sender_name" id="sender_name" value="{{ old('sender_name') }}" required>
+                        <input type="text" name="sender_name" id="sender_name" value="{{ old('sender_name') }}" required @if($errors->has('sender_name')) aria-invalid="true" aria-describedby="sender_name-error" @endif>
                     </div>
                     <div>
                         <label>Teléfono*</label>
                         <div class="phone-field">
                             <span class="phone-prefix">🇲🇽 +52</span>
-                            <input type="text" name="sender_phone" id="sender_phone" value="{{ old('sender_phone') }}" placeholder="123-456-7890">
+                            <input type="text" name="sender_phone" id="sender_phone" value="{{ old('sender_phone') }}" placeholder="123-456-7890" @if($errors->has('sender_phone')) aria-invalid="true" aria-describedby="sender_phone-error" @endif>
                         </div>
                     </div>
                     <div>
                         <label>Correo electrónico*</label>
-                        <input type="email" name="sender_email" id="sender_email" value="{{ old('sender_email') }}">
+                        <input type="email" name="sender_email" id="sender_email" value="{{ old('sender_email') }}" @if($errors->has('sender_email')) aria-invalid="true" aria-describedby="sender_email-error" @endif>
                     </div>
                     <div>
                         <label>Empresa</label>
-                        <input type="text" name="sender_company" id="sender_company" value="{{ old('sender_company') }}">
+                        <input type="text" name="sender_company" id="sender_company" value="{{ old('sender_company') }}" @if($errors->has('sender_company')) aria-invalid="true" aria-describedby="sender_company-error" @endif>
                     </div>
                     <div>
                         <label>RFC</label>
-                        <input type="text" name="sender_rfc" id="sender_rfc" value="{{ old('sender_rfc') }}" maxlength="20" placeholder="RFC registrado ante el SAT" style="text-transform:uppercase">
+                        <input type="text" name="sender_rfc" id="sender_rfc" value="{{ old('sender_rfc') }}" maxlength="20" placeholder="RFC registrado ante el SAT" style="text-transform:uppercase" @if($errors->has('sender_rfc')) aria-invalid="true" aria-describedby="sender_rfc-error" @endif>
                     </div>
                 </div>
 
                 <div class="check-list">
                     <label class="check-row">
-                        <input type="checkbox" name="save_sender" id="save_sender" value="1" @checked(old('save_sender')) onchange="toggleSave('sender', true)">
+                        <input type="checkbox" name="save_sender" id="save_sender" value="1" @checked(old('save_sender')) onchange="toggleSave('sender', true)" @if($errors->has('save_sender')) aria-invalid="true" aria-describedby="save_sender-error" @endif>
                         <span>Guardar en Mis direcciones</span>
                     </label>
                     <label class="check-row muted">
-                        <input type="checkbox" name="update_sender" id="update_sender" value="1" @checked(old('update_sender')) disabled onchange="toggleSave('sender', false)">
+                        <input type="checkbox" name="update_sender" id="update_sender" value="1" @checked(old('update_sender')) disabled onchange="toggleSave('sender', false)" @if($errors->has('update_sender')) aria-invalid="true" aria-describedby="update_sender-error" @endif>
                         <span>Actualizar dirección</span>
                     </label>
                 </div>
@@ -178,37 +178,37 @@
                     </div>
                     <div>
                         <label>Código postal*</label>
-                        <input type="text" name="receiver_postal_code" id="receiver_postal_code" value="{{ old('receiver_postal_code', request('receiver_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code">
+                        <input type="text" name="receiver_postal_code" id="receiver_postal_code" value="{{ old('receiver_postal_code', request('receiver_postal_code')) }}" maxlength="10" inputmode="numeric" autocomplete="postal-code" @if($errors->has('receiver_postal_code')) aria-invalid="true" aria-describedby="receiver_postal_code-error" @endif>
                         <div class="cp-status idle" id="receiver_cp_status"><span class="cp-spin"></span><span id="receiver_cp_message"></span></div>
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
-                        <input type="text" name="receiver_address" id="receiver_address" value="{{ old('receiver_address') }}">
+                        <input type="text" name="receiver_address" id="receiver_address" value="{{ old('receiver_address') }}" @if($errors->has('receiver_address')) aria-invalid="true" aria-describedby="receiver_address-error" @endif>
                     </div>
                     <div>
                         <label>Número interior</label>
-                        <input type="text" name="receiver_interior" id="receiver_interior" value="{{ old('receiver_interior') }}">
+                        <input type="text" name="receiver_interior" id="receiver_interior" value="{{ old('receiver_interior') }}" @if($errors->has('receiver_interior')) aria-invalid="true" aria-describedby="receiver_interior-error" @endif>
                     </div>
                     <div>
                         <label>Referencia</label>
-                        <input type="text" name="receiver_references" id="receiver_references" value="{{ old('receiver_references') }}">
+                        <input type="text" name="receiver_references" id="receiver_references" value="{{ old('receiver_references') }}" @if($errors->has('receiver_references')) aria-invalid="true" aria-describedby="receiver_references-error" @endif>
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony', request('receiver_colony')) }}">
+                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony', request('receiver_colony')) }}" @if($errors->has('receiver_colony')) aria-invalid="true" aria-describedby="receiver_colony-error" @endif>
                         <div class="cp-colonies" id="receiver_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
-                        <input type="text" name="receiver_city" id="receiver_city" value="{{ old('receiver_city') }}">
+                        <input type="text" name="receiver_city" id="receiver_city" value="{{ old('receiver_city') }}" @if($errors->has('receiver_city')) aria-invalid="true" aria-describedby="receiver_city-error" @endif>
                     </div>
                     <div>
                         <label>Estado*</label>
-                        <input type="text" name="receiver_state" id="receiver_state" value="{{ old('receiver_state') }}">
+                        <input type="text" name="receiver_state" id="receiver_state" value="{{ old('receiver_state') }}" @if($errors->has('receiver_state')) aria-invalid="true" aria-describedby="receiver_state-error" @endif>
                     </div>
                     <div>
                         <label>Información adicional</label>
-                        <input type="text" name="receiver_additional_info" id="receiver_additional_info" value="{{ old('receiver_additional_info') }}" placeholder="Ej. casa blanca y reja negra.">
+                        <input type="text" name="receiver_additional_info" id="receiver_additional_info" value="{{ old('receiver_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('receiver_additional_info')) aria-invalid="true" aria-describedby="receiver_additional_info-error" @endif>
                     </div>
                 </div>
 
@@ -217,36 +217,36 @@
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
-                        <input type="text" name="receiver_name" id="receiver_name" value="{{ old('receiver_name') }}" required>
+                        <input type="text" name="receiver_name" id="receiver_name" value="{{ old('receiver_name') }}" required @if($errors->has('receiver_name')) aria-invalid="true" aria-describedby="receiver_name-error" @endif>
                     </div>
                     <div>
                         <label>Teléfono</label>
                         <div class="phone-field">
                             <span class="phone-prefix">🇲🇽 +52</span>
-                            <input type="text" name="receiver_phone" id="receiver_phone" value="{{ old('receiver_phone') }}" placeholder="123-456-7890">
+                            <input type="text" name="receiver_phone" id="receiver_phone" value="{{ old('receiver_phone') }}" placeholder="123-456-7890" @if($errors->has('receiver_phone')) aria-invalid="true" aria-describedby="receiver_phone-error" @endif>
                         </div>
                     </div>
                     <div>
                         <label>Correo electrónico</label>
-                        <input type="email" name="receiver_email" id="receiver_email" value="{{ old('receiver_email') }}">
+                        <input type="email" name="receiver_email" id="receiver_email" value="{{ old('receiver_email') }}" @if($errors->has('receiver_email')) aria-invalid="true" aria-describedby="receiver_email-error" @endif>
                     </div>
                     <div>
                         <label>Empresa</label>
-                        <input type="text" name="receiver_company" id="receiver_company" value="{{ old('receiver_company') }}">
+                        <input type="text" name="receiver_company" id="receiver_company" value="{{ old('receiver_company') }}" @if($errors->has('receiver_company')) aria-invalid="true" aria-describedby="receiver_company-error" @endif>
                     </div>
                     <div>
                         <label>RFC</label>
-                        <input type="text" name="receiver_rfc" id="receiver_rfc" value="{{ old('receiver_rfc') }}" maxlength="20" placeholder="RFC del destinatario (opcional)" style="text-transform:uppercase">
+                        <input type="text" name="receiver_rfc" id="receiver_rfc" value="{{ old('receiver_rfc') }}" maxlength="20" placeholder="RFC del destinatario (opcional)" style="text-transform:uppercase" @if($errors->has('receiver_rfc')) aria-invalid="true" aria-describedby="receiver_rfc-error" @endif>
                     </div>
                 </div>
 
                 <div class="check-list">
                     <label class="check-row">
-                        <input type="checkbox" name="save_receiver" id="save_receiver" value="1" @checked(old('save_receiver')) onchange="toggleSave('receiver', true)">
+                        <input type="checkbox" name="save_receiver" id="save_receiver" value="1" @checked(old('save_receiver')) onchange="toggleSave('receiver', true)" @if($errors->has('save_receiver')) aria-invalid="true" aria-describedby="save_receiver-error" @endif>
                         <span>Guardar en Mis direcciones</span>
                     </label>
                     <label class="check-row muted">
-                        <input type="checkbox" name="update_receiver" id="update_receiver" value="1" @checked(old('update_receiver')) disabled onchange="toggleSave('receiver', false)">
+                        <input type="checkbox" name="update_receiver" id="update_receiver" value="1" @checked(old('update_receiver')) disabled onchange="toggleSave('receiver', false)" @if($errors->has('update_receiver')) aria-invalid="true" aria-describedby="update_receiver-error" @endif>
                         <span>Actualizar dirección</span>
                     </label>
                 </div>
@@ -288,13 +288,13 @@
                 <div class="pkg-type-options" role="radiogroup" aria-label="Tipo de empaque">
                     @foreach (['Caja', 'Sobre', 'Tarima'] as $type)
                         <label class="pkg-type-opt">
-                            <input type="radio" name="package_type" value="{{ $type }}" @checked($oldPackageType === $type)>
+                            <input type="radio" name="package_type" value="{{ $type }}" @checked($oldPackageType === $type) @if($errors->has('package_type')) aria-invalid="true" aria-describedby="package_type-error" @endif>
                             <span>{{ $type }}</span>
                         </label>
                     @endforeach
                 </div>
                 <label class="check-row docs-only">
-                    <input type="checkbox" name="only_documents" id="only_documents" value="1" @checked(old('only_documents'))>
+                    <input type="checkbox" name="only_documents" id="only_documents" value="1" @checked(old('only_documents')) @if($errors->has('only_documents')) aria-invalid="true" aria-describedby="only_documents-error" @endif>
                     <span>Solo documentos</span>
                 </label>
             </div>
@@ -302,19 +302,19 @@
             <div class="grid-4">
                 <div>
                     <label>Largo (cm)*</label>
-                    <input type="number" step="0.01" min="1" name="length" id="length" value="{{ old('length', request('length')) }}" required>
+                    <input type="number" step="0.01" min="1" name="length" id="length" value="{{ old('length', request('length')) }}" required @if($errors->has('length')) aria-invalid="true" aria-describedby="length-error" @endif>
                 </div>
                 <div>
                     <label>Ancho (cm)*</label>
-                    <input type="number" step="0.01" min="1" name="width" id="width" value="{{ old('width', request('width')) }}" required>
+                    <input type="number" step="0.01" min="1" name="width" id="width" value="{{ old('width', request('width')) }}" required @if($errors->has('width')) aria-invalid="true" aria-describedby="width-error" @endif>
                 </div>
                 <div>
                     <label>Alto (cm)*</label>
-                    <input type="number" step="0.01" min="1" name="height" id="height" value="{{ old('height', request('height')) }}" required>
+                    <input type="number" step="0.01" min="1" name="height" id="height" value="{{ old('height', request('height')) }}" required @if($errors->has('height')) aria-invalid="true" aria-describedby="height-error" @endif>
                 </div>
                 <div>
                     <label>Peso (kg)*</label>
-                    <input type="number" step="0.01" min="0.1" name="weight" id="weight" value="{{ old('weight', request('weight')) }}" required>
+                    <input type="number" step="0.01" min="0.1" name="weight" id="weight" value="{{ old('weight', request('weight')) }}" required @if($errors->has('weight')) aria-invalid="true" aria-describedby="weight-error" @endif>
                 </div>
             </div>
 
@@ -328,7 +328,7 @@
                     <label for="carta_porte_clave">Complemento Carta Porte
                         <i class="fa-regular fa-circle-question help-tip" title="Clave del catálogo SAT vigente c_ClaveProdServCP (Carta Porte 3.1)."></i>
                     </label>
-                    <input type="text" name="carta_porte_clave" id="carta_porte_clave" value="{{ old('carta_porte_clave') }}" placeholder="Buscar clave SAT (ej. joyería, ropa, electrónicos)..." autocomplete="off" maxlength="80">
+                    <input type="text" name="carta_porte_clave" id="carta_porte_clave" value="{{ old('carta_porte_clave') }}" placeholder="Buscar clave SAT (ej. joyería, ropa, electrónicos)..." autocomplete="off" maxlength="80" @if($errors->has('carta_porte_clave')) aria-invalid="true" aria-describedby="carta_porte_clave-error" @endif>
                     <div class="hs-suggestions" id="satSuggestions" hidden></div>
                     <p class="sat-selected" id="satSelected" hidden></p>
                     <p class="field-hint">Catálogo SAT vigente <strong>c_ClaveProdServCP</strong> · Carta Porte 3.1 (publicado el 13/12/2024). Escribe el producto o su clave de 8 dígitos y elige una sugerencia.</p>
@@ -338,7 +338,7 @@
                     <label for="package_content">Breve descripción del producto
                         <span id="productLangBadge" class="lang-badge" hidden>En inglés</span>
                     </label>
-                    <input type="text" name="package_content" id="package_content" value="{{ old('package_content') }}" placeholder="Ej. accesorios, playeras de algodón...">
+                    <input type="text" name="package_content" id="package_content" value="{{ old('package_content') }}" placeholder="Ej. accesorios, playeras de algodón..." @if($errors->has('package_content')) aria-invalid="true" aria-describedby="package_content-error" @endif>
                     <p class="field-hint" id="productDescHint">Si lo dejas vacío, se usa el nombre de la clave de Carta Porte.</p>
                 </div>
 
@@ -347,8 +347,8 @@
                         <span id="hsRequiredBadge" class="lang-badge" hidden>Obligatorio en internacional</span>
                     </label>
                     <div class="hs-row">
-                        <input type="text" name="hs_code" id="hs_code" value="{{ old('hs_code') }}" placeholder="Ej. 847130" maxlength="12" autocomplete="off" inputmode="numeric">
-                        <input type="text" id="hs_search" placeholder="Buscar producto en inglés (ej. laptop, t-shirt)..." autocomplete="off">
+                        <input type="text" name="hs_code" id="hs_code" value="{{ old('hs_code') }}" placeholder="Ej. 847130" maxlength="12" autocomplete="off" inputmode="numeric" @if($errors->has('hs_code')) aria-invalid="true" aria-describedby="hs_code-error" @endif>
+                        <input type="text" id="hs_search" placeholder="Buscar producto en inglés (ej. laptop, t-shirt)..." autocomplete="off" @if($errors->has('hs_search')) aria-invalid="true" aria-describedby="hs_search-error" @endif>
                     </div>
                     <div class="hs-suggestions" id="hsSuggestions" hidden></div>
                     <p class="field-hint" id="hsHint">Busca por nombre en inglés o captura el código HS de 6 dígitos.</p>
@@ -357,11 +357,11 @@
 
             <div class="check-list">
                 <label class="check-row">
-                    <input type="checkbox" name="save_package" id="save_package" value="1" @checked(old('save_package')) onchange="toggleSave('package', true)">
+                    <input type="checkbox" name="save_package" id="save_package" value="1" @checked(old('save_package')) onchange="toggleSave('package', true)" @if($errors->has('save_package')) aria-invalid="true" aria-describedby="save_package-error" @endif>
                     <span>Guardar en Mis paquetes</span>
                 </label>
                 <label class="check-row muted">
-                    <input type="checkbox" name="update_package" id="update_package" value="1" @checked(old('update_package')) disabled onchange="toggleSave('package', false)">
+                    <input type="checkbox" name="update_package" id="update_package" value="1" @checked(old('update_package')) disabled onchange="toggleSave('package', false)" @if($errors->has('update_package')) aria-invalid="true" aria-describedby="update_package-error" @endif>
                     <span>Actualizar paquete</span>
                 </label>
             </div>
@@ -376,7 +376,7 @@
                         <h2>SOS Protección</h2>
                     </div>
                     <label class="check-row insured-row">
-                        <input type="checkbox" name="insured" id="insured" value="1" @checked(old('insured', '1'))>
+                        <input type="checkbox" name="insured" id="insured" value="1" @checked(old('insured', '1')) @if($errors->has('insured')) aria-invalid="true" aria-describedby="insured-error" @endif>
                         <span><strong>Envío protegido</strong></span>
                     </label>
                     <p class="insurance-note">SOS Protección se activa automáticamente. Si deseas cambiar esta preferencia, desactiva la casilla. Aplican <a href="#">políticas de uso</a>.</p>
@@ -385,7 +385,7 @@
                     <label for="declared_value">Valor declarado</label>
                     <div class="money-field">
                         <span>$</span>
-                        <input type="number" step="0.01" min="0" name="declared_value" id="declared_value" value="{{ old('declared_value', request('declared_value', 2500)) }}">
+                        <input type="number" step="0.01" min="0" name="declared_value" id="declared_value" value="{{ old('declared_value', request('declared_value', 2500)) }}" @if($errors->has('declared_value')) aria-invalid="true" aria-describedby="declared_value-error" @endif>
                         <span class="money-cur">MXN</span>
                     </div>
                 </div>
@@ -761,6 +761,8 @@ function openAddressModal(prefix) {
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    if (window._addressModalTrapCleanup) window._addressModalTrapCleanup();
+    window._addressModalTrapCleanup = window.trapFocus ? window.trapFocus(modal) : function () {};
 }
 
 function closeAddressModal() {
@@ -768,6 +770,7 @@ function closeAddressModal() {
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (window._addressModalTrapCleanup) { window._addressModalTrapCleanup(); window._addressModalTrapCleanup = null; }
 }
 
 function newAddressFromModal() {

@@ -72,7 +72,7 @@ class WalletController extends Controller
     public function extraCharges(Request $request)
     {
         $user = $request->user();
-        $extraCharges = $user->extraCharges()->latest()->take(30)->get();
+        $extraCharges = $user->extraCharges()->with('shipment')->latest()->take(30)->get();
 
         return view('wallet.extra-charges', [
             'extraCharges' => $extraCharges,

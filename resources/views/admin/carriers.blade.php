@@ -29,7 +29,7 @@
                 @csrf
                 <div>
                     <label for="name">Nombre de la cuenta</label>
-                    <input type="text" id="name" name="name" maxlength="255" value="{{ old('name') }}" placeholder="DHL Home1" required>
+                    <input type="text" id="name" name="name" maxlength="255" value="{{ old('name') }}" placeholder="DHL Home1" required @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>
                 </div>
                 <div>
                     <label for="carrier">Paquetería</label>
@@ -42,7 +42,7 @@
                 </div>
                 <div>
                     <label for="api_key">API key</label>
-                    <input type="password" id="api_key" name="api_key" maxlength="2000" value="{{ old('api_key') }}" placeholder="API key de la cuenta" autocomplete="off">
+                    <input type="password" id="api_key" name="api_key" maxlength="2000" value="{{ old('api_key') }}" placeholder="API key de la cuenta" autocomplete="off" @if($errors->has('api_key')) aria-invalid="true" aria-describedby="api_key-error" @endif>
                 </div>
                 <div>
                     <button type="submit" class="btn-mini">Agregar cuenta</button>

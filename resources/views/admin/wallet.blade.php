@@ -38,11 +38,11 @@
                 </div>
                 <div>
                     <label for="amount">Monto (MXN)</label>
-                    <input type="number" id="amount" name="amount" step="0.01" min="1" max="100000" value="{{ old('amount') }}" required>
+                    <input type="number" id="amount" name="amount" step="0.01" min="1" max="100000" value="{{ old('amount') }}" required @if($errors->has('amount')) aria-invalid="true" aria-describedby="amount-error" @endif>
                 </div>
                 <div class="wide">
                     <label for="concept">Concepto</label>
-                    <input type="text" id="concept" name="concept" maxlength="255" value="{{ old('concept', 'Transferencia conciliada') }}" required>
+                    <input type="text" id="concept" name="concept" maxlength="255" value="{{ old('concept', 'Transferencia conciliada') }}" required @if($errors->has('concept')) aria-invalid="true" aria-describedby="concept-error" @endif>
                 </div>
                 <div>
                     <button type="submit" class="btn-mini">Abonar saldo</button>

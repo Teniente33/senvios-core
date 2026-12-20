@@ -8,7 +8,7 @@
 
     <div class="sb-brand">
         <div class="sb-logo">
-            <i class="fa-solid fa-cubes-stacked"></i>
+            <i aria-hidden="true" class="fa-solid fa-cubes-stacked"></i>
         </div>
         <div class="sb-brand-text">
             <strong>Senvios</strong>
@@ -16,83 +16,83 @@
         </div>
         <button type="button" class="sb-close sb-close-mobile" title="Cerrar menú" aria-label="Cerrar menú"
                 onclick="document.body.classList.remove('sidebar-open')">
-            <i class="fa-solid fa-xmark"></i>
+            <i aria-hidden="true" class="fa-solid fa-xmark"></i>
         </button>
     </div>
 
     <nav class="sb-nav">
 
         <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Inicio">
-            <i class="fa-solid fa-border-all"></i>
+            <i aria-hidden="true" class="fa-solid fa-border-all"></i>
             <span>Inicio</span>
         </a>
 
         <div class="sb-group">
             <div class="sb-group-title" title="Envíos">
-                <i class="fa-solid fa-truck-fast"></i>
+                <i aria-hidden="true" class="fa-solid fa-truck-fast"></i>
                 <span>Envíos</span>
             </div>
 
             <a href="{{ route('quotes.create') }}" class="sb-link sb-sublink {{ request()->routeIs('quotes.*') ? 'active' : '' }}" title="Cotizador">
-                <i class="fa-solid fa-calculator"></i>
+                <i aria-hidden="true" class="fa-solid fa-calculator"></i>
                 <span>Cotizador</span>
             </a>
 
             <a href="{{ route('shipments.create') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.create') ? 'active' : '' }}" title="Crear envío">
-                <i class="fa-solid fa-paper-plane"></i>
+                <i aria-hidden="true" class="fa-solid fa-paper-plane"></i>
                 <span>Crear envío</span>
                 <kbd class="sb-key">N</kbd>
             </a>
 
             <a href="{{ route('shipments.index') }}" class="sb-link sb-sublink {{ request()->routeIs('shipments.index', 'shipments.show') ? 'active' : '' }}" title="Mis envíos">
-                <i class="fa-solid fa-boxes-stacked"></i>
+                <i aria-hidden="true" class="fa-solid fa-boxes-stacked"></i>
                 <span>Mis envíos</span>
             </a>
 
             <a href="{{ route('tracking.index') }}" class="sb-link sb-sublink {{ request()->routeIs('tracking.*') ? 'active' : '' }}" title="Rastreo">
-                <i class="fa-solid fa-magnifying-glass-location"></i>
+                <i aria-hidden="true" class="fa-solid fa-magnifying-glass-location"></i>
                 <span>Rastreo</span>
             </a>
 
             <a href="{{ route('incidents.index') }}" class="sb-link sb-sublink {{ request()->routeIs('incidents.*') ? 'active' : '' }}" title="Incidencias">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+                <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
                 <span>Incidencias</span>
             </a>
         </div>
 
         <div class="sb-group">
             <a href="{{ route('wallet.index') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.index') ? 'active' : '' }}" title="Wallet">
-                <i class="fa-solid fa-wallet"></i>
+                <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <span>Wallet</span>
             </a>
 
             <a href="{{ route('wallet.integrations') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.integrations') ? 'active' : '' }}" title="Integraciones">
-                <i class="fa-solid fa-store"></i>
+                <i aria-hidden="true" class="fa-solid fa-store"></i>
                 <span>Integraciones</span>
             </a>
 
             <a href="{{ route('wallet.extra-charges') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.extra-charges') ? 'active' : '' }}" title="Cargos extras">
-                <i class="fa-solid fa-receipt"></i>
+                <i aria-hidden="true" class="fa-solid fa-receipt"></i>
                 <span>Cargos extras</span>
             </a>
 
             <a href="{{ route('wallet.pickups') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.pickups') ? 'active' : '' }}" title="Recolecciones">
-                <i class="fa-solid fa-truck-pickup"></i>
+                <i aria-hidden="true" class="fa-solid fa-truck-pickup"></i>
                 <span>Recolecciones</span>
             </a>
 
             <a href="{{ route('wallet.reports') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.reports') ? 'active' : '' }}" title="Reportes">
-                <i class="fa-solid fa-chart-line"></i>
+                <i aria-hidden="true" class="fa-solid fa-chart-line"></i>
                 <span>Reportes</span>
             </a>
 
             <a href="{{ route('wallet.notices') }}" class="sb-link sb-sublink {{ request()->routeIs('wallet.notices') ? 'active' : '' }}" title="Avisos">
-                <i class="fa-solid fa-bell"></i>
+                <i aria-hidden="true" class="fa-solid fa-bell"></i>
                 <span>Avisos</span>
             </a>
 
             <a href="{{ route('wallet.index', [], false) }}#recargar" class="sb-link sb-sublink" title="Recargar saldo">
-                <i class="fa-solid fa-circle-plus"></i>
+                <i aria-hidden="true" class="fa-solid fa-circle-plus"></i>
                 <span>Recargar saldo</span>
             </a>
         </div>
@@ -100,22 +100,22 @@
         @if ($isAdmin)
             <div class="sb-group">
                 <div class="sb-group-title" title="Administración">
-                    <i class="fa-solid fa-shield-halved"></i>
+                    <i aria-hidden="true" class="fa-solid fa-shield-halved"></i>
                     <span>Administración</span>
                 </div>
 
                 <a href="{{ route('admin.dashboard') }}" class="sb-link sb-sublink {{ request()->is('admin') ? 'active' : '' }}" title="Panel admin">
-                    <i class="fa-solid fa-gauge-high"></i>
+                    <i aria-hidden="true" class="fa-solid fa-gauge-high"></i>
                     <span>Panel admin</span>
                 </a>
 
                 <a href="{{ route('admin.carriers.index') }}" class="sb-link sb-sublink {{ request()->is('admin/carriers*') ? 'active' : '' }}" title="Paqueterías y APIs">
-                    <i class="fa-solid fa-truck-fast"></i>
+                    <i aria-hidden="true" class="fa-solid fa-truck-fast"></i>
                     <span>Paqueterías y APIs</span>
                 </a>
 
                 <a href="{{ route('admin.wallet.index') }}" class="sb-link sb-sublink {{ request()->is('admin/wallet*') ? 'active' : '' }}" title="Recargas y saldos">
-                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
             </div>

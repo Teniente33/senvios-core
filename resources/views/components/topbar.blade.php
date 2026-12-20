@@ -12,7 +12,7 @@
     <div class="top-left">
         <button type="button" class="top-icon-btn menu-toggle" title="Menú" aria-label="Abrir menú"
                 onclick="document.body.classList.toggle('sidebar-open')">
-            <i class="fa-solid fa-bars"></i>
+            <i aria-hidden="true" class="fa-solid fa-bars"></i>
         </button>
 
         <span class="brand-pill">
@@ -21,28 +21,28 @@
         </span>
 
         <a href="{{ route('tracking.index') }}" class="top-icon-btn top-search" title="Rastrear guía" aria-label="Rastrear guía">
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
         </a>
     </div>
 
     <div class="top-right">
 
         <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
-            <i class="fa-solid fa-wallet"></i>
+            <i aria-hidden="true" class="fa-solid fa-wallet"></i>
             <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
-            <span class="credits-plus"><i class="fa-solid fa-plus"></i></span>
+            <span class="credits-plus"><i aria-hidden="true" class="fa-solid fa-plus"></i></span>
         </a>
 
         <span class="top-divider" aria-hidden="true"></span>
 
         <a href="{{ route('shipments.index') }}" class="top-square-btn" title="Envíos recientes" aria-label="Envíos recientes">
-            <i class="fa-regular fa-bell"></i>
+            <i aria-hidden="true" class="fa-regular fa-bell"></i>
             <span class="top-dot"></span>
         </a>
 
         <button type="button" class="top-square-btn top-gift" title="Invita y gana" aria-label="Invita y gana"
                 onclick="document.getElementById('userMenuBtn')?.click()">
-            <i class="fa-solid fa-gift"></i>
+            <i aria-hidden="true" class="fa-solid fa-gift"></i>
         </button>
 
         <div class="user-menu" id="userMenu">
@@ -50,7 +50,7 @@
                     aria-haspopup="true" aria-expanded="false" aria-controls="userMenuPanel"
                     onclick="toggleUserMenu(event)">
                 <span class="user-avatar">{{ $initial }}</span>
-                <i class="fa-solid fa-chevron-down user-caret"></i>
+                <i aria-hidden="true" class="fa-solid fa-chevron-down user-caret"></i>
             </button>
 
             <div class="user-panel" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn">
@@ -70,26 +70,26 @@
                                aria-label="Enlace de referido" onclick="this.select()">
                         <button type="button" class="up-copy-btn" id="copyReferralBtn" onclick="copyReferral()">
                             <span class="copy-text">Copiar</span>
-                            <i class="fa-regular fa-copy"></i>
+                            <i aria-hidden="true" class="fa-regular fa-copy"></i>
                         </button>
                     </div>
                 </div>
 
                 <nav class="up-links" role="none">
                     <a href="{{ route('wallet.index') }}" class="up-link-item" role="menuitem">
-                        <i class="fa-solid fa-wallet"></i>
+                        <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                         <span>Wallet</span>
                     </a>
                     <a href="{{ route('account.index') }}" class="up-link-item" role="menuitem">
-                        <i class="fa-regular fa-circle-user"></i>
+                        <i aria-hidden="true" class="fa-regular fa-circle-user"></i>
                         <span>Cuenta</span>
                     </a>
                     <a href="{{ route('team.index') }}" class="up-link-item" role="menuitem">
-                        <i class="fa-solid fa-user-group"></i>
+                        <i aria-hidden="true" class="fa-solid fa-user-group"></i>
                         <span>Mi equipo</span>
                     </a>
                     <a href="{{ route('brand.index') }}" class="up-link-item" role="menuitem">
-                        <i class="fa-solid fa-tag"></i>
+                        <i aria-hidden="true" class="fa-solid fa-tag"></i>
                         <span>Mi marca</span>
                     </a>
                 </nav>

@@ -19,8 +19,12 @@ class QuoteController extends Controller
         // KPIs (sin filtros)
         $totalQuotes = (clone $base)->count();
         $shipmentBase = $isAdmin ? Shipment::query() : Shipment::where('user_id', $user->id);
-        $shipmentsFromQuotes = (clone $shipmentBase)->whereNotNull('quote_id')->count();
-        $convertedQuotes = (clone $shipmentBase)->whereNotNull('quote_id')->distinct('quote_id')->count('quote_id');
+        $shipmentStats = (clone $shipmentBase)
+            ->whereNotNull('quote_id')
+            ->selectRaw('count(*) as shipments, count(distinct quote_id) as converted')
+            ->first();
+        $shipmentsFromQuotes = (int) ($shipmentStats->shipments ?? 0);
+        $convertedQuotes = (int) ($shipmentStats->converted ?? 0);
         $conversionRate = $totalQuotes > 0 ? round(($convertedQuotes / $totalQuotes) * 100, 1) : 0;
 
         $stats = [

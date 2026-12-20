@@ -44,6 +44,8 @@
             overlay.classList.add('show');
             overlay.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+            if (window._integrationTrapCleanup) window._integrationTrapCleanup();
+            window._integrationTrapCleanup = window.trapFocus ? window.trapFocus(overlay) : function () {};
         }
 
         function closeIntegration() {
@@ -51,7 +53,7 @@
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
-        }
+            if (window._integrationTrapCleanup) { window._integrationTrapCleanup(); window._integrationTrapCleanup = null; }
 
         async function saveIntegration() {
             if (!currentIntegrationStore) return;
