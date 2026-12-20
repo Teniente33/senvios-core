@@ -71,6 +71,15 @@
 
         </div>
 
+        <div class="doc-actions" style="margin: 18px 0; display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="{{ route('shipments.commercial-invoice', $shipment) }}" class="btn-secondary" target="_blank">
+                <i class="fa-solid fa-file-invoice"></i> Factura comercial (PDF)
+            </a>
+            <a href="{{ route('shipments.carta-porte', $shipment) }}" class="btn-secondary" target="_blank">
+                <i class="fa-solid fa-truck"></i> Carta porte (PDF)
+            </a>
+        </div>
+
         <div class="timeline-card">
             <h3>Historial</h3>
             @forelse ($shipment->events as $event)

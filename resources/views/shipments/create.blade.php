@@ -87,7 +87,7 @@
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony') }}">
+                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony', request('sender_colony')) }}">
                         <div class="cp-colonies" id="sender_cp_colonies"></div>
                     </div>
                     <div>
@@ -195,7 +195,7 @@
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony') }}">
+                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony', request('receiver_colony')) }}">
                         <div class="cp-colonies" id="receiver_cp_colonies"></div>
                     </div>
                     <div>
@@ -897,7 +897,7 @@ function updateDeliveryChip() {
 
     const isBranch = hidden.value === 'sucursal';
     chip.querySelector('i').className = isBranch ? 'fa-solid fa-store' : 'fa-solid fa-house';
-    text.textContent = isBranch ? 'Entrega en sucursal (Ocurre) · elegida en la cotización' : 'Entrega a domicilio · elegida en la cotización';
+    text.textContent = isBranch ? 'Entrega en sucursal (Ocurre)' : 'Entrega a domicilio';
 }
 
 /* ── Lookup de código postal (SEPOMEX / Zippopotam vía servidor) ── */

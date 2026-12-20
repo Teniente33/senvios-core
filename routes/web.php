@@ -12,6 +12,7 @@ use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SatClaveProdServController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\ShipmentDocumentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 use App\Http\Controllers\StpWebhookController;
@@ -74,6 +75,11 @@ Route::middleware(['auth'])->group(function () {
 
     Route::resource('shipments', ShipmentController::class)
         ->only(['index', 'create', 'store', 'show']);
+
+    Route::get('/shipments/{shipment}/commercial-invoice', [ShipmentDocumentController::class, 'commercialInvoice'])
+        ->name('shipments.commercial-invoice');
+    Route::get('/shipments/{shipment}/carta-porte', [ShipmentDocumentController::class, 'cartaPorte'])
+        ->name('shipments.carta-porte');
 
 });
 

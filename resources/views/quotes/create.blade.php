@@ -249,7 +249,11 @@ input:focus, select:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
 }
+.cp-colony:hover, .cp-colony.active { background: var(--blue-mid); color: #fff; }
 
 /* ── RESULT TOOLBAR ── */
 .result-toolbar {
@@ -717,14 +721,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
       <h1>Cotizar envío</h1>
       <p>Compara servicios, tiempos y precios entre carriers en tiempo real.</p>
     </div>
-    <div class="view-toggle">
-      <button id="btnList" class="active" type="button">
-        <i class="fa-solid fa-list"></i> Lista
-      </button>
-      <button id="btnCards" type="button">
-        <i class="fa-solid fa-grip"></i> Cards
-      </button>
-    </div>
+
   </div>
 
   {{-- ── FORM DE COTIZACIÓN ──────────────────────────────────────── --}}
@@ -1085,6 +1082,7 @@ const MOCK_QUOTES = [
 let selectedQuote   = null;
 let currentQuoteNumber = null;
 let currentView     = 'list';
+const selectedColony = { origin: '', destination: '' };
 let currentItems    = [];
 let allQuoteResults = [];
 
@@ -1130,9 +1128,7 @@ function renderQuotes(items) {
   updateMetrics(items);
 
   const results = document.getElementById('results');
-  results.className = currentView === 'cards'
-    ? 'results-list results-cards'
-    : 'results-list';
+  results.className = 'results-list';
 
   results.innerHTML = items.map((q, idx) => `
     <article class="rate-row" style="animation:fadeUp .2s ease both;animation-delay:${idx*40}ms">
@@ -1233,8 +1229,10 @@ function createShipment(quote) {
     delivery_type: document.querySelector('input[name="delivery_type"]:checked')?.value || 'domicilio',
     sender_country: document.getElementById('origin_country').value || 'MX',
     sender_postal_code: document.getElementById('origin_zip').value || '',
+    sender_colony: selectedColony.origin || '',
     receiver_country: document.getElementById('destination_country').value || 'MX',
-    receiver_postal_code: document.getElementById('destination_zip').value || ''
+    receiver_postal_code: document.getElementById('destination_zip').value || '',
+    receiver_colony: selectedColony.destination || ''
   });
   window.location.href = `${SENVIOS.shipmentsUrl}?${params.toString()}`;
 }
@@ -1328,19 +1326,6 @@ document.getElementById('sortBy').addEventListener('change', function() {
   if (currentItems.length) sortQuotes(this.value, currentItems);
 });
 
-// ── Toggle vista ─────────────────────────────────────────────────────────
-document.getElementById('btnList').addEventListener('click', function() {
-  currentView = 'list';
-  this.classList.add('active');
-  document.getElementById('btnCards').classList.remove('active');
-  if (currentItems.length) renderQuotes(currentItems);
-});
-document.getElementById('btnCards').addEventListener('click', function() {
-  currentView = 'cards';
-  this.classList.add('active');
-  document.getElementById('btnList').classList.remove('active');
-  if (currentItems.length) renderQuotes(currentItems);
-});
 
 // ── Filtros rápidos ──────────────────────────────────────────────────────
 document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -1478,10 +1463,16 @@ const PostalLookup = (() => {
 
   function setColonies(prefix, colonias) {
     const el = document.getElementById(`${prefix}_colonies`);
-    if (!colonias?.length) { el.innerHTML = ''; return; }
-    el.innerHTML = colonias
-      .map(c => `<span class="cp-colony" title="${c}">${c}</span>`)
-      .join('');
+    if (!colonias?.length) { el.innerHTML = ''; selectedColony[prefix] = ''; return; }
+    const btns = colonias.map(c => `<button type="button" class="cp-colony" data-colony="${c.replace(/"/g,'&quot;')}">${c}</button>`).join('');
+    el.innerHTML = btns + `<button type="button" class="cp-colony cp-colony-other" data-colony="">Otro (escribir manualmente)</button>`;
+    el.querySelectorAll('.cp-colony').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.querySelectorAll('.cp-colony').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedColony[prefix] = btn.dataset.colony || '';
+      });
+    });
   }
 
   function attachInput(zipId, countryId, prefix) {
