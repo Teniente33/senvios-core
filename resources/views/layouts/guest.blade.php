@@ -45,12 +45,19 @@
                 {{ $slot }}
             </div>
         </div>
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+        <meta http-equiv="Pragma" content="no-cache">
+        <meta http-equiv="Expires" content="0">
         <script>
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function () {
                     navigator.serviceWorker.register('/sw.js').catch(function () {});
                 });
             }
+            // Evita tokens CSRF obsoletos al restaurar la página desde bfcache (móvil).
+            window.addEventListener('pageshow', function (e) {
+                if (e.persisted) window.location.reload();
+            });
         </script>
     </body>
 </html>

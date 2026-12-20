@@ -17,8 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withMiddleware(function (Middleware $middleware) {
 
-        // Los proxies de confianza se configuran en config/trustedproxy.php
-        // (variable TRUSTED_PROXIES). Por defecto no se confía en ninguno.
+        // Hostinger (y otros hostings compartidos) sirven la app detrás de un
+        // proxy inverso que termina TLS. Confiar en él permite detectar HTTPS
+        // correctamente y evitar cookies/formularios con URL http:// (419 en móvil).
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
