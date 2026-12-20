@@ -99,6 +99,11 @@ class WalletController extends Controller
         if ($status = $request->input('status')) {
             $query->where('status', $status);
         }
+        if ($carrier = $request->input('carrier')) {
+            $query->whereHas('shipment', function ($sq) use ($carrier) {
+                $sq->where('service_name', 'like', '%' . $carrier . '%');
+            });
+        }
         if ($from = $request->input('date_from')) {
             $query->whereDate('scheduled_date', '>=', $from);
         }
@@ -116,6 +121,9 @@ class WalletController extends Controller
             $perPage = 10;
         }
 
+        $carriersQuery = $isAdmin ? Shipment::query() : Shipment::where('user_id', $user->id);
+        $carriers = $carriersQuery->select('service_name')->distinct()->pluck('service_name')->filter()->values();
+
         $pickups = $query->paginate($perPage)->withQueryString();
 
         $shipments = $isAdmin
@@ -125,6 +133,7 @@ class WalletController extends Controller
         return view('wallet.pickups', [
             'pickups' => $pickups,
             'shipments' => $shipments,
+            'carriers' => $carriers,
         ]);
     }
 
@@ -147,6 +156,11 @@ class WalletController extends Controller
         }
         if ($status = $request->input('status')) {
             $query->where('status', $status);
+        }
+        if ($carrier = $request->input('carrier')) {
+            $query->whereHas('shipment', function ($sq) use ($carrier) {
+                $sq->where('service_name', 'like', '%' . $carrier . '%');
+            });
         }
         if ($from = $request->input('date_from')) {
             $query->whereDate('scheduled_date', '>=', $from);

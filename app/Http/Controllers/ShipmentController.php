@@ -35,6 +35,9 @@ class ShipmentController extends Controller
         if ($status = $request->input('status')) {
             $query->where('status', $status);
         }
+        if ($carrier = $request->input('carrier')) {
+            $query->where('service_name', 'like', '%' . $carrier . '%');
+        }
         if ($from = $request->input('date_from')) {
             $query->whereDate('created_at', '>=', $from);
         }
@@ -57,9 +60,15 @@ class ShipmentController extends Controller
             $perPage = 10;
         }
 
+        $carriers = Shipment::query();
+        if (! $user->hasRole('super_admin')) {
+            $carriers->where('user_id', $user->id);
+        }
+        $carriers = $carriers->select('service_name')->distinct()->pluck('service_name')->filter()->values();
+
         $shipments = $query->paginate($perPage)->withQueryString();
 
-        return view('shipments.index', compact('shipments'));
+        return view('shipments.index', compact('shipments', 'carriers'));
     }
 
     public function export(Request $request)
@@ -80,6 +89,9 @@ class ShipmentController extends Controller
         }
         if ($status = $request->input('status')) {
             $query->where('status', $status);
+        }
+        if ($carrier = $request->input('carrier')) {
+            $query->where('service_name', 'like', '%' . $carrier . '%');
         }
         if ($from = $request->input('date_from')) {
             $query->whereDate('created_at', '>=', $from);

@@ -19,6 +19,12 @@
         <form method="GET" action="{{ route('shipments.index') }}" class="table-toolbar">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por guía, remitente o destinatario..." class="search-input">
             <div class="table-filters">
+                <select name="carrier">
+                    <option value="">Paquetería</option>
+                    @foreach ($carriers as $c)
+                        <option value="{{ $c }}" @selected(request('carrier') === $c)>{{ $c }}</option>
+                    @endforeach
+                </select>
                 <select name="status">
                     <option value="">Estado</option>
                     @foreach (['pending','in_transit','delivered'] as $st)

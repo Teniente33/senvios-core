@@ -58,6 +58,12 @@
         <form method="GET" action="{{ route('wallet.pickups') }}" class="table-toolbar" style="margin-top:14px;">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por folio o guía..." class="search-input">
             <div class="table-filters">
+                <select name="carrier">
+                    <option value="">Paquetería</option>
+                    @foreach ($carriers as $c)
+                        <option value="{{ $c }}" @selected(request('carrier') === $c)>{{ $c }}</option>
+                    @endforeach
+                </select>
                 <select name="status">
                     <option value="">Estado</option>
                     @foreach (['scheduled','confirmed','in_progress','collected','cancelled','failed','requires_attention'] as $st)
