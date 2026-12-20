@@ -9,10 +9,12 @@ class QuoteController extends Controller
 {
     public function index(Request $request)
     {
-        $userId = $request->user()?->id;
-        $base = Quote::where('user_id', $userId);
+        $user = $request->user();
+        $base = $user->hasRole('super_admin')
+            ? Quote::query()
+            : Quote::where('user_id', $user->id);
 
-        $quotes = (clone $base)->latest()->paginate(20);
+        $quotes = (clone $base)->with('user')->latest()->paginate(20);
 
         $totals = (clone $base)->pluck('total');
         $stats = [
