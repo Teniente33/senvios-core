@@ -85,6 +85,7 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
 
+    Route::get('/quotes', [\App\Http\Controllers\QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/create', function () {
         return view('quotes.create');
     })->name('quotes.create');

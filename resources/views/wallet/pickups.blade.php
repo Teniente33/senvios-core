@@ -53,16 +53,19 @@
             <button type="submit" class="btn-primary" style="margin-top:12px;">Agendar recolección</button>
         </form>
 
-        <div class="table-card" style="margin-top:14px;">
+        <div class="table-card" style="margin-top:14px; overflow-x:auto;">
             <table class="wallet-table">
                 <thead>
                     <tr>
                         <th>Fecha</th>
-                        <th>Hora</th>
-                        <th>Tracking</th>
-                        <th>Dirección</th>
+                        <th>Paquetería</th>
+                        <th>Guía</th>
                         <th>Paquetes</th>
+                        <th>Dirección</th>
+                        <th>Horario</th>
+                        <th>Folio</th>
                         <th>Estado</th>
+                        <th>Qué corregir</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -70,11 +73,14 @@
                     @forelse ($pickups as $pickup)
                         <tr>
                             <td>{{ $pickup->scheduled_date?->format('d/m/Y') }}</td>
-                            <td>{{ $pickup->preferred_time ?: '—' }}</td>
-                            <td>{{ $pickup->shipment?->tracking_number ?? $pickup->shipment_id ?? '—' }}</td>
-                            <td>{{ $pickup->address }}</td>
+                            <td>{{ $pickup->shipment?->service_name ?? '—' }}</td>
+                            <td>{{ $pickup->shipment?->tracking_number ?? '—' }}</td>
                             <td>{{ $pickup->packages }}</td>
+                            <td>{{ $pickup->address }}</td>
+                            <td>{{ $pickup->preferred_time ?: '—' }}</td>
+                            <td>REC-{{ str_pad($pickup->id, 6, '0', STR_PAD_LEFT) }}</td>
                             <td><span class="pill {{ $pickup->status }}">{{ $pickup->status }}</span></td>
+                            <td>{{ $pickup->correction ?: '—' }}</td>
                             <td>
                                 <form method="POST" action="{{ route('wallet.pickups.destroy', $pickup) }}" onsubmit="return confirm('¿Cancelar recolección?')" style="display:inline;">
                                     @csrf
@@ -85,7 +91,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="muted pad">Aún no tienes recolecciones agendadas.</td>
+                            <td colspan="10" class="muted pad">Aún no tienes recolecciones agendadas.</td>
                         </tr>
                     @endforelse
                 </tbody>

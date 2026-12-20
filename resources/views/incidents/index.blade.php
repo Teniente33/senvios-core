@@ -144,6 +144,14 @@
     .pill.in_progress { background:#fef3c7; color:#92400e; }
     .pill.resolved { background:#ecfdf5; color:#059669; }
     .pill.closed { background:#e2e8f0; color:#475569; }
+    .wallet-page#incidents-top .table-card { overflow-x:auto; }
+    @media (max-width:768px){
+        .wallet-page > div[style*="justify-content:space-between"] { flex-direction:column; gap:10px; align-items:stretch; }
+        .wallet-page form[style*="display:flex"] { flex-wrap:wrap; }
+        .wallet-page form[style*="display:flex"] input,
+        .wallet-page form[style*="display:flex"] select { max-width:100%; flex:1 1 45%; }
+        #incident-modal > div { width:95%; padding:16px; }
+    }
 </style>
 @endpush
 

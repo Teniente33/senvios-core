@@ -28,7 +28,7 @@
         .btn-light { background: #fff; border: 1px solid #e2e8f0; color: #1e1b4b; padding: 10px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700; }
         .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; box-shadow: 0 6px 18px rgba(15,23,42,.05); transition: box-shadow .18s ease, transform .18s ease; }
-        .card:hover { box-shadow: 0 10px 26px rgba(15,23,42,.08); transform: translateY(-1px); }
+        .card:hover { box-shadow: 0 14px 34px rgba(15,23,42,.10); transform: translateY(-4px) scale(1.02); }
         .card label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
         .card label:first-child { margin-top: 0; }
         .card input:not([type="checkbox"]):not([type="radio"]), .card select, .card textarea {
@@ -184,7 +184,9 @@
 
         .wallet-section { margin-top: 28px; }
         .integrations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 14px; }
-        .integration-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .integration-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.04); }
+        .integration-card:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 18px 40px rgba(15,23,42,.12); border-color: #ddd6fe; }
+        .integration-card .integration-connect { margin-top: auto; width: 100%; text-align: center; }
         .integration-head { display: flex; align-items: center; gap: 12px; }
         .integration-logo { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .integration-head strong { display: block; font-size: 14px; color: #0f172a; }

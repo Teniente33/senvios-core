@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pickup extends Model
 {
-    protected $fillable = ['user_id', 'shipment_id', 'scheduled_date', 'preferred_time', 'address', 'packages', 'status'];
+    protected $fillable = ['user_id', 'shipment_id', 'scheduled_date', 'preferred_time', 'address', 'packages', 'status', 'correction'];
 
     protected $casts = [
         'scheduled_date' => 'date',

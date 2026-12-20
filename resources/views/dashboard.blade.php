@@ -20,8 +20,13 @@
         <div class="magnet-grid">
             <a href="{{ route('quotes.create') }}" class="magnet-card">
                 <span class="magnet-icon tint-violet"><i class="fa-solid fa-calculator"></i></span>
+                <strong>Cotizar</strong>
+                <small>Crear una nueva cotización</small>
+            </a>
+            <a href="{{ route('quotes.index') }}" class="magnet-card">
+                <span class="magnet-icon tint-blue"><i class="fa-solid fa-list"></i></span>
                 <strong>Cotizaciones</strong>
-                <small>Crear y guardar cotizaciones</small>
+                <small>Historial y generar envío</small>
             </a>
             <a href="{{ route('shipments.index') }}" class="magnet-card">
                 <span class="magnet-icon tint-blue"><i class="fa-solid fa-box"></i></span>
@@ -67,21 +72,6 @@
                 <span class="magnet-icon tint-pink"><i class="fa-solid fa-bell"></i></span>
                 <strong>Avisos</strong>
                 <small>Notificaciones del sistema</small>
-            </a>
-            <a href="{{ route('account.index') }}" class="magnet-card">
-                <span class="magnet-icon tint-blue"><i class="fa-solid fa-user-gear"></i></span>
-                <strong>Cuenta</strong>
-                <small>Perfil y seguridad</small>
-            </a>
-            <a href="{{ route('team.index') }}" class="magnet-card">
-                <span class="magnet-icon tint-violet"><i class="fa-solid fa-users"></i></span>
-                <strong>Mi equipo</strong>
-                <small>Colaboradores</small>
-            </a>
-            <a href="{{ route('brand.index') }}" class="magnet-card">
-                <span class="magnet-icon tint-green"><i class="fa-solid fa-palette"></i></span>
-                <strong>Mi marca</strong>
-                <small>Personalización</small>
             </a>
         </div>
 
@@ -201,7 +191,7 @@
             background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 20px;
             transition: transform .15s ease, box-shadow .15s ease;
         }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .07); }
+        .stat-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 14px 32px rgba(15, 23, 42, .10); }
         .stat-icon {
             width: 52px; height: 52px; border-radius: 16px;
             display: inline-flex; align-items: center; justify-content: center;
