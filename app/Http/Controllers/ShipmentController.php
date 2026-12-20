@@ -66,9 +66,19 @@ class ShipmentController extends Controller
         }
         $carriers = $carriers->select('service_name')->distinct()->pluck('service_name')->filter()->values();
 
+        $kpis = [
+            'total' => (clone $query)->count(),
+            'guides' => (clone $query)->count(),
+            'pending_pickup' => (clone $query)->where('status', 'pending')->count(),
+            'in_transit' => (clone $query)->where('status', 'in_transit')->count(),
+            'out_for_delivery' => (clone $query)->where('status', 'out_for_delivery')->count(),
+            'delivered' => (clone $query)->where('status', 'delivered')->count(),
+            'incidents' => (clone $query)->whereHas('incidents')->count(),
+        ];
+
         $shipments = $query->paginate($perPage)->withQueryString();
 
-        return view('shipments.index', compact('shipments', 'carriers'));
+        return view('shipments.index', compact('shipments', 'carriers', 'kpis'));
     }
 
     public function export(Request $request)

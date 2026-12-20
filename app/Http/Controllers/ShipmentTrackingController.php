@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shipment;
+use App\Support\LogisticsStatus;
 use Illuminate\Http\Request;
 
 class ShipmentTrackingController extends Controller
@@ -31,23 +32,36 @@ class ShipmentTrackingController extends Controller
             ], 404);
         }
 
+        $events = $shipment->events->sortByDesc('event_date')->values();
+
         return response()->json([
             'success' => true,
             'shipment' => [
                 'tracking_number' => $shipment->tracking_number,
                 'status' => $shipment->status,
+                'normalized_status' => LogisticsStatus::normalize($shipment->status),
+                'status_label' => LogisticsStatus::label($shipment->status),
                 'service_name' => $shipment->service_name,
                 'service_price' => $shipment->service_price,
-                'sender_name' => $shipment->sender_name,
                 'sender_city' => $shipment->sender_city,
-                'receiver_name' => $shipment->receiver_name,
+                'sender_state' => $shipment->sender_state,
                 'receiver_city' => $shipment->receiver_city,
+                'receiver_state' => $shipment->receiver_state,
                 'created_at' => $shipment->created_at?->toDateTimeString(),
+                'last_synced_at' => $shipment->last_synced_at?->toDateTimeString(),
             ],
-            'events' => $shipment->events->map(fn ($e) => [
+            'events' => $events->map(fn ($e) => [
                 'status' => $e->status,
+                'normalized_status' => $e->normalized_status ?: LogisticsStatus::normalize($e->status),
+                'status_label' => LogisticsStatus::label($e->normalized_status ?: $e->status),
                 'description' => $e->description,
+                'original_description' => $e->original_description,
                 'location' => $e->location,
+                'city' => $e->city,
+                'province' => $e->province,
+                'country' => $e->country,
+                'logistics_center' => $e->logistics_center,
+                'source' => $e->source,
                 'event_date' => $e->event_date?->toDateTimeString(),
             ])->values(),
         ]);

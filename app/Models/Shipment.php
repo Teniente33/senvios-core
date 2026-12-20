@@ -61,12 +61,18 @@ class Shipment extends Model
 
         'service_name',
         'service_price',
+        'last_synced_at',
+        'sync_error',
     ];
 
     public function events(): HasMany
     {
         return $this->hasMany(ShipmentEvent::class)->orderByDesc('event_date');
     }
+
+    protected $casts = [
+        'last_synced_at' => 'datetime',
+    ];
 
     public function user(): BelongsTo
     {

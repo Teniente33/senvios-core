@@ -70,6 +70,7 @@
                         <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucfirst(str_replace('_',' ',$st)) }}</option>
                     @endforeach
                 </select>
+                @include('partials.date-range-filter')
                 <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
                 <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
                 <select name="per_page">

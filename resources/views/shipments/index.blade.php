@@ -8,12 +8,21 @@
 
         <div class="head-row">
             <div>
-                <span class="section-kicker">// SHIPMENTS</span>
                 <h1 class="page-title">Envíos</h1>
             </div>
             <a href="{{ route('shipments.create') }}" class="btn-primary">
                 <i class="fa-solid fa-plus"></i> Crear envío
             </a>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">{{ $kpis['total'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Guías generadas</div><div class="kpi-value">{{ $kpis['guides'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pend. recolección</div><div class="kpi-value">{{ $kpis['pending_pickup'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">En tránsito</div><div class="kpi-value">{{ $kpis['in_transit'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">En reparto</div><div class="kpi-value">{{ $kpis['out_for_delivery'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Entregados</div><div class="kpi-value">{{ $kpis['delivered'] }}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Incidencias</div><div class="kpi-value">{{ $kpis['incidents'] }}</div></div>
         </div>
 
         <form method="GET" action="{{ route('shipments.index') }}" class="table-toolbar">
@@ -31,6 +40,7 @@
                         <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucfirst(str_replace('_',' ',$st)) }}</option>
                     @endforeach
                 </select>
+                @include('partials.date-range-filter')
                 <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
                 <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
                 <select name="per_page">
@@ -82,7 +92,7 @@
                                         —
                                     @endif
                                 </td>
-                                <td><span class="status {{ $shipment->status }}">{{ $shipment->status }}</span></td>
+                                <td><span class="status {{ $shipment->status }}">{{ \App\Support\LogisticsStatus::label($shipment->status) }}</span></td>
                                 <td>{{ $shipment->created_at?->format('d/m/Y H:i') }}</td>
                                 <td class="actions">
                                     <a href="{{ route('shipments.show', $shipment) }}" class="btn-compact">Ver</a>
@@ -109,7 +119,7 @@
                             <div class="mc-row"><span class="mc-label">Destinatario</span><span>{{ $shipment->receiver_name }}</span></div>
                             <div class="mc-row"><span class="mc-label">Servicio</span><span>{{ $shipment->service_name ?? '—' }}</span></div>
                             <div class="mc-row"><span class="mc-label">Precio</span><span>@if($shipment->service_price !== null) ${{ number_format((float)$shipment->service_price,2) }} MXN @endif</span></div>
-                            <div class="mc-row"><span class="mc-label">Estado</span><span class="status {{ $shipment->status }}">{{ $shipment->status }}</span></div>
+                            <div class="mc-row"><span class="mc-label">Estado</span><span class="status {{ $shipment->status }}">{{ \App\Support\LogisticsStatus::label($shipment->status) }}</span></div>
                             <div class="mc-row"><span class="mc-label">Fecha</span><span>{{ $shipment->created_at?->format('d/m/Y H:i') }}</span></div>
                             <div style="margin-top:10px;">
                                 <a href="{{ route('shipments.show', $shipment) }}" class="btn-compact">Ver</a>
@@ -141,5 +151,9 @@
         .status.in_transit { background: #eff6ff; color: #2563eb; }
         .status.delivered { background: #ecfdf5; color: #059669; }
         .status.pending { background: #fff7ed; color: #ea580c; }
+        .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
+        .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+        .kpi-value { font-size: 22px; font-weight: 900; color: #1e3a8a; margin-top: 4px; }
     </style>
 @endpush
