@@ -1,11 +1,13 @@
 @push('styles')
     <style>
         .wallet-page { max-width: 1200px; }
-        .wallet-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%); color: #fff; border-radius: 24px; padding: 30px 32px; margin-bottom: 20px; box-shadow: 0 18px 40px rgba(30, 58, 138, .25); }
+        .wallet-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: transparent; color: inherit; border-radius: 0; padding: 8px 0 18px; margin-bottom: 12px; box-shadow: none; border-bottom: 1px solid #e2e8f0; }
+        .wallet-hero-text .section-kicker { color: #7c3aed; }
+        .wallet-hero .page-title { font-size: 46px; font-weight: 900; color: #1e1b4b; text-shadow: 0 2px 0 #c7d2fe, 0 4px 0 #a5b4fc, 0 6px 0 #818cf8, 0 8px 12px rgba(79,70,229,.25); transition: transform .18s ease, text-shadow .18s ease, color .18s ease; display: inline-block; }
+        .wallet-hero .page-title:hover { color: #4338ca; transform: translateY(-3px); text-shadow: 0 2px 0 #c7d2fe, 0 4px 0 #a5b4fc, 0 6px 0 #818cf8, 0 10px 18px rgba(79,70,229,.45); }
         .wallet-hero-text { flex: 1; min-width: 240px; }
-        .wallet-hero-text .section-kicker { color: #93c5fd; }
-        .wallet-hero-text .page-title { color: #fff; }
-        .wallet-hero-text .muted { color: #cbd5e1; }
+        .wallet-hero-text .section-kicker { color: #7c3aed; }
+        .wallet-hero-text .muted { color: #64748b; }
         .wallet-hero-balance { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
         .hero-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #93c5fd; font-weight: 700; }
         .hero-amount { font-size: 34px; font-weight: 900; color: #fff; }

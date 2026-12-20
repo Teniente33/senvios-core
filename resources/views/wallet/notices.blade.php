@@ -4,7 +4,7 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero" style="background:linear-gradient(135deg,#7c2d12 0%,#ea580c 55%,#fb923c 100%);">
+        <div class="wallet-hero">
             <div class="wallet-hero-text">
                 <span class="section-kicker">// AVISOS</span>
                 <h1 class="page-title">Avisos</h1>
