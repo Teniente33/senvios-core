@@ -10,6 +10,25 @@
         <a href="{{ route('quotes.create') }}" class="dash-cta"><i class="fa-solid fa-plus"></i> Cotizar</a>
     </div>
 
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;">
+        <div class="card" style="padding:14px;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Cotizaciones</div>
+            <div style="font-size:22px;font-weight:800;color:#1e1b4b;">{{ $stats['count'] }}</div>
+        </div>
+        <div class="card" style="padding:14px;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Mejor precio</div>
+            <div style="font-size:22px;font-weight:800;color:#1e1b4b;">${{ number_format($stats['best'], 2) }}</div>
+        </div>
+        <div class="card" style="padding:14px;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Precio promedio</div>
+            <div style="font-size:22px;font-weight:800;color:#1e1b4b;">${{ number_format($stats['avg'], 2) }}</div>
+        </div>
+        <div class="card" style="padding:14px;">
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;">Diferencia</div>
+            <div style="font-size:22px;font-weight:800;color:#1e1b4b;">${{ number_format($stats['diff'], 2) }}</div>
+        </div>
+    </div>
+
     <div class="card">
         @if ($quotes->isEmpty())
             <div class="empty-state">

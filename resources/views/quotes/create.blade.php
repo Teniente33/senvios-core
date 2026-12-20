@@ -786,8 +786,8 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
           </label>
           <div class="inline-fields">
             <select id="destination_country" name="destination_country">
-              <option value="US" selected>🇺🇸 US</option>
-              <option value="MX">🇲🇽 MX</option>
+              <option value="MX" selected>🇲🇽 MX</option>
+              <option value="US">🇺🇸 US</option>
               <option value="CA">🇨🇦 CA</option>
               <option value="CO">🇨🇴 CO</option>
             </select>
@@ -1268,6 +1268,19 @@ function setShipmentType(type) {
 document.querySelectorAll('.st-opt').forEach(btn => {
   btn.addEventListener('click', () => setShipmentType(btn.dataset.type));
 });
+
+function autoShipmentType() {
+  const same = originCountryEl.value === destinationCountryEl.value;
+  const type = same ? 'nacional' : 'internacional';
+  shipTypeInput.value = type;
+  document.querySelectorAll('.st-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === type);
+  });
+  shipTypeWrap.classList.remove('error');
+}
+originCountryEl.addEventListener('change', autoShipmentType);
+destinationCountryEl.addEventListener('change', autoShipmentType);
+autoShipmentType();
 
 // ── Submit del formulario ────────────────────────────────────────────────
 document.getElementById('quoteForm').addEventListener('submit', async function(e) {
