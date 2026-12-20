@@ -210,6 +210,22 @@
             box-shadow: 0 0 0 3px rgba(124, 58, 237, .15);
         }
 
+        /* ── KPI cards ─────────────────────────────────────── */
+        .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; will-change: transform; }
+        .kpi-card.magnetic { cursor: pointer; }
+        .kpi-card.active { border-color: #1e3a8a; box-shadow: 0 0 0 2px rgba(30,58,138,.15); }
+        .kpi-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .kpi-body { flex: 1; min-width: 0; }
+        .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+        .kpi-value { font-size: 24px; font-weight: 900; color: #1e3a8a; margin-top: 2px; }
+        .kpi-desc { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+        .kpi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .kpi-variation { font-size: 12px; font-weight: 700; }
+        .kpi-variation.up { color: #059669; }
+        .kpi-variation.down { color: #dc2626; }
+        .kpi-trend { font-size: 11px; color: #94a3b8; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
         /* ── Avisos ────────────────────────────────────────── */
         .app-content .alert-success,
         .app-content .flash-status {
@@ -248,6 +264,49 @@
 </div>
 
 @stack('scripts')
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+(function () {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    if (reduce || touch) return;
+    document.querySelectorAll('.magnetic').forEach(card => {
+        let raf = null;
+        card.addEventListener('mousemove', e => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            if (raf) cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                card.style.transform = `translate(${x*4}px, ${y*4}px) scale(1.02)`;
+                card.style.boxShadow = '0 8px 24px rgba(15,23,42,.12)';
+            });
+        });
+        card.addEventListener('mouseleave', () => {
+            if (raf) cancelAnimationFrame(raf);
+            card.style.transform = '';
+            card.style.boxShadow = '';
+        });
+    });
+    // CountUp simple
+    document.querySelectorAll('[data-countup]').forEach(el => {
+        const target = parseFloat(el.dataset.countup) || 0;
+        const dur = 400;
+        const start = performance.now();
+        const from = 0;
+        function step(t) {
+            const p = Math.min((t - start) / dur, 1);
+            el.textContent = Math.round(from + (target - from) * p);
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    });
+})();
+</script>
+<script>
+    if (window.lucide) { window.lucide.createIcons(); }
+</script>
 
 <script>
     if ('serviceWorker' in navigator) {

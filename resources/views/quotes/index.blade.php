@@ -11,27 +11,11 @@
     </div>
 
     {{-- KPIs --}}
-    <div class="magnet-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
-        <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fa-solid fa-calculator"></i></span>
-            <strong>{{ $stats['quotes'] }}</strong>
-            <small>Cotizaciones</small>
-        </div>
-        <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#eff6ff;color:#2563eb;"><i class="fa-solid fa-box"></i></span>
-            <strong>{{ $stats['shipments'] }}</strong>
-            <small>Envíos generados</small>
-        </div>
-        <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#ecfdf5;color:#059669;"><i class="fa-solid fa-check"></i></span>
-            <strong>{{ $stats['conversions'] }}</strong>
-            <small>Conversiones</small>
-        </div>
-        <div class="magnet-card" style="cursor:default;">
-            <span class="magnet-icon" style="background:#fff7ed;color:#ea580c;"><i class="fa-solid fa-percent"></i></span>
-            <strong>{{ $stats['rate'] }}%</strong>
-            <small>Tasa de conversión</small>
-        </div>
+    <div class="kpi-grid">
+        <x-kpi-card icon="clipboard-list" color="indigo" label="Cotizaciones" :value="$stats['quotes']" description="Guardadas" />
+        <x-kpi-card icon="package" color="blue" label="Envíos generados" :value="$stats['shipments']" description="Convertidas" />
+        <x-kpi-card icon="circle-check" color="green" label="Conversiones" :value="$stats['conversions']" description="Exitosas" />
+        <x-kpi-card icon="percent" color="amber" label="Tasa de conversión" :value="$stats['rate']" description="%" />
     </div>
 
     @include('partials.table-styles')
@@ -53,8 +37,6 @@
                 @endforeach
             </select>
             @include('partials.date-range-filter')
-            <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
-            <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
             <select name="per_page">
                 @foreach ([10,25,50,100] as $pp)
                     <option value="{{ $pp }}" @selected((int)request('per_page',10) === $pp)>{{ $pp }}</option>

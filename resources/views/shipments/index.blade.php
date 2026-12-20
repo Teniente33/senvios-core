@@ -15,19 +15,23 @@
             </a>
         </div>
 
-        <div class="kpi-row">
-            <div class="kpi-card"><div class="kpi-label">Total</div><div class="kpi-value">{{ $kpis['total'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Guías generadas</div><div class="kpi-value">{{ $kpis['guides'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Pend. recolección</div><div class="kpi-value">{{ $kpis['pending_pickup'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">En tránsito</div><div class="kpi-value">{{ $kpis['in_transit'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">En reparto</div><div class="kpi-value">{{ $kpis['out_for_delivery'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Entregados</div><div class="kpi-value">{{ $kpis['delivered'] }}</div></div>
-            <div class="kpi-card"><div class="kpi-label">Incidencias</div><div class="kpi-value">{{ $kpis['incidents'] }}</div></div>
+        <div class="kpi-grid">
+            <x-kpi-card icon="package" color="navy" label="Total de envíos" :value="$kpis['total']" description="En el periodo" filter="all" />
+            <x-kpi-card icon="clipboard-list" color="indigo" label="Guías generadas" :value="$kpis['guides']" description="Creadas" filter="created" />
+            <x-kpi-card icon="clock" color="amber" label="Pendientes" :value="$kpis['pending_pickup']" description="Por recolectar" filter="pending" />
+            <x-kpi-card icon="truck" color="blue" label="En tránsito" :value="$kpis['in_transit']" description="En camino" filter="in_transit" />
+            <x-kpi-card icon="map-pin" color="cyan" label="En reparto" :value="$kpis['out_for_delivery']" description="Última milla" filter="out_for_delivery" />
+            <x-kpi-card icon="circle-check" color="green" label="Entregados" :value="$kpis['delivered']" description="Completados" filter="delivered" />
+            <x-kpi-card icon="triangle-alert" color="red" label="Incidencias" :value="$kpis['incidents']" description="Con problemas" filter="incidents" />
         </div>
 
-        <form method="GET" action="{{ route('shipments.index') }}" class="table-toolbar">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por guía, remitente o destinatario..." class="search-input">
-            <div class="table-filters">
+        <form method="GET" action="{{ route('shipments.index') }}" class="table-toolbar" id="shipmentsFilterForm">
+            <div class="toolbar-row">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por guía, remitente o destinatario..." class="search-input">
+                @include('partials.date-range-filter')
+                <button type="button" class="btn-compact" id="toggleFilters"><i class="fa-solid fa-sliders"></i> Filtros</button>
+            </div>
+            <div class="advanced-filters" id="advancedFilters" style="display:none;">
                 <select name="carrier">
                     <option value="">Paquetería</option>
                     @foreach ($carriers as $c)
@@ -40,18 +44,10 @@
                         <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucfirst(str_replace('_',' ',$st)) }}</option>
                     @endforeach
                 </select>
-                @include('partials.date-range-filter')
-                <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
-                <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
-                <select name="per_page">
-                    @foreach ([10,25,50,100] as $pp)
-                        <option value="{{ $pp }}" @selected((int)request('per_page',10) === $pp)>{{ $pp }}</option>
-                    @endforeach
-                </select>
+                <button type="submit" class="btn-compact primary"><i class="fa-solid fa-filter"></i> Aplicar</button>
+                <a href="{{ route('shipments.index') }}" class="btn-compact"><i class="fa-solid fa-xmark"></i> Limpiar</a>
+                <a href="{{ route('shipments.export', request()->query()) }}" class="btn-compact"><i class="fa-solid fa-download"></i> Exportar</a>
             </div>
-            <button type="submit" class="btn-compact primary"><i class="fa-solid fa-filter"></i> Filtrar</button>
-            <a href="{{ route('shipments.index') }}" class="btn-compact"><i class="fa-solid fa-xmark"></i> Limpiar</a>
-            <a href="{{ route('shipments.export', request()->query()) }}" class="btn-compact"><i class="fa-solid fa-download"></i> CSV</a>
         </form>
 
         @if ($shipments->isEmpty())
@@ -130,7 +126,14 @@
 
                 <div class="pagination-bar">
                     <div>Mostrando {{ $shipments->firstItem() }}–{{ $shipments->lastItem() }} de {{ $shipments->total() }}</div>
-                    <div>{{ $shipments->links() }}</div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <select name="per_page" form="shipmentsFilterForm">
+                            @foreach ([10,25,50,100] as $pp)
+                                <option value="{{ $pp }}" @selected((int)request('per_page',10) === $pp)>{{ $pp }}</option>
+                            @endforeach
+                        </select>
+                        {{ $shipments->links() }}
+                    </div>
                 </div>
             </div>
         @endif
@@ -156,4 +159,33 @@
         .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
         .kpi-value { font-size: 22px; font-weight: 900; color: #1e3a8a; margin-top: 4px; }
     </style>
+@endpush
+
+@push('scripts')
+<script>
+(function(){
+  const toggle = document.getElementById('toggleFilters');
+  const panel = document.getElementById('advancedFilters');
+  if (toggle && panel) {
+    toggle.addEventListener('click', () => {
+      panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+    });
+  }
+  document.querySelectorAll('.kpi-card[data-filter]').forEach(card => {
+    card.addEventListener('click', () => {
+      const f = card.dataset.filter;
+      const form = document.querySelector('form.table-toolbar');
+      if (!form) return;
+      const statusSelect = form.querySelector('select[name="status"]');
+      if (!statusSelect) return;
+      if (f === 'all' || f === 'incidents') {
+        statusSelect.value = '';
+      } else {
+        statusSelect.value = f;
+      }
+      form.submit();
+    });
+  });
+})();
+</script>
 @endpush

@@ -71,8 +71,6 @@
                     @endforeach
                 </select>
                 @include('partials.date-range-filter')
-                <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
-                <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
                 <select name="per_page">
                     @foreach ([10,25,50,100] as $pp)
                         <option value="{{ $pp }}" @selected((int)request('per_page',10) === $pp)>{{ $pp }}</option>

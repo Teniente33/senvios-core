@@ -1,19 +1,37 @@
 @php
     $period = request('period', 'month');
+    $periods = [
+        'today' => 'Hoy',
+        'week' => 'Semana',
+        'month' => 'Mes',
+        'bimester' => 'Bimestre',
+        'quarter' => 'Trimestre',
+        'semester' => 'Semestre',
+        'year' => 'Año',
+        'custom' => 'Rango personalizado',
+    ];
 @endphp
-<div class="date-range-filter" data-period="{{ $period }}">
-    <div class="drf-periods">
-        @foreach (['today'=>'Hoy','week'=>'Semana','month'=>'Mes','bimester'=>'Bimestre','quarter'=>'Trimestre','semester'=>'Semestre','year'=>'Año'] as $key => $label)
-            <button type="button" class="drf-btn {{ $period === $key ? 'active' : '' }}" data-period="{{ $key }}">{{ $label }}</button>
+<div class="period-selector" data-period="{{ $period }}">
+    <select name="period" class="period-select">
+        @foreach ($periods as $key => $label)
+            <option value="{{ $key }}" @selected($period === $key)>{{ $label }}</option>
         @endforeach
+    </select>
+
+    <div class="period-nav" data-nav-wrap>
+        <button type="button" class="period-nav-btn" data-nav="prev" aria-label="Anterior"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="period-label" data-period-label>{{ $periods[$period] ?? 'Mes' }}</span>
+        <button type="button" class="period-nav-btn" data-nav="next" aria-label="Siguiente"><i class="fa-solid fa-chevron-right"></i></button>
     </div>
-    <div class="drf-nav">
-        <button type="button" class="drf-nav-btn" data-nav="prev"><i class="fa-solid fa-chevron-left"></i></button>
-        <button type="button" class="drf-nav-btn" data-nav="today">Hoy</button>
-        <button type="button" class="drf-nav-btn" data-nav="next"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <div class="period-custom" data-custom-wrap style="{{ $period === 'custom' ? '' : 'display:none;' }}">
+        <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
+        <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
     </div>
-    <input type="hidden" name="period" value="{{ $period }}">
 </div>
+
+<input type="hidden" name="date_from" value="{{ request('date_from') }}" data-hidden-from>
+<input type="hidden" name="date_to" value="{{ request('date_to') }}" data-hidden-to>
 
 @push('scripts')
 <script>
@@ -31,7 +49,7 @@
         if(period==='quarter'){const q=Math.floor(m/3);const s=new Date(y,q*3,1);const e=new Date(y,q*3+3,0,23,59,59,999);return [s,e];}
         if(period==='semester'){const s=new Date(y, m<6?0:6,1);const e=new Date(y, m<6?5:11, m<6?30:31,23,59,59,999);return [s,e];}
         if(period==='year'){const s=new Date(y,0,1);const e=new Date(y,11,31,23,59,59,999);return [s,e];}
-        return [new Date(y,m,1), new Date(y,m+1,0)];
+        return null;
     }
     function shiftBase(period, base, dir){
         const d=new Date(base);
@@ -44,49 +62,71 @@
         if(period==='year'){d.setFullYear(d.getFullYear()+dir);return d;}
         return d;
     }
-    document.querySelectorAll('.date-range-filter').forEach(function (root) {
+    const labels = {today:'Hoy',week:'Semana',month:'Mes',bimester:'Bimestre',quarter:'Trimestre',semester:'Semestre',year:'Año',custom:'Rango personalizado'};
+
+    document.querySelectorAll('.period-selector').forEach(function (root) {
         const form = root.closest('form');
         if (!form) return;
-        const fromInput = form.querySelector('[name="date_from"]');
-        const toInput = form.querySelector('[name="date_to"]');
-        let base = fromInput && fromInput.value ? new Date(fromInput.value) : new Date();
-        let period = root.dataset.period || 'month';
+        const select = root.querySelector('.period-select');
+        const navWrap = root.querySelector('[data-nav-wrap]');
+        const customWrap = root.querySelector('[data-custom-wrap]');
+        const hiddenFrom = form.querySelector('[data-hidden-from]');
+        const hiddenTo = form.querySelector('[data-hidden-to]');
+        const labelEl = root.querySelector('[data-period-label]');
+        let base = hiddenFrom && hiddenFrom.value ? new Date(hiddenFrom.value) : new Date();
+        let period = select.value;
 
         function apply() {
-            const [s,e] = rangeFor(period, base);
-            if (fromInput) fromInput.value = fmt(s);
-            if (toInput) toInput.value = fmt(e);
-            const hidden = root.querySelector('[name="period"]');
-            if (hidden) hidden.value = period;
-            root.dataset.period = period;
-            root.querySelectorAll('.drf-btn').forEach(b => b.classList.toggle('active', b.dataset.period === period));
+            if (period === 'custom') {
+                navWrap.style.display = 'none';
+                customWrap.style.display = '';
+                const ci = customWrap.querySelectorAll('input');
+                if (hiddenFrom) hiddenFrom.value = ci[0].value;
+                if (hiddenTo) hiddenTo.value = ci[1].value;
+            } else {
+                navWrap.style.display = '';
+                customWrap.style.display = 'none';
+                const r = rangeFor(period, base);
+                if (r) {
+                    if (hiddenFrom) hiddenFrom.value = fmt(r[0]);
+                    if (hiddenTo) hiddenTo.value = fmt(r[1]);
+                }
+            }
+            if (labelEl) labelEl.textContent = labels[period] || period;
+            select.value = period;
         }
 
-        root.querySelectorAll('.drf-btn').forEach(b => {
-            b.addEventListener('click', function () {
-                period = b.dataset.period;
-                base = new Date();
-                apply();
-            });
+        select.addEventListener('change', function () {
+            period = select.value;
+            base = new Date();
+            apply();
         });
-        root.querySelectorAll('.drf-nav-btn').forEach(b => {
-            b.addEventListener('click', function () {
-                const nav = b.dataset.nav;
+
+        root.querySelectorAll('[data-nav]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const nav = btn.dataset.nav;
                 if (nav === 'prev') base = shiftBase(period, base, -1);
                 else if (nav === 'next') base = shiftBase(period, base, 1);
                 else base = new Date();
                 apply();
             });
         });
+
+        const ci = customWrap.querySelectorAll('input');
+        ci.forEach(inp => inp.addEventListener('change', apply));
+
+        apply();
     });
 })();
 </script>
 @endpush
 
 <style>
-    .date-range-filter { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-    .drf-periods { display: flex; gap: 6px; flex-wrap: wrap; }
-    .drf-btn { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .drf-btn.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
-    .drf-nav-btn { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    .period-selector { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .period-select { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: 14px; background: #fff; }
+    .period-nav { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 8px; height: 40px; }
+    .period-nav-btn { background: none; border: none; cursor: pointer; color: #1e3a8a; padding: 4px 6px; }
+    .period-label { font-size: 13px; font-weight: 700; color: #1e3a8a; min-width: 80px; text-align: center; }
+    .period-custom { display: flex; gap: 6px; }
+    .period-custom input { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 10px; }
 </style>
