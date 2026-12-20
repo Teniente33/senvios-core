@@ -82,8 +82,45 @@ class WalletController extends Controller
     public function pickups(Request $request)
     {
         $user = $request->user();
-        $pickups = $user->pickups()->latest()->take(20)->get();
-        $shipments = Shipment::where('user_id', $user->id)->latest()->take(50)->get();
+        $isAdmin = $user->hasRole('super_admin');
+
+        $query = $isAdmin ? Pickup::query() : Pickup::where('user_id', $user->id);
+        $query->with(['shipment', 'shipment.incidents']);
+
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('address', 'like', '%' . $search . '%')
+                  ->orWhereHas('shipment', function ($sq) use ($search) {
+                      $sq->where('tracking_number', 'like', '%' . $search . '%')
+                        ->orWhere('service_name', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        if ($from = $request->input('date_from')) {
+            $query->whereDate('scheduled_date', '>=', $from);
+        }
+        if ($to = $request->input('date_to')) {
+            $query->whereDate('scheduled_date', '<=', $to);
+        }
+
+        // Pendientes primero por fecha/hora mas proxima
+        $query->orderByRaw("CASE WHEN status IN ('scheduled','pending') THEN 0 ELSE 1 END")
+              ->orderBy('scheduled_date', 'asc')
+              ->orderBy('preferred_time', 'asc');
+
+        $perPage = (int) $request->input('per_page', 10);
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
+        $pickups = $query->paginate($perPage)->withQueryString();
+
+        $shipments = $isAdmin
+            ? Shipment::latest()->take(50)->get()
+            : Shipment::where('user_id', $user->id)->latest()->take(50)->get();
 
         return view('wallet.pickups', [
             'pickups' => $pickups,

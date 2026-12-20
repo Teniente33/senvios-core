@@ -54,7 +54,7 @@
 
             <div class="info-card">
                 <h3>Paquete</h3>
-                <p class="muted">Tipo: {{ $shipment->package_type ?? '—' }}@if ($shipment->only_documents) · Solo documentos @endif</p>
+                <p class="muted">Tipo: {{ $shipment->package_type ?? '—' }}@if ($shipment->only_documents) · Solo documentos @endif </p>
                 <p class="muted">Peso: {{ $shipment->weight }} kg</p>
                 <p class="muted">Medidas: {{ $shipment->length ?? '—' }} × {{ $shipment->width ?? '—' }} × {{ $shipment->height ?? '—' }} cm</p>
                 @if ($shipment->package_content)

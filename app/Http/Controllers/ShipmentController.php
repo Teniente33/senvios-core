@@ -18,13 +18,46 @@ class ShipmentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Shipment::latest();
+        $user = $request->user();
+        $query = Shipment::query();
 
-        if (! $request->user()->hasRole('super_admin')) {
-            $query->where('user_id', $request->user()->id);
+        if (! $user->hasRole('super_admin')) {
+            $query->where('user_id', $user->id);
         }
 
-        $shipments = $query->paginate(20);
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('tracking_number', 'like', '%' . $search . '%')
+                  ->orWhere('sender_name', 'like', '%' . $search . '%')
+                  ->orWhere('receiver_name', 'like', '%' . $search . '%');
+            });
+        }
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
+        }
+        if ($from = $request->input('date_from')) {
+            $query->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('date_to')) {
+            $query->whereDate('created_at', '<=', $to);
+        }
+
+        $sort = $request->input('sort', 'created_at');
+        $dir = $request->input('dir', 'desc');
+        if (! in_array($sort, ['tracking_number', 'created_at', 'service_price', 'status'], true)) {
+            $sort = 'created_at';
+        }
+        if (! in_array($dir, ['asc', 'desc'], true)) {
+            $dir = 'desc';
+        }
+        $query->orderBy($sort, $dir);
+
+        $perPage = (int) $request->input('per_page', 10);
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
+
+        $shipments = $query->paginate($perPage)->withQueryString();
 
         return view('shipments.index', compact('shipments'));
     }

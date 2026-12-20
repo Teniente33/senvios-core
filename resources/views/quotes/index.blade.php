@@ -3,13 +3,14 @@
 @section('title', 'Cotizaciones · Senvios')
 
 @section('content')
-<div class="wallet-page" style="max-width:1100px;margin:0 auto;">
+<div class="wallet-page" style="max-width:1280px;margin:0 auto;">
     <div class="wallet-hero">
         <h1 class="page-title">Cotizaciones</h1>
         <p class="page-sub">Historial de cotizaciones guardadas para retomarlas y generar envíos.</p>
         <a href="{{ route('quotes.create') }}" class="dash-cta"><i class="fa-solid fa-plus"></i> Cotizar</a>
     </div>
 
+    {{-- KPIs --}}
     <div class="magnet-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
         <div class="magnet-card" style="cursor:default;">
             <span class="magnet-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fa-solid fa-calculator"></i></span>
@@ -33,50 +34,122 @@
         </div>
     </div>
 
-    <div class="card">
+    @include('partials.table-styles')
+
+    {{-- Toolbar / filtros --}}
+    <form method="GET" action="{{ route('quotes.index') }}" class="table-toolbar">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Buscar por folio..." class="search-input">
+        <div class="table-filters">
+            <select name="carrier">
+                <option value="">Paquetería</option>
+                @foreach ($carriers as $c)
+                    <option value="{{ $c }}" @selected(request('carrier') === $c)>{{ $c }}</option>
+                @endforeach
+            </select>
+            <select name="status">
+                <option value="">Estado</option>
+                @foreach (['calculated','converted','expired'] as $st)
+                    <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucfirst($st) }}</option>
+                @endforeach
+            </select>
+            <input type="date" name="date_from" value="{{ request('date_from') }}" title="Desde">
+            <input type="date" name="date_to" value="{{ request('date_to') }}" title="Hasta">
+            <select name="per_page">
+                @foreach ([10,25,50,100] as $pp)
+                    <option value="{{ $pp }}" @selected((int)request('per_page',10) === $pp)>{{ $pp }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="btn-compact primary"><i class="fa-solid fa-filter"></i> Filtrar</button>
+        <a href="{{ route('quotes.index') }}" class="btn-compact"><i class="fa-solid fa-xmark"></i> Limpiar</a>
+        <a href="{{ route('quotes.export', request()->query()) }}" class="btn-compact"><i class="fa-solid fa-download"></i> CSV</a>
+    </form>
+
+    <div class="table-card">
         @if ($quotes->isEmpty())
-            <div class="empty-state">
+            <div class="empty-state-pro">
                 <i class="fa-solid fa-calculator"></i>
-                <p>Aún no hay cotizaciones guardadas.</p>
-                <a href="{{ route('quotes.create') }}" class="btn-primary">Cotizar ahora</a>
+                <h3>No hay cotizaciones</h3>
+                <p>Aún no tienes cotizaciones guardadas. Cotiza un envío para comenzar.</p>
+                <a href="{{ route('quotes.create') }}" class="btn-compact primary" style="margin-top:12px;">Cotizar ahora</a>
             </div>
         @else
-            <div class="table-responsive">
-                <table class="recent-table">
-                    <thead>
+            <table class="senvios-table">
+                <thead>
+                    <tr>
+                        <th><a href="{{ request()->fullUrlWithQuery(['sort'=>'quote_number','dir'=> request('dir')==='asc'?'desc':'asc']) }}">Folio</a></th>
+                        <th><a href="{{ request()->fullUrlWithQuery(['sort'=>'created_at','dir'=> request('dir')==='asc'?'desc':'asc']) }}">Fecha y hora</a></th>
+                        <th>Usuario</th>
+                        <th>Origen</th>
+                        <th>Destino</th>
+                        <th>Peso</th>
+                        <th><a href="{{ request()->fullUrlWithQuery(['sort'=>'carrier','dir'=> request('dir')==='asc'?'desc':'asc']) }}">Paquetería</a></th>
+                        <th class="amount"><a href="{{ request()->fullUrlWithQuery(['sort'=>'total','dir'=> request('dir')==='asc'?'desc':'asc']) }}">Total</a></th>
+                        <th><a href="{{ request()->fullUrlWithQuery(['sort'=>'status','dir'=> request('dir')==='asc'?'desc':'asc']) }}">Estado</a></th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($quotes as $quote)
                         <tr>
-                            <th>Folio</th>
-                            <th>Usuario</th>
-                            <th>Origen</th>
-                            <th>Destino</th>
-                            <th>Peso</th>
-                            <th>Paquetería</th>
-                            <th>Total</th>
-                            <th>Fecha</th>
-                            <th></th>
+                            <td><strong>{{ $quote->quote_number }}</strong></td>
+                            <td>
+                                {{ $quote->created_at?->format('d/m/Y') }}<br>
+                                <small style="color:#64748b;">{{ $quote->created_at?->format('H:i') }}</small>
+                            </td>
+                            <td>{{ $quote->user?->name ?? '—' }}</td>
+                            <td>{{ $quote->origin_postal_code }}</td>
+                            <td>{{ $quote->destination_postal_code }}</td>
+                            <td>{{ $quote->weight }} kg</td>
+                            <td>{{ $quote->carrier }}</td>
+                            <td class="amount">${{ number_format((float)$quote->total, 2) }} <small>MXN</small></td>
+                            <td><span class="status {{ $quote->status }}">{{ $quote->status }}</span></td>
+                            <td class="actions">
+                                <a href="{{ route('shipments.create', ['quote' => $quote->quote_number]) }}" class="btn-compact primary">Generar envío</a>
+                                <div class="ctx-menu">
+                                    <button type="button" class="ctx-trigger" onclick="toggleCtx(this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                    <div class="ctx-dropdown">
+                                        <a href="{{ route('shipments.create', ['quote' => $quote->quote_number]) }}">Ver detalles</a>
+                                        @if ($quote->status === 'converted')
+                                            <a href="{{ route('shipments.index') }}">Consultar guía</a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($quotes as $quote)
-                            <tr>
-                                <td><strong>{{ $quote->quote_number }}</strong></td>
-                                <td>{{ $quote->user?->name ?? '—' }}</td>
-                                <td>{{ $quote->origin_postal_code }}</td>
-                                <td>{{ $quote->destination_postal_code }}</td>
-                                <td>{{ $quote->weight }} kg</td>
-                                <td>{{ $quote->carrier }}</td>
-                                <td>${{ number_format($quote->total, 2) }}</td>
-                                <td>{{ $quote->created_at->format('d/m/Y H:i') }}</td>
-                                <td><a href="{{ route('shipments.create', ['quote' => $quote->quote_number]) }}" class="btn-primary" style="padding:6px 12px;font-size:12px;">Generar envío</a></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                    @endforeach
+                </tbody>
+            </table>
+
+            {{-- Mobile cards --}}
+            <div class="mobile-cards">
+                @foreach ($quotes as $quote)
+                    <div class="mobile-card">
+                        <div class="mc-row"><span class="mc-label">Folio</span><span><strong>{{ $quote->quote_number }}</strong></span></div>
+                        <div class="mc-row"><span class="mc-label">Fecha</span><span>{{ $quote->created_at?->format('d/m/Y H:i') }}</span></div>
+                        <div class="mc-row"><span class="mc-label">Usuario</span><span>{{ $quote->user?->name ?? '—' }}</span></div>
+                        <div class="mc-row"><span class="mc-label">Origen</span><span>{{ $quote->origin_postal_code }}</span></div>
+                        <div class="mc-row"><span class="mc-label">Destino</span><span>{{ $quote->destination_postal_code }}</span></div>
+                        <div class="mc-row"><span class="mc-label">Peso</span><span>{{ $quote->weight }} kg</span></div>
+                        <div class="mc-row"><span class="mc-label">Paquetería</span><span>{{ $quote->carrier }}</span></div>
+                        <div class="mc-row"><span class="mc-label">Total</span><span>${{ number_format((float)$quote->total,2) }} MXN</span></div>
+                        <div class="mc-row"><span class="mc-label">Estado</span><span class="status {{ $quote->status }}">{{ $quote->status }}</span></div>
+                        <div style="margin-top:10px;">
+                            <a href="{{ route('shipments.create', ['quote' => $quote->quote_number]) }}" class="btn-compact primary">Generar envío</a>
+                        </div>
+                    </div>
+                @endforeach
             </div>
-            <div style="margin-top:12px;">{{ $quotes->links() }}</div>
+
+            <div class="pagination-bar">
+                <div>Mostrando {{ $quotes->firstItem() }}–{{ $quotes->lastItem() }} de {{ $quotes->total() }}</div>
+                <div>{{ $quotes->links() }}</div>
+            </div>
         @endif
     </div>
 </div>
+@endsection
+
 @push('styles')
 <style>
     .magnet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
@@ -85,12 +158,10 @@
     .magnet-icon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 4px; box-shadow: 0 4px 10px rgba(15,23,42,.08); }
     .magnet-card strong { font-size: 22px; font-weight: 800; }
     .magnet-card small { color: #64748b; font-size: 12.5px; text-transform: uppercase; font-weight: 700; }
-    .recent-table, .recent-table th, .recent-table td { border: none !important; }
-    .recent-table { border-collapse: separate; border-spacing: 0 6px; }
-    .recent-table tbody tr { background: #fff; border-radius: 10px; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f5f3ff; color: #6d28d9; }
+    .status.converted { background: #ecfdf5; color: #059669; }
+    .status.expired { background: #fff1f2; color: #9f1239; }
     @media (max-width: 1024px) { .magnet-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .magnet-grid { grid-template-columns: 1fr; } }
 </style>
 @endpush
-
-@endsection

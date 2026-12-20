@@ -432,7 +432,7 @@
                                 <div class="qo-info">
                                     <strong>{{ $optCarrier }}</strong>
                                     <span>{{ $optService }}</span>
-                                    <small>{{ $option['mode'] ?? '' }}@if (! empty($option['eta'])) · {{ $option['eta'] }}@endif</small>
+                                    <small>{{ $option['mode'] ?? '' }}@if (! empty($option['eta'])) · {{ $option['eta'] }} @endif</small>
                                 </div>
                                 <div class="qo-price">${{ number_format((float) $optPrice, 2) }} <small>MXN</small></div>
                                 <button type="button" class="qo-select" onclick="selectQuoteOption(this)">{{ $isSelected ? 'Seleccionada' : 'Seleccionar' }}</button>
