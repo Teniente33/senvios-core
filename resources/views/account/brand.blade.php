@@ -12,7 +12,7 @@
     <form method="POST" action="{{ route('brand.update') }}" enctype="multipart/form-data">
         @csrf
         <div class="card" style="margin-bottom:16px;">
-            <h2 class="section-title" style="margin-top:0;">Personalización</h2>
+            <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-palette" style="color:#7c3aed;margin-right:8px;"></i>Personalización</h2>
             <label>Nombre de tu empresa</label>
             <input type="text" name="company_name" value="{{ old('company_name',$brand->company_name) }}">
             <label style="margin-top:10px;display:block;">Color</label>
@@ -24,7 +24,7 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
-            <h2 class="section-title" style="margin-top:0;">Información de contacto</h2>
+            <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-address-card" style="color:#2563eb;margin-right:8px;"></i>Información de contacto</h2>
             <label>Email de tu empresa</label>
             <input type="email" name="contact_email" value="{{ old('contact_email',$brand->contact_email) }}">
             <label style="margin-top:10px;display:block;">Celular</label>
@@ -34,7 +34,7 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
-            <h2 class="section-title" style="margin-top:0;">Redes sociales</h2>
+            <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-share-nodes" style="color:#059669;margin-right:8px;"></i>Redes sociales</h2>
             @php $s = $brand->socials ?? []; @endphp
             <label>WhatsApp</label>
             <input type="text" name="whatsapp" value="{{ old('whatsapp',$s['whatsapp'] ?? '') }}">
@@ -47,7 +47,7 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
-            <h2 class="section-title" style="margin-top:0;">Configuración de página de rastreo</h2>
+            <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-globe" style="color:#d97706;margin-right:8px;"></i>Configuración de página de rastreo</h2>
             <label>Banner</label>
             <input type="file" name="banner" accept=".jpg,.png">
             <label style="margin-top:10px;display:block;">Enlace del banner</label>

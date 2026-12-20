@@ -12,7 +12,7 @@
 
     <!-- Perfil -->
     <div class="card" style="margin-bottom:16px;">
-        <h2 class="section-title" style="margin-top:0;">Datos de perfil</h2>
+        <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-user" style="color:#2563eb;margin-right:8px;"></i>Datos de perfil</h2>
         <form method="POST" action="{{ route('account.profile') }}">
             @csrf
             <label>Nombre</label>
@@ -29,7 +29,7 @@
 
     <!-- Seguridad -->
     <div class="card" style="margin-bottom:16px;">
-        <h2 class="section-title" style="margin-top:0;">Seguridad</h2>
+        <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-shield-halved" style="color:#dc2626;margin-right:8px;"></i>Seguridad</h2>
         <p class="muted">Actualiza y confirma tu contraseña.</p>
         <form method="POST" action="{{ route('account.password') }}">
             @csrf
@@ -45,7 +45,7 @@
 
     <!-- Notificaciones -->
     <div class="card">
-        <h2 class="section-title" style="margin-top:0;">Notificaciones</h2>
+        <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-bell" style="color:#d97706;margin-right:8px;"></i>Notificaciones</h2>
         <p class="muted">Elige qué avisos quieres recibir. Puedes cambiarlo cuando quieras.</p>
         <form method="POST" action="{{ route('account.notifications') }}">
             @csrf

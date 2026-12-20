@@ -15,7 +15,7 @@
     </form>
 
     <div class="card" style="margin-bottom:16px;">
-        <h2 class="section-title" style="margin-top:0;">Invitar</h2>
+        <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-user-plus" style="color:#059669;margin-right:8px;"></i>Invitar integrante</h2>
         <form method="POST" action="{{ route('team.store') }}">
             @csrf
             <div class="cm-grid-2">
