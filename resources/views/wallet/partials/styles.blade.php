@@ -18,6 +18,14 @@
         .wallet-tab { padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #475569; text-decoration: none; transition: background .15s, color .15s; }
         .wallet-tab:hover { background: #fff; color: #1e3a8a; }
         .wallet-tab.active { background: #fff; color: #1e3a8a; box-shadow: 0 2px 6px rgba(30, 58, 138, .12); }
+        button.wallet-tab { border: none; background: transparent; cursor: pointer; font-family: inherit; font-size: 13px; }
+        button.wallet-tab.active { background: #fff; }
+        .wallet-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+        .wallet-kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(15,23,42,.04); }
+        .wallet-kpi span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700; margin-bottom: 6px; }
+        .wallet-kpi strong { font-size: 22px; font-weight: 800; color: #1e1b4b; }
+        .wallet-kpi strong small { font-size: 11px; color: #64748b; }
+        .wallet-table tr[data-kind].is-hidden { display: none; }
         .cards-grid-single { grid-template-columns: 1fr; max-width: 480px; }
         .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
         .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }

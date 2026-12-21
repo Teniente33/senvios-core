@@ -661,6 +661,28 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 .ship-type .st-error { color: #dc2626; font-size: 12px; font-weight: 600; display: none; }
 .ship-type.error .st-error { display: inline; }
 
+/* ── TIPO DE PAQUETE ── */
+.pkg-types { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 14px; }
+.pkg-types .st-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.pkg-type-opts { display: inline-flex; background: #f1f3f9; border-radius: 10px; padding: 3px; gap: 3px; }
+.pt-opt { margin: 0; cursor: pointer; display: inline-flex; }
+.pt-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.pt-opt span { display: inline-flex; align-items: center; padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); transition: all .15s ease; }
+.pt-opt input:checked + span { background: #fff; color: var(--blue-zodiac); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.extra-pkgs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.extra-pkgs-head strong { color: var(--blue-zodiac); font-size: 14px; }
+.add-pkg-btn { border: none; background: transparent; color: var(--blue-mid); font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; font-family: var(--font); }
+.add-pkg-btn:hover { background: var(--blue-light); }
+.extra-packages { display: grid; gap: 8px; }
+.extra-packages:empty { display: none; }
+.extra-pkg-row { display: grid; grid-template-columns: 40px repeat(4, 1fr) 40px; gap: 10px; align-items: end; background: #f1f5f9; border-radius: 12px; padding: 12px; }
+.extra-pkg-row .ep-num { font-weight: 800; color: var(--blue-zodiac); padding-bottom: 12px; font-size: 14px; }
+.extra-pkg-row label { font-size: 9px; }
+.extra-pkg-row input { background: #fff; height: 38px; }
+.ep-remove { width: 36px; height: 38px; border: none; background: transparent; color: #ef4444; cursor: pointer; border-radius: 8px; }
+.ep-remove:hover { background: #fee2e2; }
+.pkg-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+
 /* ── TIPO DE ENTREGA (DOMICILIO / SUCURSAL) ── */
 .delivery-toggle {
   display: flex;
@@ -701,6 +723,9 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 @media(max-width: 768px) {
   .quote-head, .result-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .location-grid, .package-grid, .quote-metrics { grid-template-columns: 1fr; }
+  .extra-pkg-row { grid-template-columns: 1fr 1fr; }
+  .extra-pkg-row .ep-num { padding-bottom: 0; }
+  .extra-pkg-row .ep-remove { width: 100%; }
   .inline-fields  { grid-template-columns: 1fr; }
   .rate-row       { grid-template-columns: 1fr; }
   .results-cards  { grid-template-columns: 1fr; }
@@ -719,6 +744,9 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
     <div>
       <h1 class="ph-title">Cotizar envío</h1>
       <p class="ph-sub">Compara servicios, tiempos y precios entre carriers en tiempo real.</p>
+    </div>
+    <div class="ph-actions">
+      <a href="{{ route('quotes.index') }}" class="ph-btn"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Cotizaciones</a>
     </div>
   </div>
 
@@ -833,6 +861,23 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
           </button>
         </div>
       </div>
+
+      <div class="pkg-types">
+        <span class="st-label">Tipo de paquete</span>
+        <div class="pkg-type-opts" role="radiogroup" aria-label="Tipo de paquete">
+          <label class="pt-opt"><input type="radio" name="package_type" value="Caja" checked><span>Caja</span></label>
+          <label class="pt-opt"><input type="radio" name="package_type" value="Sobre"><span>Sobre</span></label>
+          <label class="pt-opt"><input type="radio" name="package_type" value="Pallet / Tarima"><span>Pallet / Tarima</span></label>
+        </div>
+      </div>
+
+      <div class="extra-pkgs-head">
+        <strong id="pkgCountLabel">1 paquete (principal)</strong>
+        <button type="button" class="add-pkg-btn" id="addPkgBtn"><i class="fa-solid fa-plus"></i> Agregar paquete adicional</button>
+      </div>
+      <div id="extraPackages" class="extra-packages"></div>
+      <p class="pkg-note">El paquete de arriba es el #1 (principal); los paquetes adicionales se suman al peso total y se cotizan juntos.</p>
+      <input type="hidden" name="total_weight" id="total_weight" value="">
 
     </form>
   </section>
@@ -1210,15 +1255,135 @@ function sortQuotes(type, source) {
   renderQuotes(items);
 }
 
+// ── Paquetes adicionales ─────────────────────────────────────────────────
+function getTotalWeight() {
+  let total = parseFloat(document.getElementById('weight').value) || 0;
+  document.querySelectorAll('#extraPackages .extra-pkg-row .ep-weight').forEach(function (inp) {
+    total += parseFloat(inp.value) || 0;
+  });
+  return Math.round(total * 100) / 100;
+}
+
+function updateTotalWeight() {
+  const hidden = document.getElementById('total_weight');
+  if (hidden) hidden.value = getTotalWeight();
+}
+
+function renumberPackages() {
+  const rows = document.querySelectorAll('#extraPackages .extra-pkg-row');
+  rows.forEach(function (row, i) { row.querySelector('.ep-num').textContent = '#' + (i + 2); });
+  const count = rows.length + 1;
+  const label = document.getElementById('pkgCountLabel');
+  if (label) label.textContent = count === 1
+    ? '1 paquete (principal)'
+    : `${count} paquetes (1 principal + ${count - 1} adicional${count - 1 === 1 ? '' : 'es'})`;
+  updateTotalWeight();
+}
+
+function addExtraPackage(data) {
+  data = data || {};
+  const wrap = document.getElementById('extraPackages');
+  if (!wrap) return;
+  const row = document.createElement('div');
+  row.className = 'extra-pkg-row';
+  row.innerHTML = `
+    <span class="ep-num"></span>
+    <div><label>Peso (kg)</label><input type="number" class="ep-weight" min="0.1" step="0.1" value="${data.weight ?? 1}"></div>
+    <div><label>Largo (cm)</label><input type="number" class="ep-length" min="1" value="${data.length ?? 30}"></div>
+    <div><label>Ancho (cm)</label><input type="number" class="ep-width" min="1" value="${data.width ?? 20}"></div>
+    <div><label>Alto (cm)</label><input type="number" class="ep-height" min="1" value="${data.height ?? 15}"></div>
+    <button type="button" class="ep-remove" title="Quitar paquete" aria-label="Quitar paquete"><i class="fa-solid fa-trash"></i></button>`;
+  row.querySelector('.ep-remove').addEventListener('click', function () {
+    row.remove();
+    renumberPackages();
+  });
+  row.querySelectorAll('input').forEach(function (inp) {
+    inp.addEventListener('input', updateTotalWeight);
+  });
+  wrap.appendChild(row);
+  renumberPackages();
+}
+
+const addPkgBtn = document.getElementById('addPkgBtn');
+if (addPkgBtn) addPkgBtn.addEventListener('click', function () { addExtraPackage(); });
+const mainWeightInput = document.getElementById('weight');
+if (mainWeightInput) mainWeightInput.addEventListener('input', updateTotalWeight);
+
+// ── Guardar estado de la cotización (para regresar sin perder datos) ────
+const QUOTE_STATE_KEY = 'senvios_quote_state';
+
+function saveQuoteState() {
+  const form = document.getElementById('quoteForm');
+  if (!form) return;
+  const data = {
+    fields: {},
+    extras: [],
+    shipment_type: shipTypeInput ? shipTypeInput.value : '',
+    colonyOrigin: selectedColony.origin || '',
+    colonyDestination: selectedColony.destination || '',
+    quote_number: currentQuoteNumber || null,
+    results: allQuoteResults || [],
+  };
+  Array.from(form.elements).forEach(function (el) {
+    if (!el.name || el.name === '_token' || el.name === 'total_weight') return;
+    if (el.type === 'radio') {
+      if (el.checked) data.fields['radio::' + el.name] = el.value;
+    } else if (el.type !== 'file') {
+      data.fields[el.name] = el.value;
+    }
+  });
+  document.querySelectorAll('#extraPackages .extra-pkg-row').forEach(function (row) {
+    data.extras.push({
+      weight: row.querySelector('.ep-weight').value,
+      length: row.querySelector('.ep-length').value,
+      width: row.querySelector('.ep-width').value,
+      height: row.querySelector('.ep-height').value,
+    });
+  });
+  try { sessionStorage.setItem(QUOTE_STATE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function restoreQuoteState() {
+  let data = null;
+  try { data = JSON.parse(sessionStorage.getItem(QUOTE_STATE_KEY) || 'null'); } catch (e) {}
+  if (!data || !data.fields) return;
+  const form = document.getElementById('quoteForm');
+  if (!form) return;
+  Object.keys(data.fields).forEach(function (key) {
+    if (key.indexOf('radio::') === 0) {
+      const name = key.slice(7);
+      const radio = form.querySelector('input[name="' + name + '"][value="' + data.fields[key] + '"]');
+      if (radio) radio.checked = true;
+    } else if (form.elements[key]) {
+      form.elements[key].value = data.fields[key];
+    }
+  });
+  const wrap = document.getElementById('extraPackages');
+  if (wrap) wrap.innerHTML = '';
+  (data.extras || []).forEach(function (pkg) { addExtraPackage(pkg); });
+  renumberPackages();
+  if (data.shipment_type) setShipmentType(data.shipment_type);
+  selectedColony.origin = data.colonyOrigin || '';
+  selectedColony.destination = data.colonyDestination || '';
+  if (data.results && data.results.length) {
+    allQuoteResults = data.results;
+    currentQuoteNumber = data.quote_number || null;
+    showResultSections();
+    sortQuotes(document.getElementById('sortBy').value, data.results);
+  }
+}
+
 // ── Crear envío ──────────────────────────────────────────────────────────
 function createShipment(quote) {
+  saveQuoteState();
+  updateTotalWeight();
   selectedQuote = { ...quote, created_at: new Date().toISOString() };
   const params = new URLSearchParams({
     quote: currentQuoteNumber || '',
     carrier: quote.carrier || '',
     service: quote.service || '',
     price: quote.price ?? '',
-    weight: document.getElementById('weight').value || '',
+    weight: getTotalWeight() || '',
     length: document.getElementById('length').value || '',
     width: document.getElementById('width').value || '',
     height: document.getElementById('height').value || '',
@@ -1294,6 +1459,8 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
   btn.disabled = true;
   setLoading('Consultando carriers…');
 
+  updateTotalWeight();
+
   try {
     const formData = new FormData(this);
     const res = await fetch(SENVIOS.quotesEndpoint, {
@@ -1320,6 +1487,7 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
 
     showResultSections();
     sortQuotes(document.getElementById('sortBy').value, quotes);
+    saveQuoteState();
     showToast('Cotización completada');
     document.getElementById('resultToolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -1693,6 +1861,13 @@ FX.load();
 @push('scripts')
 <script>
 (function () {
+  restoreQuoteState();
+  renumberPackages();
+  const quoteForm = document.getElementById('quoteForm');
+  if (quoteForm) {
+    quoteForm.addEventListener('input', saveQuoteState);
+    quoteForm.addEventListener('change', saveQuoteState);
+  }
   var p = new URLSearchParams(window.location.search);
   var oz = p.get('origin_zip'), dz = p.get('destination_zip'), w = p.get('weight');
   if (oz) { var e = document.getElementById('origin_zip'); if (e) e.value = oz; }

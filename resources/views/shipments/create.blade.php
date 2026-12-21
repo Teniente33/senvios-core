@@ -11,6 +11,9 @@
             <h1 class="ph-title">Crear envío</h1>
             <p class="ph-sub">Completa los datos de origen y destino para generar tu guía.</p>
         </div>
+        <div class="ph-actions">
+            <a href="{{ route('quotes.create') }}" class="ph-btn" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="fa-solid fa-arrow-left"></i> Atrás</a>
+        </div>
     </div>
 
     @if ($errors->any())
@@ -109,8 +112,7 @@
                     </div>
                 </div>
 
-                <hr class="flow-divider">
-
+                <div class="contact-box">
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
@@ -135,6 +137,7 @@
                         <label>RFC</label>
                         <input type="text" name="sender_rfc" id="sender_rfc" value="{{ old('sender_rfc') }}" maxlength="20" placeholder="RFC registrado ante el SAT" style="text-transform:uppercase" @if($errors->has('sender_rfc')) aria-invalid="true" aria-describedby="sender_rfc-error" @endif>
                     </div>
+                </div>
                 </div>
 
                 <div class="check-list">
@@ -166,10 +169,6 @@
                         <i class="fa-solid fa-chevron-down"></i>
                     </button>
                     <input type="hidden" name="receiver_address_id" id="receiver_address_id" value="{{ old('receiver_address_id') }}">
-                    <div class="delivery-chip" id="receiverDeliveryChip">
-                        <i class="fa-solid fa-house"></i>
-                        <span id="receiverDeliveryChipText">Entrega a domicilio</span>
-                    </div>
                 </div>
 
                 <div class="grid-2">
@@ -217,8 +216,7 @@
                     </div>
                 </div>
 
-                <hr class="flow-divider">
-
+                <div class="contact-box">
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
@@ -243,6 +241,7 @@
                         <label>RFC</label>
                         <input type="text" name="receiver_rfc" id="receiver_rfc" value="{{ old('receiver_rfc') }}" maxlength="20" placeholder="RFC del destinatario (opcional)" style="text-transform:uppercase" @if($errors->has('receiver_rfc')) aria-invalid="true" aria-describedby="receiver_rfc-error" @endif>
                     </div>
+                </div>
                 </div>
 
                 <div class="check-list">
@@ -507,7 +506,7 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .grid-2 .full { grid-column: span 2; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
-    .flow-divider { border: none; border-top: 2px solid #e2e8f0; margin: 16px 0; }
+    .contact-box { background: #fafbfe; border: 1px solid #eef0f6; border-radius: 12px; padding: 14px; margin-top: 14px; }
 
     /* ── Búsqueda de código postal ── */
     .cp-status { display: flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; }
@@ -520,9 +519,6 @@
     .cp-colonies { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
     .cp-colony { background: #eef2ff; color: #3730a3; border: 1px solid transparent; font-size: 10.5px; padding: 3px 8px; border-radius: 999px; font-weight: 600; cursor: pointer; font-family: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cp-colony:hover, .cp-colony.active { background: #6d28d9; color: #fff; }
-
-    /* ── Tipo de entrega elegido en cotización ── */
-    .delivery-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 10px; border-radius: 999px; background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; font-size: 11.5px; font-weight: 700; }
 
     /* ── Tipo de paquete (Caja / Sobre / Tarima) ── */
     .pkg-type-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -1342,6 +1338,55 @@ function initHsSearch() {
         if (e.key === 'Escape') hideHsSuggestions();
     });
 }
+
+/* ── Borrador del formulario para no perder datos al ir atrás ── */
+const SHIPMENT_DRAFT_KEY = 'senvios_shipment_draft';
+const RESTORE_SHIPMENT_DRAFT = @json(! $errors->any());
+
+function saveShipmentDraft() {
+    const form = document.getElementById('shipmentForm');
+    if (!form) return;
+    const data = {};
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach(function (el) {
+        if (['_token', 'quote_number', 'service_carrier', 'service_name', 'shipment_type'].includes(el.name)) return;
+        if (el.type === 'checkbox') {
+            data['check::' + el.name] = el.checked;
+        } else if (el.type === 'radio') {
+            if (el.checked) data['radio::' + el.name] = el.value;
+        } else if (el.type !== 'file') {
+            data['val::' + el.name] = el.value;
+        }
+    });
+    try { sessionStorage.setItem(SHIPMENT_DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function restoreShipmentDraft() {
+    const form = document.getElementById('shipmentForm');
+    if (!form || !RESTORE_SHIPMENT_DRAFT) return;
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem(SHIPMENT_DRAFT_KEY) || 'null'); } catch (e) {}
+    if (!data) return;
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach(function (el) {
+        if (el.type === 'checkbox') {
+            if (Object.prototype.hasOwnProperty.call(data, 'check::' + el.name)) el.checked = !!data['check::' + el.name];
+        } else if (el.type === 'radio') {
+            if (data['radio::' + el.name] === el.value) el.checked = true;
+        } else if (el.type !== 'file' && Object.prototype.hasOwnProperty.call(data, 'val::' + el.name)) {
+            el.value = data['val::' + el.name];
+        }
+    });
+}
+
+(function initShipmentDraft() {
+    const form = document.getElementById('shipmentForm');
+    if (!form) return;
+    restoreShipmentDraft();
+    form.addEventListener('input', saveShipmentDraft);
+    form.addEventListener('change', saveShipmentDraft);
+    form.addEventListener('submit', function () {
+        try { sessionStorage.removeItem(SHIPMENT_DRAFT_KEY); } catch (e) {}
+    });
+})();
 
 document.addEventListener('DOMContentLoaded', function () {
     ['sender', 'receiver'].forEach(function (prefix) {

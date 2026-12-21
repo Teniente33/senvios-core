@@ -20,6 +20,8 @@ class ShipmentQuoteController extends Controller
             'destination_country' => ['required', 'string', 'max:2'],
             'destination_zip' => ['required', 'string', 'max:10'],
             'weight' => ['required', 'numeric', 'min:0.1', 'max:500'],
+            'total_weight' => ['nullable', 'numeric', 'min:0.1', 'max:5000'],
+            'package_type' => ['nullable', 'string', 'max:50'],
             'length' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'width' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'height' => ['nullable', 'numeric', 'min:1', 'max:270'],
@@ -28,6 +30,10 @@ class ShipmentQuoteController extends Controller
         ], [
             'shipment_type.required' => 'Selecciona el tipo de envío (Nacional o Internacional).',
         ]);
+
+        if (isset($data['total_weight']) && $data['total_weight'] !== null) {
+            $data['weight'] = $data['total_weight'];
+        }
 
         $sameCountry = strtoupper($data['origin_country']) === strtoupper($data['destination_country']);
 
@@ -45,7 +51,20 @@ class ShipmentQuoteController extends Controller
             ], 422);
         }
 
-        $results = $manager->quote($data);
+        $results = $manager->quote([
+            'origin_country' => $data['origin_country'],
+            'origin_zip' => $data['origin_zip'],
+            'destination_country' => $data['destination_country'],
+            'destination_zip' => $data['destination_zip'],
+            'shipment_type' => $data['shipment_type'],
+            'weight' => $data['weight'],
+            'length' => $data['length'] ?? 0,
+            'width' => $data['width'] ?? 0,
+            'height' => $data['height'] ?? 0,
+            'declared_value' => $data['declared_value'] ?? 0,
+            'delivery_type' => $data['delivery_type'] ?? 'domicilio',
+            'package_type' => $data['package_type'] ?? null,
+        ]);
 
         $results = array_map(function ($q) {
             return [

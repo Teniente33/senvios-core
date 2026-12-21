@@ -6,8 +6,8 @@
 
         <div class="page-head">
             <div>
-                <h1 class="ph-title">Wallet</h1>
-                <p class="ph-sub">Administra tu saldo, recargas, integraciones y operaciones en un solo lugar.</p>
+                <h1 class="ph-title">Mi monedero</h1>
+                <p class="ph-sub">Saldo, recargas y gastos en envíos en un solo lugar.</p>
             </div>
             <div class="wallet-hero-balance">
                 <span class="hero-label">Saldo disponible</span>
@@ -32,6 +32,25 @@
             </div>
         @endif
 
+        <div class="wallet-kpis">
+            <div class="wallet-kpi">
+                <span>Saldo disponible</span>
+                <strong>${{ number_format((float) $walletStats['balance'], 2) }} <small>{{ $wallet->currency }}</small></strong>
+            </div>
+            <div class="wallet-kpi">
+                <span>Total recargado</span>
+                <strong>${{ number_format((float) $walletStats['recharged'], 2) }}</strong>
+            </div>
+            <div class="wallet-kpi">
+                <span>Gastado en envíos</span>
+                <strong>${{ number_format((float) $walletStats['spent_shipments'], 2) }}</strong>
+            </div>
+            <div class="wallet-kpi">
+                <span>Envíos con cargo</span>
+                <strong>{{ number_format((int) $walletStats['shipments']) }}</strong>
+            </div>
+        </div>
+
         <div class="cards-grid cards-grid-single">
 
             <div class="card">
@@ -50,11 +69,17 @@
         </div>
 
         <h2 class="section-title">Movimientos de saldo</h2>
+        <div class="wallet-tabs" id="walletTxTabs" role="tablist" aria-label="Filtrar movimientos">
+            <button type="button" class="wallet-tab active" data-tx-filter="all">Todos ({{ $walletStats['transactions'] }})</button>
+            <button type="button" class="wallet-tab" data-tx-filter="shipment">Envíos</button>
+            <button type="button" class="wallet-tab" data-tx-filter="recharge">Recargas</button>
+            <button type="button" class="wallet-tab" data-tx-filter="other">Otros</button>
+        </div>
         <div class="table-card">
             @if ($transactions->isEmpty())
                 <p class="muted pad">Aún no tienes movimientos.</p>
             @else
-                <table class="wallet-table">
+                <table class="wallet-table" id="walletTxTable">
                     <thead>
                     <tr>
                         <th>Fecha</th>
@@ -66,7 +91,10 @@
                     </thead>
                     <tbody>
                     @foreach ($transactions as $tx)
-                        <tr>
+                        @php
+                            $txKind = $tx->shipment_id ? 'shipment' : ($tx->wallet_recharge_id ? 'recharge' : 'other');
+                        @endphp
+                        <tr data-kind="{{ $txKind }}">
                             <td>{{ $tx->created_at?->format('d/m/Y H:i') }}</td>
                             <td><span class="pill {{ $tx->type }}">{{ $tx->isCredit() ? 'Abono' : 'Cargo' }}</span></td>
                             <td>{{ $tx->concept }}</td>
@@ -666,7 +694,24 @@
             if (e.key === 'Escape') closeCredits();
         });
 
+        function initWalletTxTabs() {
+            const tabs = document.querySelectorAll('#walletTxTabs [data-tx-filter]');
+            const rows = document.querySelectorAll('#walletTxTable tr[data-kind]');
+            if (!tabs.length || !rows.length) return;
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (t) { t.classList.remove('active'); });
+                    tab.classList.add('active');
+                    const filter = tab.dataset.txFilter;
+                    rows.forEach(function (row) {
+                        row.classList.toggle('is-hidden', filter !== 'all' && row.dataset.kind !== filter);
+                    });
+                });
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
+            initWalletTxTabs();
             const overlay = document.getElementById('creditsOverlay');
             overlay.addEventListener('click', function (e) {
                 if (e.target === overlay) closeCredits();

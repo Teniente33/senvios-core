@@ -33,7 +33,16 @@ class WalletController extends Controller
         $extraCharges = $user->extraCharges()->latest()->take(30)->get();
         $pickups = $user->pickups()->latest()->take(20)->get();
 
+        $walletStats = [
+            'balance' => (float) $wallet->balance,
+            'recharged' => (float) $wallet->recharges()->where('status', 'paid')->sum('amount'),
+            'spent_shipments' => (float) $wallet->transactions()->whereNotNull('shipment_id')->where('type', 'debit')->sum('amount'),
+            'shipments' => (int) $wallet->transactions()->whereNotNull('shipment_id')->where('type', 'debit')->distinct()->count('shipment_id'),
+            'transactions' => (int) $wallet->transactions()->count(),
+        ];
+
         return view('wallet.index', [
+            'walletStats' => $walletStats,
             'wallet' => $wallet,
             'transactions' => $transactions,
             'recharges' => $recharges,
