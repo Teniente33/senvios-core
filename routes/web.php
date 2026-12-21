@@ -23,6 +23,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WalletRechargeController;
+use App\Models\Incident;
+use App\Models\Pickup;
 use App\Models\Quote;
 use App\Models\Shipment;
 use Illuminate\Support\Facades\Route;
@@ -41,27 +43,63 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', function () {
         $user = request()->user();
+        $isAdmin = $user->hasRole('super_admin');
 
-        $shipments = fn () => $user->hasRole('super_admin')
+        $shipments = fn () => $isAdmin
             ? Shipment::query()
             : Shipment::where('user_id', $user->id);
+
+        $incidents = fn () => $isAdmin
+            ? Incident::query()
+            : Incident::where('user_id', $user->id);
+
+        $pickupQuery = fn () => $isAdmin
+            ? Pickup::query()
+            : Pickup::where('user_id', $user->id);
+
+        $stats = [
+            'in_transit' => $shipments()->where('status', 'in_transit')->count(),
+            'delivered' => $shipments()->where('status', 'delivered')->count(),
+            'pickups' => $pickupQuery()->count(),
+            'incidents' => $incidents()->whereIn('status', ['open', 'in_progress'])->count(),
+        ];
+
+        $recentShipments = $shipments()->with('user')->latest()->take(6)->get();
+
+        return view('dashboard', compact('stats', 'recentShipments'));
+    })->name('dashboard');
+
+    Route::get('/estadisticas', function () {
+        $user = request()->user();
+        $isAdmin = $user->hasRole('super_admin');
+
+        $shipments = fn () => $isAdmin
+            ? Shipment::query()
+            : Shipment::where('user_id', $user->id);
+
+        $incidents = fn () => $isAdmin
+            ? Incident::query()
+            : Incident::where('user_id', $user->id);
+
+        $pickups = fn () => $isAdmin
+            ? Pickup::query()
+            : Pickup::where('user_id', $user->id);
 
         $stats = [
             'shipments' => $shipments()->count(),
             'pending' => $shipments()->whereIn('status', ['pending', 'draft'])->count(),
             'in_transit' => $shipments()->where('status', 'in_transit')->count(),
             'delivered' => $shipments()->where('status', 'delivered')->count(),
-            'quotes' => $user->hasRole('super_admin') ? Quote::count() : Quote::where('user_id', $user->id)->count(),
+            'quotes' => $isAdmin ? Quote::count() : Quote::where('user_id', $user->id)->count(),
+            'pickups' => $pickups()->count(),
+            'incidents' => $incidents()->whereIn('status', ['open', 'in_progress'])->count(),
             'spent' => (float) $shipments()->sum('service_price'),
             'avg' => (float) $shipments()->avg('service_price'),
             'declared' => (float) $shipments()->sum('declared_value'),
-            'incidents' => 0,
         ];
 
-        $recentShipments = $shipments()->with('user')->latest()->take(5)->get();
-
-        return view('dashboard', compact('stats', 'recentShipments'));
-    })->name('dashboard');
+        return view('stats.index', compact('stats'));
+    })->name('stats.index');
 
 });
 

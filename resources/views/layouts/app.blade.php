@@ -55,7 +55,7 @@
             --orange: #ec4899;
             --text: #0f172a;
 
-            --sidebar-w: 268px;
+            --sidebar-w: 248px;
             --sidebar-rail: 76px;
         }
 
@@ -98,9 +98,14 @@
         .app-main {
             flex: 1;
             min-width: 0;
-            margin-left: var(--sidebar-rail);
+            margin-left: var(--sidebar-w);
             display: flex;
             flex-direction: column;
+            transition: margin-left .22s ease;
+        }
+
+        @media (min-width: 993px) {
+            body.sidebar-collapsed .app-main { margin-left: 0; }
         }
 
         .app-content {
@@ -256,6 +261,14 @@
 </head>
 
 <body>
+
+<script>
+    try {
+        if (localStorage.getItem('senvios-sidebar-collapsed') === '1') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+</script>
 
 <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 

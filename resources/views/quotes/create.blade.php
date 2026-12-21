@@ -1691,3 +1691,15 @@ FX.load();
 
 
 @endpush
+
+@push('scripts')
+<script>
+(function () {
+  var p = new URLSearchParams(window.location.search);
+  var oz = p.get('origin_zip'), dz = p.get('destination_zip'), w = p.get('weight');
+  if (oz) { var e = document.getElementById('origin_zip'); if (e) e.value = oz; }
+  if (dz) { var e = document.getElementById('destination_zip'); if (e) e.value = dz; }
+  if (w) { var e = document.getElementById('weight'); if (e) e.value = w; }
+})();
+</script>
+@endpush

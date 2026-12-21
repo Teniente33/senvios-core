@@ -5,122 +5,141 @@
     $roleLabel = $user?->hasRole('super_admin') ? 'Administrador' : ucfirst($user?->getRoleNames()->first() ?? 'Cliente');
     $referralCode = strtoupper(substr(md5(($user?->id ?? 0).'|'.($user?->email ?? 'invitado')), 0, 6));
     $referralUrl = route('register', ['ref' => $referralCode], false);
+
+    $rawTitle = trim($__env->yieldContent('topbar_title'));
+    if ($rawTitle === '') {
+        $pageTitle = trim($__env->yieldContent('title'));
+        $rawTitle = $pageTitle !== '' ? trim(explode('·', $pageTitle)[0]) : 'Panel de control';
+    }
+
+    $quickLinks = [
+        ['route' => 'dashboard', 'label' => 'Inicio', 'icon' => 'fa-house', 'active' => request()->routeIs('dashboard')],
+        ['route' => 'quotes.create', 'label' => 'Cotizar', 'icon' => 'fa-calculator', 'active' => request()->routeIs('quotes.create')],
+        ['route' => 'quotes.index', 'label' => 'Cotizaciones', 'icon' => 'fa-file-invoice', 'active' => request()->routeIs('quotes.index')],
+        ['route' => 'shipments.index', 'label' => 'Envíos', 'icon' => 'fa-cube', 'active' => request()->routeIs('shipments.index', 'shipments.show')],
+        ['route' => 'tracking.index', 'label' => 'Rastreo', 'icon' => 'fa-location-dot', 'active' => request()->routeIs('tracking.*')],
+        ['route' => 'wallet.pickups', 'label' => 'Recolecciones', 'icon' => 'fa-truck-pickup', 'active' => request()->routeIs('wallet.pickups')],
+        ['route' => 'incidents.index', 'label' => 'Incidencias', 'icon' => 'fa-triangle-exclamation', 'active' => request()->routeIs('incidents.*')],
+        ['route' => 'stats.index', 'label' => 'Estadísticas', 'icon' => 'fa-chart-pie', 'active' => request()->routeIs('stats.*')],
+        ['route' => 'wallet.index', 'label' => 'Monedero', 'icon' => 'fa-wallet', 'active' => request()->routeIs('wallet.index')],
+    ];
 @endphp
 
 <header class="topbar-vuela">
 
-    <div class="top-left">
-        <button type="button" class="top-icon-btn menu-toggle" title="Menú" aria-label="Abrir menú"
-                onclick="document.body.classList.toggle('sidebar-open')">
-            <i aria-hidden="true" class="fa-solid fa-bars"></i>
-        </button>
-
-        <span class="brand-pill">
-            <span class="brand-dot"></span>
-            Senvios
-        </span>
-
-        <a href="{{ route('tracking.index') }}" class="top-icon-btn top-search" title="Rastrear guía" aria-label="Rastrear guía">
-            <i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
-        </a>
-    </div>
-
-    <div class="top-right">
-
-        <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
-            <i aria-hidden="true" class="fa-solid fa-wallet"></i>
-            <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
-            <span class="credits-plus"><i aria-hidden="true" class="fa-solid fa-plus"></i></span>
-        </a>
-
-        <span class="top-divider" aria-hidden="true"></span>
-
-        <a href="{{ route('shipments.index') }}" class="top-square-btn" title="Envíos recientes" aria-label="Envíos recientes">
-            <i aria-hidden="true" class="fa-regular fa-bell"></i>
-            <span class="top-dot"></span>
-        </a>
-
-        <button type="button" class="top-square-btn top-gift" title="Invita y gana" aria-label="Invita y gana"
-                onclick="document.getElementById('userMenuBtn')?.click()">
-            <i aria-hidden="true" class="fa-solid fa-gift"></i>
-        </button>
-
-        <div class="user-menu" id="userMenu">
-            <button type="button" class="user-trigger" id="userMenuBtn"
-                    aria-haspopup="true" aria-expanded="false" aria-controls="userMenuPanel"
-                    onclick="toggleUserMenu(event)">
-                <span class="user-avatar">{{ $initial }}</span>
-                <i aria-hidden="true" class="fa-solid fa-chevron-down user-caret"></i>
+    <div class="top-row">
+        <div class="top-left">
+            <button type="button" class="top-icon-btn menu-toggle" title="Mostrar u ocultar menú" aria-label="Mostrar u ocultar menú"
+                    onclick="toggleSidebar()">
+                <i aria-hidden="true" class="fa-solid fa-bars"></i>
             </button>
 
-            <div class="user-panel" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn">
-                <div class="up-account">
-                    <span class="up-label">Cuenta activa</span>
-                    <strong class="up-email">{{ $user?->email }}</strong>
-                    <span class="up-role">{{ $roleLabel }}</span>
-                </div>
-
-                <div class="up-referral">
-                    <div class="up-referral-head">
-                        <span class="up-referral-title">Código de referido</span>
-                        <span class="up-badge">Invita y gana</span>
-                    </div>
-                    <div class="up-copy-row">
-                        <input type="text" class="up-link" id="referralLink" value="{{ $referralUrl }}" readonly
-                               aria-label="Enlace de referido" onclick="this.select()">
-                        <button type="button" class="up-copy-btn" id="copyReferralBtn" onclick="copyReferral()">
-                            <span class="copy-text">Copiar</span>
-                            <i aria-hidden="true" class="fa-regular fa-copy"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <nav class="up-links" role="none">
-                    <a href="{{ route('wallet.index') }}" class="up-link-item" role="menuitem">
-                        <i aria-hidden="true" class="fa-solid fa-wallet"></i>
-                        <span>Wallet</span>
-                    </a>
-                    <a href="{{ route('account.index') }}" class="up-link-item" role="menuitem">
-                        <i aria-hidden="true" class="fa-regular fa-circle-user"></i>
-                        <span>Cuenta</span>
-                    </a>
-                    <a href="{{ route('team.index') }}" class="up-link-item" role="menuitem">
-                        <i aria-hidden="true" class="fa-solid fa-user-group"></i>
-                        <span>Mi equipo</span>
-                    </a>
-                    <a href="{{ route('brand.index') }}" class="up-link-item" role="menuitem">
-                        <i aria-hidden="true" class="fa-solid fa-tag"></i>
-                        <span>Mi marca</span>
-                    </a>
-                </nav>
-
-                <form method="POST" action="{{ route('logout') }}" class="up-logout-form">
-                    @csrf
-                    <button type="submit" class="up-logout" role="menuitem">
-                        Cerrar Sesión
-                    </button>
-                </form>
-            </div>
+            <span class="topbar-title">{{ $rawTitle }}</span>
         </div>
 
+        <div class="top-right">
+
+            <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
+                <i aria-hidden="true" class="fa-solid fa-wallet"></i>
+                <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
+            </a>
+
+            <span class="top-divider" aria-hidden="true"></span>
+
+            <a href="{{ route('incidents.index') }}" class="top-square-btn" title="Incidencias" aria-label="Incidencias">
+                <i aria-hidden="true" class="fa-regular fa-bell"></i>
+                <span class="top-dot"></span>
+            </a>
+
+            <div class="user-menu" id="userMenu">
+                <button type="button" class="user-trigger" id="userMenuBtn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="userMenuPanel"
+                        onclick="toggleUserMenu(event)">
+                    <span class="user-avatar">{{ $initial }}</span>
+                </button>
+
+                <div class="user-panel" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn">
+                    <div class="up-account">
+                        <span class="up-label">Cuenta activa</span>
+                        <strong class="up-email">{{ $user?->email }}</strong>
+                        <span class="up-role">{{ $roleLabel }}</span>
+                    </div>
+
+                    <div class="up-referral">
+                        <div class="up-referral-head">
+                            <span class="up-referral-title">Código de referido</span>
+                            <span class="up-badge">Invita y gana</span>
+                        </div>
+                        <div class="up-copy-row">
+                            <input type="text" class="up-link" id="referralLink" value="{{ $referralUrl }}" readonly
+                                   aria-label="Enlace de referido" onclick="this.select()">
+                            <button type="button" class="up-copy-btn" id="copyReferralBtn" onclick="copyReferral()">
+                                <span class="copy-text">Copiar</span>
+                                <i aria-hidden="true" class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <nav class="up-links" role="none">
+                        <a href="{{ route('wallet.index') }}" class="up-link-item" role="menuitem">
+                            <i aria-hidden="true" class="fa-solid fa-wallet"></i>
+                            <span>Wallet</span>
+                        </a>
+                        <a href="{{ route('account.index') }}" class="up-link-item" role="menuitem">
+                            <i aria-hidden="true" class="fa-regular fa-circle-user"></i>
+                            <span>Cuenta</span>
+                        </a>
+                        <a href="{{ route('team.index') }}" class="up-link-item" role="menuitem">
+                            <i aria-hidden="true" class="fa-solid fa-user-group"></i>
+                            <span>Mi equipo</span>
+                        </a>
+                        <a href="{{ route('brand.index') }}" class="up-link-item" role="menuitem">
+                            <i aria-hidden="true" class="fa-solid fa-tag"></i>
+                            <span>Mi marca</span>
+                        </a>
+                    </nav>
+
+                    <form method="POST" action="{{ route('logout') }}" class="up-logout-form">
+                        @csrf
+                        <button type="submit" class="up-logout" role="menuitem">
+                            Cerrar Sesión
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
     </div>
+
+    {{-- Accesos directos: visibles cuando el sidebar está oculto o en móvil --}}
+    <nav class="top-quick-nav" aria-label="Accesos directos">
+        @foreach ($quickLinks as $link)
+            <a href="{{ route($link['route']) }}" class="tqn-link {{ $link['active'] ? 'active' : '' }}" title="{{ $link['label'] }}">
+                <i aria-hidden="true" class="fa-solid {{ $link['icon'] }}"></i>
+                <span>{{ $link['label'] }}</span>
+            </a>
+        @endforeach
+    </nav>
 
 </header>
 
 <style>
     .topbar-vuela {
-        min-height: 68px;
-        background: rgba(255, 255, 255, .94);
+        background: rgba(255, 255, 255, .96);
         backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        padding: env(safe-area-inset-top, 0px) 28px 0;
+    }
+
+    .top-row {
+        min-height: 68px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        padding: env(safe-area-inset-top, 0px) 28px 0;
-        position: sticky;
-        top: 0;
-        z-index: 40;
     }
 
     .top-left,
@@ -131,55 +150,34 @@
         min-width: 0;
     }
 
+    .topbar-title {
+        font-family: "Sora", system-ui, sans-serif;
+        font-size: 21px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -.4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     .top-icon-btn {
         border: none;
         background: transparent;
-        color: var(--ink);
+        color: #0f172a;
         width: 40px;
         height: 40px;
         border-radius: 12px;
         cursor: pointer;
         flex-shrink: 0;
-        font-size: 17px;
+        font-size: 18px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
+        transition: background-color .15s ease, color .15s ease;
     }
-
-    .top-icon-btn:hover { background: var(--lilac); color: var(--violet); }
-
-    @media (min-width: 993px) {
-        .topbar-vuela .menu-toggle { display: none; }
-    }
-
-    .brand-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #fff;
-        border: 1px solid var(--border);
-        color: var(--ink);
-        padding: 8px 14px;
-        border-radius: 999px;
-        font-size: 13.5px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .brand-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--gradient);
-    }
-
-    .top-search {
-        background: #fff;
-        border: 1px solid var(--border);
-        color: #475569;
-        font-size: 14px;
-    }
+    .top-icon-btn:hover { background: #f1f5f9; color: #1d4ed8; }
 
     /* ── Saldo ─────────────────────────────────────────── */
     .credits-pill {
@@ -187,36 +185,17 @@
         align-items: center;
         gap: 9px;
         background: #fff;
-        border: 2px solid #2563eb;
-        color: var(--ink);
-        padding: 4px 5px 4px 12px;
-        border-radius: 14px;
+        border: 1.5px solid #1d4ed8;
+        color: #0f172a;
+        padding: 7px 14px;
+        border-radius: 12px;
         text-decoration: none;
         white-space: nowrap;
-        box-shadow: 0 2px 8px rgba(37, 99, 235, .12);
         transition: box-shadow .15s ease, transform .15s ease;
     }
-
-    .credits-pill:hover { box-shadow: 0 6px 18px rgba(37, 99, 235, .22); transform: translateY(-1px); }
-
-    .credits-pill > i { color: #0f172a; font-size: 14px; }
-
+    .credits-pill:hover { box-shadow: 0 6px 18px rgba(37, 99, 235, .16); transform: translateY(-1px); }
+    .credits-pill > i { color: #1d4ed8; font-size: 14px; }
     .credits-amount { font-size: 14px; font-weight: 700; color: #0f172a; }
-
-    .credits-plus {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        background: #eff6ff;
-        color: #2563eb;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        transition: background-color .15s ease, color .15s ease;
-    }
-
-    .credits-pill:hover .credits-plus { background: #2563eb; color: #fff; }
 
     .top-divider {
         width: 1px;
@@ -225,39 +204,35 @@
         flex-shrink: 0;
     }
 
-    /* ── Accesos rápidos ───────────────────────────────── */
+    /* ── Campana ───────────────────────────────────────── */
     .top-square-btn {
         position: relative;
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
         border-radius: 12px;
-        border: 1px solid var(--border);
-        background: #f8fafc;
+        border: none;
+        background: transparent;
         color: #334155;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 18px;
         cursor: pointer;
         flex-shrink: 0;
         text-decoration: none;
-        transition: background-color .15s ease, color .15s ease, transform .15s ease;
+        transition: background-color .15s ease, color .15s ease;
     }
-
-    .top-square-btn:hover { background: var(--lilac); color: var(--violet); transform: translateY(-1px); }
-
-    .top-gift { background: #eff6ff; color: #2563eb; border-color: #dbeafe; }
-    .top-gift:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .top-square-btn:hover { background: #f1f5f9; color: #1d4ed8; }
 
     .top-dot {
         position: absolute;
-        top: 9px;
-        right: 10px;
-        width: 7px;
-        height: 7px;
+        top: 8px;
+        right: 9px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
-        background: #2563eb;
-        box-shadow: 0 0 0 2px #f8fafc;
+        background: #ef4444;
+        box-shadow: 0 0 0 2px #fff;
     }
 
     /* ── Menú de usuario ───────────────────────────────── */
@@ -266,36 +241,30 @@
     .user-trigger {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 3px 6px 3px 3px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: #fff;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        background: transparent;
         cursor: pointer;
-        transition: border-color .15s ease, box-shadow .15s ease;
+        border-radius: 50%;
     }
-
-    .user-trigger:hover,
-    .user-trigger[aria-expanded="true"] {
-        border-color: #bfdbfe;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, .14);
-    }
+    .user-trigger:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
 
     .user-avatar {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: #dbeafe;
-        color: #1d4ed8;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #1d4ed8;
+        color: #fff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-weight: 700;
         font-size: 15px;
+        transition: box-shadow .15s ease;
     }
-
-    .user-caret { font-size: 11px; color: #94a3b8; transition: transform .18s ease; }
-    .user-trigger[aria-expanded="true"] .user-caret { transform: rotate(180deg); }
+    .user-trigger:hover .user-avatar,
+    .user-trigger[aria-expanded="true"] .user-avatar { box-shadow: 0 0 0 4px rgba(29, 78, 216, .15); }
 
     .user-panel {
         position: absolute;
@@ -315,180 +284,105 @@
         transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
         z-index: 60;
     }
+    .user-panel.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
 
-    .user-panel.open {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0) scale(1);
-    }
-
-    .up-account {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 4px 4px 14px;
-        border-bottom: 1px solid #f1f5f9;
-    }
-
+    .up-account { display: flex; flex-direction: column; gap: 2px; padding: 4px 4px 14px; border-bottom: 1px solid #f1f5f9; }
     .up-label { font-size: 12px; color: #94a3b8; font-weight: 500; }
-
-    .up-email {
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--ink);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .up-role {
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--violet);
-        text-transform: uppercase;
-        letter-spacing: .6px;
-    }
+    .up-email { font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .up-role { font-size: 11px; font-weight: 600; color: var(--violet); text-transform: uppercase; letter-spacing: .6px; }
 
     .up-referral { padding: 14px 4px; border-bottom: 1px solid #f1f5f9; }
-
-    .up-referral-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
-    }
-
+    .up-referral-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .up-referral-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-
-    .up-badge {
-        font-size: 12px;
-        font-weight: 600;
-        color: #1d4ed8;
-        background: #eff6ff;
-        border-radius: 8px;
-        padding: 4px 10px;
-        white-space: nowrap;
-    }
-
+    .up-badge { font-size: 12px; font-weight: 600; color: #1d4ed8; background: #eff6ff; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
     .up-copy-row { display: flex; gap: 8px; }
-
     .up-link {
-        flex: 1;
-        min-width: 0;
+        flex: 1; min-width: 0;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 12px;
-        color: #334155;
-        background: #fff;
-        border: 1px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 9px 10px;
-        text-overflow: ellipsis;
+        font-size: 12px; color: #334155; background: #fff;
+        border: 1px dashed #cbd5e1; border-radius: 10px; padding: 9px 10px; text-overflow: ellipsis;
     }
-
     .up-link:focus { outline: none; border-color: #2563eb; border-style: solid; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
-
     .up-copy-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: none;
-        border-radius: 10px;
-        background: #1d4ed8;
-        color: #fff;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 0 13px;
-        cursor: pointer;
-        flex-shrink: 0;
+        display: inline-flex; align-items: center; gap: 6px;
+        border: none; border-radius: 10px; background: #1d4ed8; color: #fff;
+        font-size: 13px; font-weight: 600; padding: 0 13px; cursor: pointer; flex-shrink: 0;
         transition: background-color .15s ease;
     }
-
     .up-copy-btn:hover { background: #1e40af; }
-
     .up-copy-btn.copied { background: #059669; }
 
-    .up-links {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 10px 0;
-        border-bottom: 1px solid #f1f5f9;
-    }
-
+    .up-links { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
     .up-link-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        padding: 10px 6px;
-        border: none;
-        background: transparent;
-        border-radius: 10px;
-        color: var(--ink);
-        font-size: 14.5px;
-        font-family: inherit;
-        text-decoration: none;
-        text-align: left;
-        cursor: pointer;
-        transition: background-color .15s ease, color .15s ease;
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        padding: 10px 6px; border: none; background: transparent; border-radius: 10px;
+        color: var(--ink); font-size: 14.5px; font-family: inherit; text-decoration: none;
+        text-align: left; cursor: pointer; transition: background-color .15s ease, color .15s ease;
     }
-
     .up-link-item i { width: 20px; text-align: center; font-size: 15px; color: #334155; }
-
     .up-link-item:hover { background: var(--lilac); color: var(--violet); }
     .up-link-item:hover i { color: var(--violet); }
 
-    .up-link-item.is-soon { cursor: not-allowed; opacity: .55; }
-    .up-link-item.is-soon:hover { background: transparent; color: var(--ink); }
-    .up-link-item.is-soon:hover i { color: #334155; }
-
-    .up-link-item em {
-        margin-left: auto;
-        font-style: normal;
-        font-size: 10.5px;
-        font-weight: 700;
-        letter-spacing: .4px;
-        text-transform: uppercase;
-        color: #64748b;
-        background: #f1f5f9;
-        border-radius: 6px;
-        padding: 2px 6px;
-    }
-
     .up-logout-form { margin: 0; padding-top: 8px; }
-
     .up-logout {
-        width: 100%;
-        border: none;
-        background: transparent;
-        color: #dc2626;
-        font-size: 14.5px;
-        font-family: inherit;
-        font-weight: 500;
-        text-align: left;
-        padding: 10px 6px;
-        border-radius: 10px;
-        cursor: pointer;
-        transition: background-color .15s ease;
+        width: 100%; border: none; background: transparent; color: #dc2626;
+        font-size: 14.5px; font-family: inherit; font-weight: 500; text-align: left;
+        padding: 10px 6px; border-radius: 10px; cursor: pointer; transition: background-color .15s ease;
     }
-
     .up-logout:hover { background: #fef2f2; }
 
+    /* ── Accesos directos en topbar ────────────────────── */
+    .top-quick-nav {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 0 0 10px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .top-quick-nav::-webkit-scrollbar { display: none; }
+
+    .tqn-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .tqn-link i { font-size: 12px; color: #64748b; }
+    .tqn-link:hover { background: #f1f5f9; color: #1d4ed8; }
+    .tqn-link:hover i { color: #1d4ed8; }
+    .tqn-link.active { background: #eaf0ff; border-color: #c7d7fe; color: #1d4ed8; }
+    .tqn-link.active i { color: #1d4ed8; }
+
+    @media (min-width: 993px) {
+        body.sidebar-collapsed .top-quick-nav { display: flex; }
+    }
+    @media (max-width: 992px) {
+        .top-quick-nav { display: flex; }
+    }
+
     @media (max-width: 768px) {
-        .topbar-vuela { padding-left: 12px; padding-right: 12px; gap: 8px; }
+        .topbar-vuela { padding-left: 12px; padding-right: 12px; }
         .top-left, .top-right { gap: 6px; }
-        .brand-pill { display: none; }
+        .topbar-title { font-size: 18px; }
         .top-divider { height: 26px; }
-        .top-square-btn { width: 38px; height: 38px; border-radius: 11px; }
-        .credits-pill { padding: 3px 4px 3px 9px; gap: 6px; }
+        .top-square-btn { width: 38px; height: 38px; }
+        .credits-pill { padding: 6px 10px; gap: 6px; }
         .credits-amount { font-size: 13px; }
-        .credits-plus { width: 28px; height: 28px; }
+        .user-avatar { width: 36px; height: 36px; }
     }
 
     @media (max-width: 480px) {
-        .top-search { display: none; }
-        .top-gift { display: none; }
         .top-divider { display: none; }
         .user-panel { position: fixed; top: 72px; left: 12px; right: 12px; width: auto; max-width: none; transform-origin: top center; }
     }
@@ -500,6 +394,15 @@
 </style>
 
 <script>
+    function toggleSidebar() {
+        if (window.innerWidth <= 992) {
+            document.body.classList.toggle('sidebar-open');
+        } else {
+            var collapsed = document.body.classList.toggle('sidebar-collapsed');
+            try { localStorage.setItem('senvios-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        }
+    }
+
     function toggleUserMenu(event) {
         if (event) event.stopPropagation();
         var btn = document.getElementById('userMenuBtn');
