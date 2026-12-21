@@ -128,12 +128,12 @@
             width: 44px;
             height: 44px;
             border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, .75);
-            background: rgba(255, 255, 255, .68);
-            -webkit-backdrop-filter: blur(20px) saturate(170%);
-            backdrop-filter: blur(20px) saturate(170%);
-            color: var(--primary);
-            box-shadow: 8px 0 40px rgba(37, 99, 235, .08), 0 6px 18px rgba(37, 99, 235, .16);
+            border: 1px solid rgba(255, 255, 255, .16);
+            background: linear-gradient(160deg, rgba(30, 27, 75, .82) 0%, rgba(88, 28, 135, .74) 100%);
+            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            backdrop-filter: blur(24px) saturate(170%);
+            color: #e0e7ff;
+            box-shadow: 8px 0 40px rgba(30, 27, 75, .28), 0 6px 18px rgba(79, 70, 229, .28);
             cursor: pointer;
             display: none;
             align-items: center;
@@ -142,7 +142,7 @@
             padding: 0;
             transition: background-color .15s ease, color .15s ease, transform .15s ease;
         }
-        .sidebar-reopen:hover { background: linear-gradient(135deg, rgba(37, 99, 235, .12), rgba(124, 58, 237, .12)); color: var(--violet); transform: translateY(-1px); }
+        .sidebar-reopen:hover { background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%); color: #fff; transform: translateY(-1px); }
         .sidebar-reopen:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
 
         @media (min-width: 993px) {
@@ -341,6 +341,57 @@
     </div>
 
 </div>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('senviosSidebar');
+    var reopen = document.getElementById('sidebarReopen');
+    var hideTimer = null;
+
+    function isDesktop() { return window.innerWidth > 992; }
+    function isCollapsed() { return document.body.classList.contains('sidebar-collapsed'); }
+
+    function setCollapsed(collapsed) {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        try { localStorage.setItem('senvios-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        if (window.updateSidebarToggle) window.updateSidebarToggle();
+    }
+
+    function scheduleHide() {
+        if (!isDesktop() || isCollapsed()) return;
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+            if (reopen && reopen.matches(':hover')) return;
+            setCollapsed(true);
+        }, 1800);
+    }
+
+    if (sidebar) {
+        sidebar.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+        sidebar.addEventListener('mouseleave', function () { scheduleHide(); });
+    }
+
+    if (reopen) {
+        reopen.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+        reopen.addEventListener('mouseleave', function () { scheduleHide(); });
+    }
+
+    document.addEventListener('mousemove', function (e) {
+        if (!isDesktop()) return;
+        if (sidebar && sidebar.contains(e.target)) { clearTimeout(hideTimer); return; }
+        if (e.clientX <= 14 && isCollapsed()) {
+            clearTimeout(hideTimer);
+            setCollapsed(false);
+            return;
+        }
+        scheduleHide();
+    });
+
+    window.addEventListener('resize', function () {
+        if (isCollapsed()) clearTimeout(hideTimer);
+    });
+})();
+</script>
 
 @stack('scripts')
 
