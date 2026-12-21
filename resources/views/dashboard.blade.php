@@ -189,15 +189,16 @@
         .bento-hero {
             grid-column: span 2;
             grid-row: span 2;
-            background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+            background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
             gap: 8px;
+            color: #fff;
         }
-        .bento-hero .section-kicker { color: var(--violet); font-size: 11.5px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
-        .bento-hero .page-title { font-size: 34px; font-weight: 800; color: #111827; margin: 6px 0 6px; letter-spacing: -.6px; }
-        .bento-hero .page-sub { color: var(--muted); margin: 0; font-size: 15px; }
+        .bento-hero .section-kicker { color: #c4b5fd; font-size: 11.5px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+        .bento-hero .page-title { font-size: 34px; font-weight: 800; color: #fff; margin: 6px 0 6px; letter-spacing: -.6px; }
+        .bento-hero .page-sub { color: #dbeafe; margin: 0; font-size: 15px; }
         .dash-cta {
             display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
             background: var(--btn-primary); color: #fff; text-decoration: none;
@@ -235,25 +236,25 @@
 
         .bento-wide { grid-column: span 4; }
 
-        .tint-violet { background: #f1f0ff; color: #7c3aed; }
-        .tint-blue   { background: #eff6ff; color: #2563eb; }
-        .tint-green  { background: #ecfdf5; color: #059669; }
-        .tint-amber  { background: #fffbeb; color: #d97706; }
-        .tint-pink   { background: #fdf2f8; color: #db2777; }
+        .tint-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+        .tint-blue   { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; }
+        .tint-green  { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+        .tint-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+        .tint-pink   { background: linear-gradient(135deg, #db2777, #ec4899); color: #fff; }
 
         .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .panel-head h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
         .panel-link { font-size: 13px; font-weight: 600; text-decoration: none; color: var(--violet); }
 
         .empty-state { text-align: center; padding: 34px 16px; color: var(--muted); }
-        .empty-state i { font-size: 30px; color: #c4b5fd; margin-bottom: 10px; }
+        .empty-state i { font-size: 30px; color: #7c3aed; margin-bottom: 10px; }
         .empty-state p { margin: 0 0 14px; }
         .empty-state .btn-primary { display: inline-block; text-decoration: none; padding: 10px 18px; border-radius: 12px; font-weight: 600; }
 
         .recent-table { width: 100%; border-collapse: collapse; }
         .recent-table th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 10px 8px; }
         .recent-table td { padding: 13px 8px; border-top: 1px solid #eef2ff; font-size: 14px; }
-        .status { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f5f3ff; color: #6d28d9; }
+        .status { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #ede9fe; color: #6d28d9; }
 
         @media (max-width: 1024px) {
             .bento { grid-template-columns: repeat(3, 1fr); }
@@ -269,6 +270,15 @@
         @media (max-width: 480px) {
             .bento { grid-template-columns: 1fr; }
             .bento-hero, .bento-wide { grid-column: span 1; }
+        }
+
+        /* PWA / móvil: áreas táctiles y modo standalone */
+        .bento-tile, .bento-action { -webkit-tap-highlight-color: transparent; }
+        .bento-action:active, .bento-tile:active { transform: scale(.98); }
+        .bento-action { min-height: 88px; justify-content: center; }
+        .bento { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+        @media (display-mode: standalone) {
+            .bento { padding-top: env(safe-area-inset-top, 0px); }
         }
     </style>
 @endpush
