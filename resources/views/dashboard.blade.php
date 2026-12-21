@@ -10,6 +10,26 @@
         {{-- Hero cotizador --}}
         <section class="dash-hero">
             <div class="dash-hero-text">
+                @if (!empty($announcements) && $announcements->isNotEmpty())
+                    <div class="hero-promos" id="heroPromos" aria-live="polite">
+                        <i class="fa-solid fa-bullhorn hp-icon" aria-hidden="true"></i>
+                        <div class="hp-track">
+                            @foreach ($announcements as $i => $a)
+                                <div class="hero-promo {{ $i === 0 ? 'active' : '' }}">
+                                    <span class="hp-tag"><i class="fa-solid {{ $a->typeIcon() }}" aria-hidden="true"></i> {{ $a->title ?: $a->typeLabel() }}</span>
+                                    <span class="hp-msg">{{ $a->message }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        @if ($announcements->count() > 1)
+                            <span class="hp-dots">
+                                @foreach ($announcements as $i => $a)
+                                    <button type="button" class="hp-dot {{ $i === 0 ? 'active' : '' }}" data-goto="{{ $i }}" aria-label="Ver anuncio {{ $i + 1 }}"></button>
+                                @endforeach
+                            </span>
+                        @endif
+                    </div>
+                @endif
                 <h1>Cotiza tu envío</h1>
                 <p>Compara tarifas y elige tu paquetería.</p>
 
@@ -272,6 +292,45 @@
             pointer-events: none;
         }
         .dash-hero-text { position: relative; z-index: 1; flex: 1; min-width: 0; }
+
+        /* ── Anuncios dinámicos en la caja de Inicio ────── */
+        .hero-promos {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .14);
+            border: 1px solid rgba(255, 255, 255, .22);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            max-width: 100%;
+        }
+        .hp-icon { font-size: 14px; color: #fde68a; flex-shrink: 0; }
+        .hp-track { min-width: 0; flex: 1; }
+        .hero-promo { display: none; align-items: center; gap: 10px; flex-wrap: wrap; animation: hpFade .35s ease; }
+        .hero-promo.active { display: flex; }
+        @keyframes hpFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .hp-tag {
+            display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+            padding: 3px 10px; border-radius: 999px;
+            background: #fff; color: #6d28d9;
+            font-size: 11.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase;
+        }
+        .hp-msg { font-size: 13.5px; font-weight: 600; color: #fff; line-height: 1.35; }
+        .hp-dots { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .hp-dot {
+            width: 7px; height: 7px; padding: 0; border-radius: 50%; border: none;
+            background: rgba(255, 255, 255, .45); cursor: pointer;
+            transition: transform .15s ease, background-color .15s ease;
+        }
+        .hp-dot.active { background: #fff; transform: scale(1.25); }
+        @media (max-width: 600px) {
+            .hero-promos { border-radius: 16px; align-items: flex-start; }
+            .hp-icon { display: none; }
+        }
+
         .dash-hero-text h1 {
             margin: 0;
             font-size: 34px;
@@ -777,6 +836,35 @@
                     load(lastNumber || input.value, true);
                 });
             }
+        })();
+    </script>
+    <script>
+        (function () {
+            var wrap = document.getElementById('heroPromos');
+            if (!wrap) return;
+            var items = wrap.querySelectorAll('.hero-promo');
+            var dots = wrap.querySelectorAll('.hp-dot');
+            if (items.length < 2) return;
+            var current = 0;
+            var timer = null;
+            function show(index) {
+                items[current].classList.remove('active');
+                if (dots[current]) dots[current].classList.remove('active');
+                current = (index + items.length) % items.length;
+                items[current].classList.add('active');
+                if (dots[current]) dots[current].classList.add('active');
+            }
+            function start() {
+                clearInterval(timer);
+                timer = setInterval(function () { show(current + 1); }, 5500);
+            }
+            dots.forEach(function (dot) {
+                dot.addEventListener('click', function () {
+                    show(parseInt(dot.dataset.goto, 10) || 0);
+                    start();
+                });
+            });
+            start();
         })();
     </script>
 @endpush

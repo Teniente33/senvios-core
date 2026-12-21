@@ -275,17 +275,40 @@
         }
 
         /* ── Encabezado homologado con Inicio ──────────────── */
-        .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+        .page-head {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            padding: 26px 32px;
+            border-radius: 22px;
+            background: linear-gradient(115deg, #2563eb 0%, #7c3aed 55%, #ec4899 130%);
+            color: #fff;
+            box-shadow: 0 18px 40px rgba(124, 58, 237, .25);
+        }
+        .page-head::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 82% 20%, rgba(255, 255, 255, .22), transparent 46%),
+                        radial-gradient(circle at 8% 110%, rgba(255, 255, 255, .14), transparent 42%);
+            pointer-events: none;
+        }
+        .page-head > * { position: relative; z-index: 1; }
         .page-head .ph-title {
             margin: 0;
             font-family: "Sora", "DM Sans", system-ui, sans-serif;
-            font-size: 38px;
+            font-size: 34px;
             font-weight: 800;
             letter-spacing: -.8px;
             line-height: 1.1;
-            color: var(--ink);
+            color: #fff;
         }
-        .page-head .ph-sub { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+        .page-head .ph-sub { margin: 6px 0 0; font-size: 15px; color: #dbeafe; }
         .page-head .ph-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .ph-btn {
             display: inline-flex;
@@ -295,17 +318,17 @@
             padding: 0 20px;
             border: none;
             border-radius: 12px;
-            background: var(--btn-gradient);
-            color: #fff;
+            background: #fff;
+            color: #2563eb;
             font-family: inherit;
             font-size: 14px;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            box-shadow: 0 6px 18px rgba(124, 58, 237, .28);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, .18);
             transition: filter .15s ease, transform .1s ease;
         }
-        .ph-btn:hover { filter: brightness(.94); transform: translateY(-1px); color: #fff; }
+        .ph-btn:hover { transform: translateY(-1px); color: #1d4ed8; filter: brightness(.97); }
 
         /* ── KPI cards (estilo Inicio) ─────────────────────── */
         .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px 20px; display: flex; gap: 16px; align-items: center; position: relative; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, .05), 0 10px 26px rgba(15, 23, 42, .06); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; will-change: transform; }

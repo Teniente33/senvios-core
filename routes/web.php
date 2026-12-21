@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AdminAnnouncementController;
 use App\Http\Controllers\Admin\AdminCarrierController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\TeamController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StoreIntegrationController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WalletRechargeController;
+use App\Models\Announcement;
 use App\Models\Incident;
 use App\Models\Pickup;
 use App\Models\Quote;
@@ -66,7 +68,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         $recentShipments = $shipments()->with('user')->latest()->take(6)->get();
 
-        return view('dashboard', compact('stats', 'recentShipments'));
+        $announcements = Announcement::active()->latest()->take(6)->get();
+
+        return view('dashboard', compact('stats', 'recentShipments', 'announcements'));
     })->name('dashboard');
 
     Route::get('/estadisticas', function () {
@@ -203,6 +207,18 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
     Route::delete('/admin/carriers/{carrierAccount}', [AdminCarrierController::class, 'destroy'])
         ->name('admin.carriers.destroy');
+
+    Route::get('/admin/anuncios', [AdminAnnouncementController::class, 'index'])
+        ->name('admin.announcements.index');
+
+    Route::post('/admin/anuncios', [AdminAnnouncementController::class, 'store'])
+        ->name('admin.announcements.store');
+
+    Route::post('/admin/anuncios/{announcement}/toggle', [AdminAnnouncementController::class, 'toggle'])
+        ->name('admin.announcements.toggle');
+
+    Route::delete('/admin/anuncios/{announcement}', [AdminAnnouncementController::class, 'destroy'])
+        ->name('admin.announcements.destroy');
 
 });
 

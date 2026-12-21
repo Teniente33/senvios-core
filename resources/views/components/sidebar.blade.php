@@ -125,6 +125,11 @@
                     <span>Paqueterías y APIs</span>
                 </a>
 
+                <a href="{{ route('admin.announcements.index') }}" class="sb-link {{ request()->is('admin/anuncios*') ? 'active' : '' }}">
+                    <i aria-hidden="true" class="fa-solid fa-bullhorn"></i>
+                    <span>Anuncios de Inicio</span>
+                </a>
+
                 <a href="{{ route('admin.wallet.index') }}" class="sb-link {{ request()->is('admin/wallet*') ? 'active' : '' }}">
                     <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
