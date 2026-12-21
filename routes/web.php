@@ -137,9 +137,8 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/quotes', [\App\Http\Controllers\QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/export', [\App\Http\Controllers\QuoteController::class, 'export'])->name('quotes.export');
-    Route::get('/quotes/create', function () {
-        return view('quotes.create');
-    })->name('quotes.create');
+    Route::get('/quotes/create', [\App\Http\Controllers\QuoteController::class, 'create'])
+        ->name('quotes.create');
 
     Route::post('/quotes/calculate', [ShipmentQuoteController::class, 'calculate'])
         ->name('quotes.calculate');

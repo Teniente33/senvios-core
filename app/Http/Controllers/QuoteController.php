@@ -79,7 +79,53 @@ class QuoteController extends Controller
 
     public function create()
     {
-        return view('quotes.create');
+        $defaultOriginZip = $this->mostUsedPostalCode('origin');
+        $defaultDestinationZip = $this->mostUsedPostalCode('destination');
+
+        return view('quotes.create', compact('defaultOriginZip', 'defaultDestinationZip'));
+    }
+
+    /**
+     * Código postal más usado. Busca primero en el historial del usuario y
+     * luego en el historial general. Si no hay datos, usa un valor por defecto.
+     */
+    private function mostUsedPostalCode(string $side): string
+    {
+        $quoteColumn = $side === 'origin' ? 'origin_postal_code' : 'destination_postal_code';
+        $shipmentColumn = $side === 'origin' ? 'sender_postal_code' : 'receiver_postal_code';
+        $fallback = $side === 'origin' ? '62000' : '77001';
+        $userId = auth()->id();
+
+        $queries = [Quote::query(), Shipment::query()];
+
+        foreach ($queries as $index => $query) {
+            $column = $index === 0 ? $quoteColumn : $shipmentColumn;
+
+            if ($userId) {
+                $userValue = (clone $query)
+                    ->where('user_id', $userId)
+                    ->whereNotNull($column)->where($column, '!=', '')
+                    ->selectRaw("$column as cp, COUNT(*) as total")
+                    ->groupBy($column)->orderByDesc('total')
+                    ->value('cp');
+
+                if ($userValue) {
+                    return $userValue;
+                }
+            }
+
+            $globalValue = (clone $query)
+                ->whereNotNull($column)->where($column, '!=', '')
+                ->selectRaw("$column as cp, COUNT(*) as total")
+                ->groupBy($column)->orderByDesc('total')
+                ->value('cp');
+
+            if ($globalValue) {
+                return $globalValue;
+            }
+        }
+
+        return $fallback;
     }
 
     public function export(Request $request)

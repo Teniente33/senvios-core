@@ -21,6 +21,7 @@ class ShipmentQuoteController extends Controller
             'destination_zip' => ['required', 'string', 'max:10'],
             'weight' => ['required', 'numeric', 'min:0.1', 'max:500'],
             'total_weight' => ['nullable', 'numeric', 'min:0.1', 'max:5000'],
+            'total_declared_value' => ['nullable', 'numeric', 'min:0'],
             'package_type' => ['nullable', 'string', 'max:50'],
             'length' => ['nullable', 'numeric', 'min:1', 'max:270'],
             'width' => ['nullable', 'numeric', 'min:1', 'max:270'],
@@ -33,6 +34,10 @@ class ShipmentQuoteController extends Controller
 
         if (isset($data['total_weight']) && $data['total_weight'] !== null) {
             $data['weight'] = $data['total_weight'];
+        }
+
+        if (isset($data['total_declared_value']) && $data['total_declared_value'] !== null) {
+            $data['declared_value'] = $data['total_declared_value'];
         }
 
         $sameCountry = strtoupper($data['origin_country']) === strtoupper($data['destination_country']);

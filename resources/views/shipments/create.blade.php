@@ -451,7 +451,7 @@
 
         <div class="shipment-actions">
             <button type="button" class="btn-back" onclick="toggleQuoteOptions(true)">Volver a cotizar</button>
-            <button type="submit" class="btn-next">Crear envío <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="submit" class="btn-next carrier-colored" id="createShipmentBtn">Crear envío <i class="fa-solid fa-arrow-right"></i></button>
         </div>
 
     </form>
@@ -577,6 +577,20 @@
     .btn-back { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 22px; text-decoration: none; color: #64748b; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; }
     .btn-next { background: #1e3a8a; color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
     .btn-next:hover { background: #172f6f; }
+    body .btn-next.carrier-colored,
+    body .qo-select.carrier-colored {
+        background: var(--carrier-bg) !important;
+        color: var(--carrier-fg) !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, .18) !important;
+    }
+    body .btn-next.carrier-colored:hover,
+    body .qo-select.carrier-colored:hover {
+        background: var(--carrier-bg) !important;
+        filter: brightness(1.08);
+    }
+    body .quote-option.selected .qo-select.carrier-colored {
+        filter: none;
+    }
 
     /* ── Selector de dirección guardada + modal ── */
     .saved-picker { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 40px; border-radius: 10px; border: 1px solid #dfe3ee; background: #fff; padding: 0 11px; font: inherit; font-size: 13px; color: #64748b; cursor: pointer; text-align: left; }
@@ -642,6 +656,7 @@
 @endpush
 
 @push('scripts')
+@include('partials.carrier-themes')
 <script>
 'use strict';
 
@@ -795,6 +810,35 @@ function toggleQuoteOptions(forceOpen) {
     }
 }
 
+function applyCreateButtonTheme(carrier) {
+    const btn = document.getElementById('createShipmentBtn');
+    if (!btn || !window.senviosCarrierTheme) return;
+    const theme = window.senviosCarrierTheme(carrier || '', '');
+    btn.classList.add('carrier-colored');
+    btn.style.setProperty('--carrier-bg', theme.bg);
+    btn.style.setProperty('--carrier-fg', theme.fg);
+}
+
+function applyQuoteOptionThemes() {
+    if (!window.senviosCarrierTheme) return;
+    document.querySelectorAll('.quote-option').forEach(function (opt) {
+        const btn = opt.querySelector('.qo-select');
+        if (!btn) return;
+        const theme = window.senviosCarrierTheme(opt.dataset.carrier || '', '');
+        btn.classList.add('carrier-colored');
+        btn.style.setProperty('--carrier-bg', theme.bg);
+        btn.style.setProperty('--carrier-fg', theme.fg);
+    });
+    const carrierInput = document.querySelector('input[name="service_carrier"]');
+    applyCreateButtonTheme(carrierInput ? carrierInput.value : '');
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyQuoteOptionThemes);
+} else {
+    applyQuoteOptionThemes();
+}
+
 function selectQuoteOption(btn) {
     const option = btn.closest('.quote-option');
     if (!option) return;
@@ -810,6 +854,7 @@ function selectQuoteOption(btn) {
 
     document.getElementById('selectedCarrier').textContent = carrier;
     document.getElementById('selectedService').textContent = service;
+    applyCreateButtonTheme(carrier);
     document.getElementById('selectedPrice').textContent = '$' + price.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN';
     document.getElementById('selectedServiceSummary').classList.remove('empty');
 

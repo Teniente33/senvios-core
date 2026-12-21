@@ -411,7 +411,34 @@ input:focus, select:focus {
 .logo-senvios  { background: var(--gradient); color: #fff; border: 1px solid transparent; }
 .logo-estafeta { background: #db0032; color: white; }
 .logo-redpack  { background: #e11d48; color: white; }
-.logo-paq      { background: #1d4ed8; color: white; }
+.logo-paq      { background: #0057b8; color: white; }
+.logo-99min    { background: #ff7a00; color: white; }
+.logo-sandex   { background: #e30613; color: white; }
+.logo-puntopost { background: #00a651; color: white; }
+.logo-tresguerras { background: #1e88e5; color: white; }
+.logo-lalamove { background: #f85f0f; color: white; }
+.logo-pullman  { background: #c8102e; color: white; }
+.logo-afimex   { background: #003b73; color: white; }
+.logo-coordi   { background: #00a3a1; color: white; }
+.logo-estrellablanca { background: #0055a5; color: white; }
+.logo-yaslan   { background: #16a34a; color: white; }
+.logo-ampm     { background: #ff5a00; color: white; }
+
+/* Botón Crear envío con el color de cada carrier */
+body .create-btn.carrier-colored {
+  background: var(--carrier-bg) !important;
+  color: var(--carrier-fg) !important;
+  box-shadow: 0 4px 14px rgba(15,23,42,.18) !important;
+}
+body .create-btn.carrier-colored:hover {
+  background: var(--carrier-bg) !important;
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(15,23,42,.24) !important;
+}
+body .create-btn.carrier-colored:active {
+  background: var(--carrier-bg) !important;
+  filter: brightness(.96);
+}
 
 /* ── COMPARE TABLE ── */
 .compare-box {
@@ -673,14 +700,16 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 .extra-pkgs-head strong { color: var(--blue-zodiac); font-size: 14px; }
 .add-pkg-btn { border: none; background: transparent; color: var(--blue-mid); font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; font-family: var(--font); }
 .add-pkg-btn:hover { background: var(--blue-light); }
-.extra-packages { display: grid; gap: 8px; }
+.extra-packages { display: grid; gap: 12px; }
 .extra-packages:empty { display: none; }
-.extra-pkg-row { display: grid; grid-template-columns: 40px repeat(4, 1fr) 40px; gap: 10px; align-items: end; background: #f1f5f9; border-radius: 12px; padding: 12px; }
-.extra-pkg-row .ep-num { font-weight: 800; color: var(--blue-zodiac); padding-bottom: 12px; font-size: 14px; }
+.extra-pkg-item { background: #f1f5f9; border: 1px solid #e6e9f2; border-radius: 12px; padding: 14px; }
+.extra-pkg-title { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-weight: 800; color: var(--blue-zodiac); font-size: 13px; }
+.extra-pkg-title .ep-num { font-weight: 900; color: var(--atlantis-dk); }
+.extra-pkg-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: flex-end; }
 .extra-pkg-row label { font-size: 9px; }
-.extra-pkg-row input { background: #fff; height: 38px; }
-.ep-remove { width: 36px; height: 38px; border: none; background: transparent; color: #ef4444; cursor: pointer; border-radius: 8px; }
-.ep-remove:hover { background: #fee2e2; }
+.extra-pkg-row input { background: #fff; height: 44px; }
+.extra-pkg-row .action-cell .ep-remove { background: linear-gradient(135deg,#ef4444 0%,#b91c1c 100%) !important; color: #fff !important; box-shadow: 0 4px 14px rgba(239,68,68,.25) !important; }
+.extra-pkg-row .action-cell .ep-remove:hover { filter: brightness(1.06); }
 .pkg-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
 
 /* ── TIPO DE ENTREGA (DOMICILIO / SUCURSAL) ── */
@@ -792,14 +821,14 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
             </select>
             <input id="origin_zip"
                    name="origin_zip"
-                   value="62000"
+                   value="{{ $defaultOriginZip ?? '62000' }}"
                    placeholder="Código postal"
                    maxlength="10"
                    autocomplete="off">
           </div>
           <div class="cp-status idle" id="origin_status">
             <div class="cp-spin"></div>
-            <span id="origin_location">62000 · Cuernavaca, Morelos, MX</span>
+            <span id="origin_location">{{ $defaultOriginZip ?? '62000' }}</span>
           </div>
           <div class="cp-colonies" id="origin_colonies"></div>
         </div>
@@ -819,14 +848,14 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
             </select>
             <input id="destination_zip"
                    name="destination_zip"
-                   value="77001"
+                   value="{{ $defaultDestinationZip ?? '77001' }}"
                    placeholder="Código postal"
                    maxlength="10"
                    autocomplete="off">
           </div>
           <div class="cp-status idle" id="destination_status">
             <div class="cp-spin"></div>
-            <span id="destination_location">77001 · Houston, Texas, US</span>
+            <span id="destination_location">{{ $defaultDestinationZip ?? '77001' }}</span>
           </div>
           <div class="cp-colonies" id="destination_colonies"></div>
         </div>
@@ -876,8 +905,9 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
         <button type="button" class="add-pkg-btn" id="addPkgBtn"><i class="fa-solid fa-plus"></i> Agregar paquete adicional</button>
       </div>
       <div id="extraPackages" class="extra-packages"></div>
-      <p class="pkg-note">El paquete de arriba es el #1 (principal); los paquetes adicionales se suman al peso total y se cotizan juntos.</p>
+      <p class="pkg-note">El paquete de arriba es el #1 (principal); los paquetes adicionales se suman al peso y valor declarado totales y se cotizan juntos.</p>
       <input type="hidden" name="total_weight" id="total_weight" value="">
+      <input type="hidden" name="total_declared_value" id="total_declared_value" value="">
 
     </form>
   </section>
@@ -983,6 +1013,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 @endsection
 
 @push('scripts')
+@include('partials.carrier-themes')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 
 <script>
@@ -1163,6 +1194,14 @@ function updateMetrics(items) {
   document.getElementById('metricSavings').innerText   = money(Math.max(...prices) - Math.min(...prices));
 }
 
+// ── Color del botón según el carrier ────────────────────────────────────
+function carrierBtnStyle(q) {
+  const theme = window.senviosCarrierTheme
+    ? window.senviosCarrierTheme(q.carrier, q.logoClass)
+    : { bg: 'var(--btn-gradient)', fg: '#fff' };
+  return `--carrier-bg:${theme.bg};--carrier-fg:${theme.fg};`;
+}
+
 // ── Render resultados ────────────────────────────────────────────────────
 function renderQuotes(items) {
   currentItems = [...items];
@@ -1195,7 +1234,7 @@ function renderQuotes(items) {
       </div>
       <div class="price">${money(q.price, q.currency)}</div>
       <div>
-        <button class="create-btn" type="button" data-idx="${idx}">
+        <button class="create-btn carrier-colored" type="button" data-idx="${idx}" style="${carrierBtnStyle(q)}">
           <i class="fa-solid fa-box-open" style="font-size:11px;margin-right:5px"></i>Crear envío
         </button>
       </div>
@@ -1228,8 +1267,8 @@ function renderComparison(items) {
       <td style="font-size:12px;color:var(--muted)">${q.sla}</td>
       <td class="td-price">${money(q.price, q.currency)}</td>
       <td>
-        <button class="create-btn"
-                style="padding:7px 12px;font-size:12px;width:auto"
+        <button class="create-btn carrier-colored"
+                style="padding:7px 12px;font-size:12px;width:auto;${carrierBtnStyle(q)}"
                 data-cmp-idx="${idx}">
           Crear envío
         </button>
@@ -1264,14 +1303,24 @@ function getTotalWeight() {
   return Math.round(total * 100) / 100;
 }
 
+function getTotalDeclaredValue() {
+  let total = parseFloat(document.getElementById('declared_value').value) || 0;
+  document.querySelectorAll('#extraPackages .extra-pkg-row .ep-value').forEach(function (inp) {
+    total += parseFloat(inp.value) || 0;
+  });
+  return Math.round(total * 100) / 100;
+}
+
 function updateTotalWeight() {
   const hidden = document.getElementById('total_weight');
   if (hidden) hidden.value = getTotalWeight();
+  const hiddenValue = document.getElementById('total_declared_value');
+  if (hiddenValue) hiddenValue.value = getTotalDeclaredValue();
 }
 
 function renumberPackages() {
-  const rows = document.querySelectorAll('#extraPackages .extra-pkg-row');
-  rows.forEach(function (row, i) { row.querySelector('.ep-num').textContent = '#' + (i + 2); });
+  const rows = document.querySelectorAll('#extraPackages .extra-pkg-item');
+  rows.forEach(function (item, i) { item.querySelector('.ep-num').textContent = '#' + (i + 2); });
   const count = rows.length + 1;
   const label = document.getElementById('pkgCountLabel');
   if (label) label.textContent = count === 1
@@ -1284,23 +1333,27 @@ function addExtraPackage(data) {
   data = data || {};
   const wrap = document.getElementById('extraPackages');
   if (!wrap) return;
-  const row = document.createElement('div');
-  row.className = 'extra-pkg-row';
-  row.innerHTML = `
-    <span class="ep-num"></span>
-    <div><label>Peso (kg)</label><input type="number" class="ep-weight" min="0.1" step="0.1" value="${data.weight ?? 1}"></div>
-    <div><label>Largo (cm)</label><input type="number" class="ep-length" min="1" value="${data.length ?? 30}"></div>
-    <div><label>Ancho (cm)</label><input type="number" class="ep-width" min="1" value="${data.width ?? 20}"></div>
-    <div><label>Alto (cm)</label><input type="number" class="ep-height" min="1" value="${data.height ?? 15}"></div>
-    <button type="button" class="ep-remove" title="Quitar paquete" aria-label="Quitar paquete"><i class="fa-solid fa-trash"></i></button>`;
-  row.querySelector('.ep-remove').addEventListener('click', function () {
-    row.remove();
+  const item = document.createElement('div');
+  item.className = 'extra-pkg-item';
+  item.innerHTML = `
+    <div class="extra-pkg-title"><span class="ep-num"></span> Paquete adicional</div>
+    <div class="extra-pkg-row">
+      <div><label>Largo (cm)</label><input type="number" class="ep-length" min="1" max="270" value="${data.length ?? 30}"></div>
+      <div><label>Ancho (cm)</label><input type="number" class="ep-width" min="1" max="270" value="${data.width ?? 20}"></div>
+      <div><label>Altura (cm)</label><input type="number" class="ep-height" min="1" max="270" value="${data.height ?? 15}"></div>
+      <div><label>Peso (kg)</label><input type="number" class="ep-weight" min="0.1" step="0.1" value="${data.weight ?? 1}"></div>
+      <div><label>Valor declarado</label><input type="number" class="ep-value" min="0" value="${data.value ?? 200}"></div>
+      <div class="action-cell"><button type="button" class="ep-remove" title="Quitar paquete" aria-label="Quitar paquete"><i class="fa-solid fa-trash"></i> Quitar</button></div>
+    </div>`;
+  item.querySelector('.ep-remove').addEventListener('click', function () {
+    item.remove();
     renumberPackages();
+    saveQuoteState();
   });
-  row.querySelectorAll('input').forEach(function (inp) {
+  item.querySelectorAll('input').forEach(function (inp) {
     inp.addEventListener('input', updateTotalWeight);
   });
-  wrap.appendChild(row);
+  wrap.appendChild(item);
   renumberPackages();
 }
 
@@ -1308,6 +1361,8 @@ const addPkgBtn = document.getElementById('addPkgBtn');
 if (addPkgBtn) addPkgBtn.addEventListener('click', function () { addExtraPackage(); });
 const mainWeightInput = document.getElementById('weight');
 if (mainWeightInput) mainWeightInput.addEventListener('input', updateTotalWeight);
+const mainDeclaredInput = document.getElementById('declared_value');
+if (mainDeclaredInput) mainDeclaredInput.addEventListener('input', updateTotalWeight);
 
 // ── Guardar estado de la cotización (para regresar sin perder datos) ────
 const QUOTE_STATE_KEY = 'senvios_quote_state';
@@ -1338,6 +1393,7 @@ function saveQuoteState() {
       length: row.querySelector('.ep-length').value,
       width: row.querySelector('.ep-width').value,
       height: row.querySelector('.ep-height').value,
+      value: row.querySelector('.ep-value') ? row.querySelector('.ep-value').value : '',
     });
   });
   try { sessionStorage.setItem(QUOTE_STATE_KEY, JSON.stringify(data)); } catch (e) {}
