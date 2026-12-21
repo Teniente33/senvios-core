@@ -18,7 +18,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -26,54 +26,37 @@
 
     <style>
         :root {
-            /* Design system Senvios */
-            --primary: #123BFF;
-            --primary-dark: #101D52;
-            --violet: #783BFF;
+            /* Paleta Senvios */
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --violet: #7c3aed;
             --pink: #ec4899;
-            --gradient: linear-gradient(135deg, #123BFF 0%, #783BFF 100%);
-            --btn-primary: #123BFF;
-            --btn-primary-hover: #0e2fd6;
-            --btn-primary-active: #0a24ad;
-            --ink: #101828;
-            --muted: #667085;
-            --bg: #F4F6FF;
+            --gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+            --btn-primary: #1e3a8a;
+            --btn-primary-hover: #172f6f;
+            --btn-primary-active: #122457;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --bg: #f8fafc;
             --surface: #ffffff;
-            --border: #e4e7ec;
-            --lilac: #eef2ff;
-            --success: #16A34A;
-            --warning: #F59E0B;
-            --error: #EF4444;
+            --border: #e2e8f0;
+            --lilac: #f1f0ff;
 
             /* Alias legacy usados por las vistas */
-            --celery: #783BFF;
-            --bay-of-many: #123BFF;
+            --celery: #7c3aed;
+            --bay-of-many: #2563eb;
             --casper: #c4b5fd;
-            --blue-zodiac: #101D52;
+            --blue-zodiac: #1e1b4b;
             --deco: #ddd6fe;
             --loafer: #f5f3ff;
-            --waikawa-gray: #667085;
+            --waikawa-gray: #64748b;
             --sushi: #6d28d9;
-            --atlantis: #783BFF;
+            --atlantis: #7c3aed;
             --orange: #ec4899;
-            --text: #101828;
+            --text: #0f172a;
 
-            --sidebar-w: 250px;
-            --sidebar-rail: 0px;
-
-            --radius: 18px;
-            --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
-            --shadow-md: 0 4px 12px rgba(16, 24, 40, .08);
-            --shadow-lg: 0 12px 32px rgba(16, 24, 40, .12);
-        }
-
-        html.dark {
-            --ink: #f1f5f9;
-            --muted: #94a3b8;
-            --bg: #0b1226;
-            --surface: #111c3a;
-            --border: rgba(148, 163, 184, .18);
-            --lilac: rgba(120, 59, 255, .12);
+            --sidebar-w: 268px;
+            --sidebar-rail: 76px;
         }
 
         * { box-sizing: border-box; }
@@ -96,13 +79,13 @@
 
         body {
             background: var(--bg);
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
         }
 
         h1, h2, h3, h4, .page-title, .dashboard-title, .card-title {
-            font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+            font-family: "Sora", "DM Sans", system-ui, sans-serif;
         }
 
         a { color: var(--primary); }
@@ -115,62 +98,14 @@
         .app-main {
             flex: 1;
             min-width: 0;
-            margin-left: var(--sidebar-w);
+            margin-left: var(--sidebar-rail);
             display: flex;
             flex-direction: column;
-            transition: margin-left .25s ease;
-        }
-
-        body.sidebar-collapsed .app-main { margin-left: 0; }
-
-        /* Expanded sidebar is the default on desktop */
-        .senvios-sidebar { width: var(--sidebar-w); }
-        body.sidebar-collapsed .senvios-sidebar {
-            transform: translateX(-100%);
-            visibility: hidden;
         }
 
         .app-content {
             padding: 26px 32px calc(40px + env(safe-area-inset-bottom, 0px));
             width: 100%;
-        }
-
-        .mobile-bottom-nav {
-            display: none;
-        }
-        @media (max-width: 992px) {
-            .mobile-bottom-nav {
-                display: flex;
-                position: fixed;
-                left: 0; right: 0; bottom: 0;
-                padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-                background: rgba(255,255,255,.96);
-                backdrop-filter: blur(10px);
-                border-top: 1px solid var(--border);
-                z-index: 50;
-                justify-content: space-around;
-                gap: 4px;
-            }
-            .mbn-item {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 2px;
-                padding: 6px 4px;
-                border: none;
-                background: transparent;
-                color: #64748b;
-                font-size: 10.5px;
-                font-weight: 600;
-                border-radius: 10px;
-                text-decoration: none;
-                cursor: pointer;
-            }
-            .mbn-item i { font-size: 18px; }
-            .mbn-item.active { color: var(--primary); }
-            .mbn-item.active i { color: var(--primary); }
-            .app-content { padding-bottom: 72px; }
         }
 
         .sidebar-backdrop {
@@ -322,20 +257,6 @@
 
 <body>
 
-<script>
-(function () {
-    try {
-        if (localStorage.getItem('sidebar-collapsed') === '1') {
-            document.body.classList.add('sidebar-collapsed');
-        }
-        var t = localStorage.getItem('theme');
-        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        }
-    } catch (e) {}
-})();
-</script>
-
 <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
 <div class="app-shell">
@@ -443,24 +364,6 @@
         });
     }
 </script>
-
-<nav class="mobile-bottom-nav" aria-label="Navegación móvil">
-    <a href="{{ route('dashboard') }}" class="mbn-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-        <i aria-hidden="true" class="fa-solid fa-border-all"></i><span>Inicio</span>
-    </a>
-    <a href="{{ route('quotes.create') }}" class="mbn-item {{ request()->routeIs('quotes.*') ? 'active' : '' }}">
-        <i aria-hidden="true" class="fa-solid fa-calculator"></i><span>Cotizar</span>
-    </a>
-    <a href="{{ route('shipments.index') }}" class="mbn-item {{ request()->routeIs('shipments.*') ? 'active' : '' }}">
-        <i aria-hidden="true" class="fa-solid fa-boxes-stacked"></i><span>Envíos</span>
-    </a>
-    <a href="{{ route('tracking.index') }}" class="mbn-item {{ request()->routeIs('tracking.*') ? 'active' : '' }}">
-        <i aria-hidden="true" class="fa-solid fa-magnifying-glass-location"></i><span>Rastreo</span>
-    </a>
-    <button type="button" class="mbn-item" onclick="document.body.classList.toggle('sidebar-open')">
-        <i aria-hidden="true" class="fa-solid fa-ellipsis"></i><span>Más</span>
-    </button>
-</nav>
 
 <div id="pwa-install-banner" role="dialog" aria-live="polite"
      style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;box-shadow:0 12px 40px rgba(15,23,42,.18);max-width:calc(100vw - 24px);width:360px;align-items:center;gap:12px;">

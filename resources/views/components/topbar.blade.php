@@ -11,26 +11,14 @@
 
     <div class="top-left">
         <button type="button" class="top-icon-btn menu-toggle" title="Menú" aria-label="Abrir menú"
-                onclick="toggleSidebar()">
-            <i aria-hidden="true" class="fa-solid fa-bars" id="menuIcon"></i>
-        </button>
-
-        <button type="button" class="top-icon-btn sidebar-collapse-btn" title="Ocultar menú" aria-label="Ocultar menú"
-                onclick="toggleSidebar()" id="collapseBtn">
-            <i aria-hidden="true" class="fa-solid fa-panel-left"></i>
+                onclick="document.body.classList.toggle('sidebar-open')">
+            <i aria-hidden="true" class="fa-solid fa-bars"></i>
         </button>
 
         <span class="brand-pill">
             <span class="brand-dot"></span>
             Senvios
         </span>
-
-        <nav class="top-horizontal-nav" id="topHorizontalNav" aria-label="Navegación principal">
-            <a href="{{ route('dashboard') }}" class="thn-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i aria-hidden="true" class="fa-solid fa-border-all"></i><span>Inicio</span></a>
-            <a href="{{ route('quotes.create') }}" class="thn-link {{ request()->routeIs('quotes.*') ? 'active' : '' }}"><i aria-hidden="true" class="fa-solid fa-calculator"></i><span>Cotizar</span></a>
-            <a href="{{ route('shipments.index') }}" class="thn-link {{ request()->routeIs('shipments.*') ? 'active' : '' }}"><i aria-hidden="true" class="fa-solid fa-boxes-stacked"></i><span>Envíos</span></a>
-            <a href="{{ route('tracking.index') }}" class="thn-link {{ request()->routeIs('tracking.*') ? 'active' : '' }}"><i aria-hidden="true" class="fa-solid fa-magnifying-glass-location"></i><span>Rastreo</span></a>
-        </nav>
 
         <a href="{{ route('tracking.index') }}" class="top-icon-btn top-search" title="Rastrear guía" aria-label="Rastrear guía">
             <i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
@@ -46,10 +34,6 @@
         </a>
 
         <span class="top-divider" aria-hidden="true"></span>
-
-        <button type="button" class="top-square-btn" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema" onclick="toggleTheme()">
-            <i aria-hidden="true" class="fa-solid fa-moon" id="themeIcon"></i>
-        </button>
 
         <a href="{{ route('shipments.index') }}" class="top-square-btn" title="Envíos recientes" aria-label="Envíos recientes">
             <i aria-hidden="true" class="fa-regular fa-bell"></i>
@@ -502,28 +486,6 @@
         .credits-plus { width: 28px; height: 28px; }
     }
 
-    .top-horizontal-nav { display: none; align-items: center; gap: 4px; }
-    .top-horizontal-nav .thn-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; color: #334155; text-decoration: none; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
-    .top-horizontal-nav .thn-link i { font-size: 13px; color: #64748b; }
-    .top-horizontal-nav .thn-link:hover { background: var(--lilac); color: var(--violet); }
-    .top-horizontal-nav .thn-link:hover i { color: var(--violet); }
-    .top-horizontal-nav .thn-link.active { background: #eff6ff; color: var(--primary); }
-    .top-horizontal-nav .thn-link.active i { color: var(--primary); }
-
-    .sidebar-collapse-btn { display: none; }
-
-    @media (min-width: 993px) {
-        .sidebar-collapse-btn { display: inline-flex; }
-        body.sidebar-collapsed .sidebar-collapse-btn { display: none; }
-        body.sidebar-collapsed .menu-toggle { display: inline-flex; }
-        body.sidebar-collapsed .top-horizontal-nav { display: flex; }
-    }
-
-    @media (max-width: 992px) {
-        .top-horizontal-nav { display: none !important; }
-        .sidebar-collapse-btn { display: none !important; }
-    }
-
     @media (max-width: 480px) {
         .top-search { display: none; }
         .top-gift { display: none; }
@@ -538,28 +500,6 @@
 </style>
 
 <script>
-    function toggleTheme() {
-        var html = document.documentElement;
-        var dark = html.classList.toggle('dark');
-        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
-        var icon = document.getElementById('themeIcon');
-        if (icon) icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    }
-    (function () {
-        var dark = document.documentElement.classList.contains('dark');
-        var icon = document.getElementById('themeIcon');
-        if (icon) icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    })();
-
-    function toggleSidebar() {
-        if (window.innerWidth <= 992) {
-            document.body.classList.toggle('sidebar-open');
-            return;
-        }
-        var collapsed = document.body.classList.toggle('sidebar-collapsed');
-        try { localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
-    }
-
     function toggleUserMenu(event) {
         if (event) event.stopPropagation();
         var btn = document.getElementById('userMenuBtn');
