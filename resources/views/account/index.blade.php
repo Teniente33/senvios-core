@@ -17,13 +17,13 @@
         <form method="POST" action="{{ route('account.profile') }}">
             @csrf
             <label>Nombre</label>
-            <input type="text" name="name" value="{{ old('name',$user- @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>name) }}" required>
+            <input type="text" name="name" value="{{ old('name', $user->name) }}" required @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>
             <label style="margin-top:10px;display:block;">Empresa</label>
-            <input type="text" name="company" value="{{ old('company',$user- @if($errors->has('company')) aria-invalid="true" aria-describedby="company-error" @endif>company) }}">
+            <input type="text" name="company" value="{{ old('company', $user->company) }}" @if($errors->has('company')) aria-invalid="true" aria-describedby="company-error" @endif>
             <label style="margin-top:10px;display:block;">Correo electrónico</label>
-            <input type="email" name="email" value="{{ old('email',$user- @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif>email) }}" required>
+            <input type="email" name="email" value="{{ old('email', $user->email) }}" required @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif>
             <label style="margin-top:10px;display:block;">Teléfono</label>
-            <input type="text" name="phone" value="{{ old('phone',$user- @if($errors->has('phone')) aria-invalid="true" aria-describedby="phone-error" @endif>phone) }}">
+            <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" @if($errors->has('phone')) aria-invalid="true" aria-describedby="phone-error" @endif>
             <button type="submit" class="btn-primary" style="margin-top:12px;">Guardar</button>
         </form>
     </div>
@@ -69,5 +69,5 @@
         </form>
     </div>
 </div>
-@endsection
 @include('wallet.partials.styles')
+@endsection
