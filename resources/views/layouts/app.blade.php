@@ -309,7 +309,13 @@
             color: #fff;
         }
         .page-head .ph-sub { margin: 6px 0 0; font-size: 15px; color: #dbeafe; }
+        .page-head .ph-crumb { font-size: 11.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #dbeafe; opacity: .92; margin-bottom: 4px; }
         .page-head .ph-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .page-head .status-badge { box-shadow: 0 4px 12px rgba(15, 23, 42, .16); }
+        @media (max-width: 640px) {
+            .page-head { padding: 20px 20px; border-radius: 18px; }
+            .page-head .ph-title { font-size: 26px; }
+        }
         .ph-btn {
             display: inline-flex;
             align-items: center;

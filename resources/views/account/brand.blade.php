@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('content')
 <div class="wallet-page" style="max-width:820px;margin:0 auto;">
-    <div class="wallet-hero"><div class="wallet-hero-text">
-        <span class="section-kicker">// MI MARCA</span>
-        <h1 class="page-title">Mi marca</h1>
-        <p class="muted">Agrega los elementos de tu marca y personaliza la experiencia de tus clientes.</p>
-    </div></div>
+    <div class="page-head">
+        <div>
+            <h1 class="ph-title">Mi marca</h1>
+            <p class="ph-sub">Agrega los elementos de tu marca y personaliza la experiencia de tus clientes.</p>
+        </div>
+    </div>
 
     @if (session('status')) <div class="flash-ok">{{ session('status') }}</div> @endif
 

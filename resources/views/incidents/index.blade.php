@@ -4,11 +4,10 @@
 
     <div class="wallet-page" id="incidents-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// INCIDENCIAS</span>
-                <h1 class="page-title">Incidencias</h1>
-                <p class="muted">Reporta y da seguimiento a incidencias de tus envíos.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Incidencias</h1>
+                <p class="ph-sub">Reporta y da seguimiento a incidencias de tus envíos.</p>
             </div>
         </div>
 

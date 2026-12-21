@@ -16,15 +16,15 @@
             <i class="fa-solid fa-arrow-left"></i> Volver a envíos
         </a>
 
-        <div class="head-row">
+        <div class="page-head">
             <div>
-                <div class="breadcrumb">Envíos / {{ $shipment->tracking_number }}</div>
-                <h1 class="page-title">Envío {{ $shipment->tracking_number }}</h1>
-                <p class="muted">{{ $shipment->service_name ?? 'Sin servicio seleccionado' }} · Creado {{ $shipment->created_at?->format('d/m/Y H:i') }}</p>
+                <div class="ph-crumb">Envíos / {{ $shipment->tracking_number }}</div>
+                <h1 class="ph-title">Envío {{ $shipment->tracking_number }}</h1>
+                <p class="ph-sub">{{ $shipment->service_name ?? 'Sin servicio seleccionado' }} · Creado {{ $shipment->created_at?->format('d/m/Y H:i') }}</p>
             </div>
-            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="ph-actions">
                 <span class="status-badge {{ $norm }}">{{ LogisticsStatus::label($shipment->status) }}</span>
-                <a href="{{ route('tracking.index', ['q' => $shipment->tracking_number]) }}" class="btn-secondary">
+                <a href="{{ route('tracking.index', ['q' => $shipment->tracking_number]) }}" class="ph-btn">
                     <i class="fa-solid fa-magnifying-glass-location"></i> Rastrear
                 </a>
             </div>

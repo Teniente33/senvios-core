@@ -7,18 +7,10 @@
     <div class="dashboard-wrapper">
 
         {{-- PAGE HEADER --}}
-        <div class="dashboard-header mb-4">
-            <span class="dashboard-label">// CONTROL ROOM</span>
-
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-                <div>
-                    <h1 class="dashboard-title">Panel de Control</h1>
-                    <p class="dashboard-subtitle">
-                        Resumen operacional en tiempo real
-                    </p>
-                </div>
-
-
+        <div class="page-head mb-4">
+            <div>
+                <h1 class="ph-title">Panel de Control</h1>
+                <p class="ph-sub">Resumen operacional en tiempo real</p>
             </div>
         </div>
 

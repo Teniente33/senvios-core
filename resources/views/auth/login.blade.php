@@ -85,6 +85,7 @@
             font-weight:700;
             letter-spacing:.5px;
         }
+        .brand-logo-img{ width:54px; height:auto; display:block; }
 
         .brand-title{
             font-weight:800;
@@ -264,9 +265,8 @@
         <div class="brand-block">
 
             <div class="brand-logo">
-                <h3 class="fw-bold m-0">
-                    Senvios · Centro de Envíos
-                </h3>
+                <img src="{{ asset('images/senvios-logo-white.svg') }}" alt="Senvios" class="brand-logo-img">
+                <span>Senvios · Centro de Envíos</span>
             </div>
 
             <h1 class="brand-title">

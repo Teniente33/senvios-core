@@ -4,8 +4,12 @@
 
     <div class="admin-page">
 
-        <span class="section-kicker">// ADMIN · PAQUETERÍAS Y APIS</span>
-        <h1 class="page-title">Cuentas de paquetería</h1>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Cuentas de paquetería</h1>
+                <p class="ph-sub">Administra las cuentas de paquetería con las que cotizas.</p>
+            </div>
+        </div>
 
         @if (session('status'))
             <div class="flash-ok">{{ session('status') }}</div>

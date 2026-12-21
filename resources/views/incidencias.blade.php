@@ -4,10 +4,15 @@
 
 @section('content')
     <div class="simple-page">
-        <span class="section-kicker">// INCIDENCIAS</span>
-        <h1 class="page-title">Reportar incidencia</h1>
-        <p class="subtitle">Muy pronto podrás reportar y dar seguimiento a incidencias de tus envíos desde aquí.</p>
-        <a href="{{ route('dashboard') }}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Reportar incidencia</h1>
+                <p class="ph-sub">Muy pronto podrás reportar y dar seguimiento a incidencias de tus envíos desde aquí.</p>
+            </div>
+            <div class="ph-actions">
+                <a href="{{ route('dashboard') }}" class="ph-btn"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
+            </div>
+        </div>
     </div>
 @endsection
 

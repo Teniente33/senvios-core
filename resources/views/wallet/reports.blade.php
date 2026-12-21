@@ -4,11 +4,10 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// REPORTES</span>
-                <h1 class="page-title">Reportes</h1>
-                <p class="muted">Consulta y descarga reportes de tus envíos, recargas, movimientos, cargos extras, recolecciones e incidencias.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Reportes</h1>
+                <p class="ph-sub">Consulta y descarga reportes de tus envíos, recargas, movimientos, cargos extras, recolecciones e incidencias.</p>
             </div>
         </div>
 

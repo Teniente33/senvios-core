@@ -4,11 +4,10 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// AVISOS</span>
-                <h1 class="page-title">Avisos</h1>
-                <p class="muted">Notificaciones y avisos de tu cuenta.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Avisos</h1>
+                <p class="ph-sub">Notificaciones y avisos de tu cuenta.</p>
             </div>
         </div>
 

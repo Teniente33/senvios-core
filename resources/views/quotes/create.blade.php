@@ -715,13 +715,11 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
 <div class="quote-page">
 
   {{-- Page header --}}
-  <div class="quote-head">
+  <div class="page-head">
     <div>
-      <div class="eyebrow">// RATE ENGINE v2</div>
-      <h1>Cotizar envío</h1>
-      <p>Compara servicios, tiempos y precios entre carriers en tiempo real.</p>
+      <h1 class="ph-title">Cotizar envío</h1>
+      <p class="ph-sub">Compara servicios, tiempos y precios entre carriers en tiempo real.</p>
     </div>
-
   </div>
 
   {{-- ── FORM DE COTIZACIÓN ──────────────────────────────────────── --}}

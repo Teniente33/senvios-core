@@ -6,14 +6,16 @@
 @section('content')
 
     <div class="stats-page">
-        <div class="stats-head">
+        <div class="page-head">
             <div>
-                <h1>Estadísticas</h1>
-                <p>Indicadores generales de tu operación de envíos.</p>
+                <h1 class="ph-title">Estadísticas</h1>
+                <p class="ph-sub">Indicadores generales de tu operación de envíos.</p>
             </div>
-            <a href="{{ route('wallet.reports') }}" class="stats-report-link">
-                <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Ver reportes
-            </a>
+            <div class="ph-actions">
+                <a href="{{ route('wallet.reports') }}" class="ph-btn">
+                    <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Ver reportes
+                </a>
+            </div>
         </div>
 
         <div class="stats-grid">

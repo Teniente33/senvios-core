@@ -4,10 +4,15 @@
 
 @section('content')
     <div class="simple-page">
-        <span class="section-kicker">// RECOLECCIÓN</span>
-        <h1 class="page-title">Solicitar recolección</h1>
-        <p class="subtitle">Muy pronto podrás agendar la recolección de tus paquetes desde aquí.</p>
-        <a href="{{ route('dashboard') }}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Solicitar recolección</h1>
+                <p class="ph-sub">Muy pronto podrás agendar la recolección de tus paquetes desde aquí.</p>
+            </div>
+            <div class="ph-actions">
+                <a href="{{ route('dashboard') }}" class="ph-btn"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
+            </div>
+        </div>
     </div>
 @endsection
 

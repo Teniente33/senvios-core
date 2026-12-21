@@ -9,7 +9,7 @@
     <div class="sb-brand">
         <a href="{{ route('dashboard') }}" class="sb-brand-link">
             <span class="sb-logo">
-                <i aria-hidden="true" class="fa-solid fa-cubes-stacked"></i>
+                <img src="{{ asset('images/senvios-logo-white.svg') }}" alt="Senvios" width="38" height="34">
             </span>
             <span class="sb-brand-text">Senvios</span>
         </a>
@@ -203,16 +203,12 @@
     .sb-logo {
         width: 38px;
         height: 38px;
-        border-radius: 11px;
-        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #fff;
-        font-size: 16px;
-        box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
         flex-shrink: 0;
     }
+    .sb-logo img { width: 100%; height: auto; display: block; }
 
     .sb-brand-text {
         font-family: "Sora", system-ui, sans-serif;

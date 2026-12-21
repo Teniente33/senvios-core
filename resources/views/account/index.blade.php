@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('content')
 <div class="wallet-page" style="max-width:820px;margin:0 auto;">
-    <div class="wallet-hero"><div class="wallet-hero-text">
-        <span class="section-kicker">// CUENTA</span>
-        <h1 class="page-title">Cuenta</h1>
-        <p class="muted">Administra tu perfil, seguridad y notificaciones.</p>
-    </div></div>
+    <div class="page-head">
+        <div>
+            <h1 class="ph-title">Cuenta</h1>
+            <p class="ph-sub">Administra tu perfil, seguridad y notificaciones.</p>
+        </div>
+    </div>
 
     @if (session('status')) <div class="flash-ok">{{ session('status') }}</div> @endif
     @if ($errors->any()) <div class="alert-error"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div> @endif

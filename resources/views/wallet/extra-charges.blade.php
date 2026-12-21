@@ -4,11 +4,10 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// CARGOS EXTRAS</span>
-                <h1 class="page-title">Cargos extras</h1>
-                <p class="muted">Cargos adicionales a tus envíos: seguro, empaque, recolección especial, etc.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Cargos extras</h1>
+                <p class="ph-sub">Cargos adicionales a tus envíos: seguro, empaque, recolección especial, etc.</p>
             </div>
         </div>
 

@@ -4,8 +4,12 @@
 
     <div class="admin-page">
 
-        <span class="section-kicker">// ADMIN · ANUNCIOS Y PROMOCIONES</span>
-        <h1 class="page-title">Anuncios de Inicio</h1>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Anuncios de Inicio</h1>
+                <p class="ph-sub">Publica anuncios que se muestran y rotan en la caja de Inicio.</p>
+            </div>
+        </div>
 
         @if (session('status'))
             <div class="flash-ok">{{ session('status') }}</div>

@@ -4,16 +4,15 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// CARTERA DIGITAL</span>
-                <h1 class="page-title">Wallet</h1>
-                <p class="muted">Administra tu saldo, recargas, integraciones y operaciones en un solo lugar.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Wallet</h1>
+                <p class="ph-sub">Administra tu saldo, recargas, integraciones y operaciones en un solo lugar.</p>
             </div>
             <div class="wallet-hero-balance">
                 <span class="hero-label">Saldo disponible</span>
                 <strong class="hero-amount">${{ number_format((float) $wallet->balance, 2) }} <small>{{ $wallet->currency }}</small></strong>
-                <a href="#recargar" class="btn-primary hero-btn" onclick="openCredits()">Recargar saldo</a>
+                <a href="#recargar" class="ph-btn" onclick="openCredits()">Recargar saldo</a>
             </div>
         </div>
 

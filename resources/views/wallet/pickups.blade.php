@@ -6,11 +6,10 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// RECOLECCIONES</span>
-                <h1 class="page-title">Recolecciones</h1>
-                <p class="muted">Agenda la recolección de un envío existente en tu domicilio.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Recolecciones</h1>
+                <p class="ph-sub">Agenda la recolección de un envío existente en tu domicilio.</p>
             </div>
         </div>
 

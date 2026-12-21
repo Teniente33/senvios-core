@@ -4,8 +4,12 @@
 
     <div class="admin-page">
 
-        <span class="section-kicker">// ADMIN · RECARGAS Y SALDOS</span>
-        <h1 class="page-title">Recargas y saldos de clientes</h1>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Recargas y saldos de clientes</h1>
+                <p class="ph-sub">Confirma recargas y acredita saldo a los clientes.</p>
+            </div>
+        </div>
 
         @if (session('status'))
             <div class="flash-ok">{{ session('status') }}</div>

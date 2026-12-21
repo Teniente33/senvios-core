@@ -4,11 +4,10 @@
 
     <div class="wallet-page" id="wallet-top">
 
-        <div class="wallet-hero">
-            <div class="wallet-hero-text">
-                <span class="section-kicker">// INTEGRACIONES</span>
-                <h1 class="page-title">Integraciones y tiendas</h1>
-                <p class="muted">Conecta tu tienda para generar envíos automáticamente.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Integraciones y tiendas</h1>
+                <p class="ph-sub">Conecta tu tienda para generar envíos automáticamente.</p>
             </div>
         </div>
 

@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('content')
 <div class="wallet-page" style="max-width:820px;margin:0 auto;">
-    <div class="wallet-hero"><div class="wallet-hero-text">
-        <span class="section-kicker">// MI EQUIPO</span>
-        <h1 class="page-title">Mi equipo</h1>
-        <p class="muted">Gestiona invitaciones, accesos y funciones de cada integrante en tu operación logística.</p>
-    </div></div>
+    <div class="page-head">
+        <div>
+            <h1 class="ph-title">Mi equipo</h1>
+            <p class="ph-sub">Gestiona invitaciones, accesos y funciones de cada integrante en tu operación logística.</p>
+        </div>
+    </div>
 
     @if (session('status')) <div class="flash-ok">{{ session('status') }}</div> @endif
 
