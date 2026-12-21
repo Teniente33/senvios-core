@@ -4,10 +4,14 @@
 
 @section('content')
 <div class="wallet-page" style="max-width:1280px;margin:0 auto;">
-    <div class="wallet-hero">
-        <h1 class="page-title">Cotizaciones</h1>
-        <p class="page-sub">Historial de cotizaciones guardadas para retomarlas y generar envíos.</p>
-        <a href="{{ route('quotes.create') }}" class="dash-cta"><i class="fa-solid fa-plus"></i> Cotizar</a>
+    <div class="page-head">
+        <div>
+            <h1 class="ph-title">Cotizaciones</h1>
+            <p class="ph-sub">Historial de cotizaciones guardadas para retomarlas y generar envíos.</p>
+        </div>
+        <div class="ph-actions">
+            <a href="{{ route('quotes.create') }}" class="ph-btn"><i class="fa-solid fa-plus"></i> Cotizar</a>
+        </div>
     </div>
 
     {{-- KPIs --}}

@@ -1,17 +1,20 @@
 <style>
-    .table-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
-    .table-toolbar .search-input { flex:1; min-width:200px; padding:10px 14px; border:1px solid #e2e8f0; border-radius:12px; font-size:13px; }
+    .table-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:14px; box-shadow:0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); }
+    .table-toolbar .toolbar-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; width:100%; }
+    .table-toolbar .search-input { flex:1; min-width:200px; height:42px; padding:0 14px; border:1px solid #e2e8f0; border-radius:12px; font-size:14px; }
     .table-filters { display:flex; flex-wrap:wrap; gap:8px; }
-    .table-filters select, .table-filters input { padding:8px 10px; border:1px solid #e2e8f0; border-radius:10px; font-size:13px; background:#fff; }
-    .table-card { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:12px; overflow-x:auto; box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.04); }
+    .table-filters select, .table-filters input { height:42px; padding:0 12px; border:1px solid #e2e8f0; border-radius:12px; font-size:13.5px; background:#fff; }
+    .table-toolbar select { height:42px; padding:0 12px; border:1px solid #e2e8f0; border-radius:12px; font-size:13.5px; background:#fff; }
+    .table-card { background:#fff; border:1px solid #e2e8f0; border-radius:20px; padding:12px; overflow-x:auto; box-shadow:0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); }
     .senvios-table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
     .senvios-table thead th { background:#f8fafc; color:#475569; font-size:12px; text-transform:uppercase; letter-spacing:.6px; font-weight:700; padding:12px 16px; text-align:left; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:2; white-space:nowrap; }
     .senvios-table tbody td { padding:12px 16px; border-bottom:1px solid #f1f5f9; vertical-align:middle; color:#1e1b4b; }
     .senvios-table tbody tr:hover { background:#fafafa; }
     .senvios-table .amount { text-align:right; font-variant-numeric:tabular-nums; }
     .senvios-table .actions { white-space:nowrap; }
-    .btn-compact { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:10px; font-size:12px; font-weight:700; text-decoration:none; border:1px solid #e2e8f0; background:#fff; color:#1e1b4b; }
-    .btn-compact.primary { background:#1e1b4b; color:#fff; border-color:#1e1b4b; }
+    .btn-compact { display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 12px; border-radius:10px; font-size:12.5px; font-weight:700; text-decoration:none; border:1px solid #e2e8f0; background:#fff; color:#1e1b4b; cursor:pointer; }
+    .btn-compact.primary { background:var(--btn-gradient); color:#fff; border-color:transparent; box-shadow:0 4px 14px rgba(124,58,237,.25); }
+    .btn-compact.primary:hover { filter:brightness(.94); background:var(--btn-gradient); color:#fff; }
     .btn-compact:hover { background:#f5f3ff; }
     .empty-state-pro { text-align:center; padding:40px 20px; color:#64748b; }
     .empty-state-pro i { font-size:40px; margin-bottom:12px; color:#94a3b8; }

@@ -274,15 +274,49 @@
             box-shadow: 0 0 0 3px rgba(124, 58, 237, .15);
         }
 
-        /* ── KPI cards ─────────────────────────────────────── */
-        .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; will-change: transform; }
+        /* ── Encabezado homologado con Inicio ──────────────── */
+        .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+        .page-head .ph-title {
+            margin: 0;
+            font-family: "Sora", "DM Sans", system-ui, sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            line-height: 1.1;
+            color: var(--ink);
+        }
+        .page-head .ph-sub { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
+        .page-head .ph-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ph-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 20px;
+            border: none;
+            border-radius: 12px;
+            background: var(--btn-gradient);
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, .28);
+            transition: filter .15s ease, transform .1s ease;
+        }
+        .ph-btn:hover { filter: brightness(.94); transform: translateY(-1px); color: #fff; }
+
+        /* ── KPI cards (estilo Inicio) ─────────────────────── */
+        .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px 20px; display: flex; gap: 16px; align-items: center; position: relative; overflow: hidden; box-shadow: 0 2px 6px rgba(15, 23, 42, .05), 0 10px 26px rgba(15, 23, 42, .06); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; will-change: transform; }
         .kpi-card.magnetic { cursor: pointer; }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23, 42, .10); border-color: #dbeafe; }
         .kpi-card.active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
-        .kpi-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .kpi-icon { width: 52px; height: 52px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
         .kpi-body { flex: 1; min-width: 0; }
-        .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
-        .kpi-value { font-size: 24px; font-weight: 900; color: #2563eb; margin-top: 2px; }
-        .kpi-desc { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+        .kpi-label { font-size: 13.5px; color: #475569; font-weight: 600; }
+        .kpi-value { font-family: "Sora", system-ui, sans-serif; font-size: 30px; font-weight: 800; line-height: 1.1; color: #2563eb; margin-top: 2px; }
+        .kpi-desc { font-size: 12.5px; color: #64748b; margin-top: 2px; }
         .kpi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
         .kpi-variation { font-size: 12px; font-weight: 700; }
         .kpi-variation.up { color: #059669; }

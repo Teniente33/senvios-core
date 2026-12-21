@@ -1,12 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Completa el envío · Senvios')
+@section('title', 'Crear envío · Senvios')
 
 @section('content')
 
 <div class="shipment-page">
 
-    <h1 class="page-title">Completa el envío</h1>
+    <div class="page-head">
+        <div>
+            <h1 class="ph-title">Crear envío</h1>
+            <p class="ph-sub">Completa los datos de origen y destino para generar tu guía.</p>
+        </div>
+    </div>
 
     @if ($errors->any())
         <div class="alert-error">
@@ -473,8 +478,8 @@
 
 @push('styles')
 <style>
-    .shipment-page { max-width: 1180px; }
-    .page-title { font-size: 32px; font-weight: 800; color: #0f172a; margin: 0 0 16px; }
+    .shipment-page { max-width: 1280px; }
+    .page-head { margin-bottom: 18px; }
     .alert-error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
     .alert-error ul { margin: 6px 0 0; padding-left: 18px; }
     .service-banner { background: #f5f3ff; border: 1px solid #ddd6fe; color: #1e1b4b; border-radius: 14px; padding: 10px 16px; margin-bottom: 14px; font-size: 13px; }

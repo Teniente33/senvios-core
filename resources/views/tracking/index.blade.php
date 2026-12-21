@@ -4,8 +4,12 @@
 
     <div class="tracking-page">
 
-        <h1 class="page-title">Rastreo de envío</h1>
-        <p class="subtitle">Ingresa el número de guía para ver el estado y el historial de tu envío.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="ph-title">Rastreo de envío</h1>
+                <p class="ph-sub">Ingresa el número de guía para ver el estado y el historial de tu envío.</p>
+            </div>
+        </div>
 
         <form id="trackingForm" class="search-box" method="POST" action="{{ route('tracking.search') }}">
             @csrf
@@ -28,15 +32,12 @@
 
 @push('styles')
     <style>
-        .tracking-page { max-width: 1080px; }
-        .page-title { font-size: 30px; font-weight: 900; color: #0f172a; margin: 6px 0 8px; }
-        .page-title::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 8px; border-radius: 99px; background: var(--gradient); }
-        .subtitle { color: #64748b; margin-bottom: 22px; }
-        .search-box { display: flex; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; box-shadow: 0 6px 18px rgba(15,23,42,.05); flex-wrap: wrap; }
+        .tracking-page { max-width: 1280px; }
+        .search-box { display: flex; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px; box-shadow: 0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); flex-wrap: wrap; }
         .search-box input { flex: 1; min-width: 200px; height: 48px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 16px; }
         .search-box button { background: var(--gradient); color: #fff; border: none; border-radius: 12px; padding: 0 20px; font-weight: 700; cursor: pointer; height: 48px; box-shadow: 0 4px 14px rgba(124, 58, 237, .28); transition: filter .15s ease, transform .1s ease; }
         .search-box button:hover { filter: brightness(.94); transform: translateY(-1px); }
-        .btn-clear { background: #f1f5f9; color: #475569; }
+        .btn-clear { background: #f1f0ff; color: #6d28d9; border: 1px solid #ddd6fe; box-shadow: none; }
         .loading-box { margin-top: 16px; color: #2563eb; font-weight: 600; }
         .result-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; margin-top: 20px; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
         .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }

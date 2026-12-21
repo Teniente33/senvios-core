@@ -6,13 +6,16 @@
 
     <div class="shipments-page">
 
-        <div class="head-row">
+        <div class="page-head">
             <div>
-                <h1 class="page-title">Envíos</h1>
+                <h1 class="ph-title">Envíos</h1>
+                <p class="ph-sub">Consulta y da seguimiento a todos tus envíos.</p>
             </div>
-            <a href="{{ route('shipments.create') }}" class="btn-primary">
-                <i class="fa-solid fa-plus"></i> Crear envío
-            </a>
+            <div class="ph-actions">
+                <a href="{{ route('shipments.create') }}" class="ph-btn">
+                    <i class="fa-solid fa-plus"></i> Crear envío
+                </a>
+            </div>
         </div>
 
         <div class="kpi-grid">
@@ -145,7 +148,6 @@
     <style>
         .shipments-page { max-width: 1280px; }
         .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
-        .page-title { font-size: 44px; font-weight: 900; color: #1e1b4b; margin: 6px 0 0; }
         .section-kicker { color: #7c3aed; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; }
         .btn-primary { background: #1e1b4b; color: #fff; text-decoration: none; padding: 12px 20px; border-radius: 14px; font-weight: 700; }
         .empty-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 40px; text-align: center; color: #64748b; }
