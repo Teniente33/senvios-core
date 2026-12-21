@@ -115,6 +115,31 @@
             </a>
         </section>
 
+        {{-- Rastreo rápido actualizable --}}
+        <section class="dash-track">
+            <div class="track-head">
+                <h2><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Rastrear envío</h2>
+                <span class="track-updated" id="trackUpdated"></span>
+            </div>
+
+            <form id="dashTrackForm" class="track-form" method="POST" action="{{ route('tracking.search') }}">
+                @csrf
+                <div class="track-input">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" id="dashTrackInput" name="tracking_number" placeholder="Número de guía"
+                           autocomplete="off" required aria-label="Número de guía">
+                </div>
+                <button type="submit" class="track-btn">
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Rastrear
+                </button>
+                <button type="button" id="dashTrackRefresh" class="track-refresh" hidden>
+                    <i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar
+                </button>
+            </form>
+
+            <div id="dashTrackResult" class="track-result" hidden></div>
+        </section>
+
         {{-- Envíos recientes --}}
         <section class="dash-recent">
             <div class="recent-head">
@@ -234,9 +259,9 @@
             gap: 24px;
             padding: 34px 38px;
             border-radius: 22px;
-            background: linear-gradient(115deg, #1d4ed8 0%, #4338ca 52%, #7c3aed 100%);
+            background: linear-gradient(115deg, #2563eb 0%, #7c3aed 55%, #ec4899 130%);
             color: #fff;
-            box-shadow: 0 18px 40px rgba(37, 99, 235, .22);
+            box-shadow: 0 18px 40px rgba(124, 58, 237, .25);
         }
         .dash-hero::before {
             content: "";
@@ -281,7 +306,7 @@
             border: 1px solid transparent;
             transition: box-shadow .15s ease, border-color .15s ease;
         }
-        .hf-input:focus-within { border-color: #bfdbfe; box-shadow: 0 0 0 3px rgba(147, 197, 253, .45); }
+        .hf-input:focus-within { border-color: #c4b5fd; box-shadow: 0 0 0 3px rgba(196, 181, 253, .55); }
         .hf-input i { color: #64748b; font-size: 14px; flex-shrink: 0; }
         .hf-input input,
         .hf-input select {
@@ -314,17 +339,17 @@
             padding: 0 26px;
             border-radius: 12px;
             border: none;
-            background: #123BFF;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
             color: #fff;
             font-family: inherit;
             font-size: 14.5px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 6px 16px rgba(18, 59, 255, .35);
-            transition: background-color .15s ease, transform .1s ease;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, .35);
+            transition: filter .15s ease, transform .1s ease;
             flex-shrink: 0;
         }
-        .hf-submit:hover { background: #0b2fd6; }
+        .hf-submit:hover { filter: brightness(.94); transform: translateY(-1px); }
         .hf-submit:active { transform: translateY(1px); }
         .hf-submit:focus-visible { outline: 3px solid rgba(255, 255, 255, .65); outline-offset: 2px; }
 
@@ -363,17 +388,71 @@
             flex-shrink: 0;
         }
         .dk-body { display: flex; flex-direction: column; min-width: 0; }
-        .dk-body small { font-size: 13.5px; font-weight: 600; color: #334155; }
+        .dk-body small { font-size: 13.5px; font-weight: 600; color: #475569; }
         .dk-body strong { font-family: "Sora", system-ui, sans-serif; font-size: 32px; font-weight: 800; line-height: 1.1; }
 
-        .dk-blue { background: #e8f0ff; color: #1d4ed8; }
+        .dk-blue { background: #eff6ff; color: #2563eb; }
         .dk-green { background: #e6f7ee; color: #16a34a; }
         .dk-amber { background: #fff4e5; color: #d97706; }
         .dk-red { background: #ffe9ec; color: #dc2626; }
-        .dk-blue-text { color: #1d4ed8; }
+        .dk-blue-text { color: #2563eb; }
         .dk-green-text { color: #15803d; }
         .dk-amber-text { color: #d97706; }
         .dk-red-text { color: #dc2626; }
+
+        /* ── Rastreo rápido ───────────────────────────────── */
+        .dash-track {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, .05), 0 10px 26px rgba(15, 23, 42, .06);
+        }
+        .track-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .track-head h2 {
+            display: inline-flex; align-items: center; gap: 10px; margin: 0;
+            font-size: 18px; font-weight: 700; color: var(--ink);
+        }
+        .track-head h2 i { color: #7c3aed; font-size: 16px; }
+        .track-updated { font-size: 12px; color: #64748b; }
+
+        .track-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .track-input {
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px;
+            height: 44px; padding: 0 14px; border: 1px solid var(--border);
+            border-radius: 12px; background: #fff;
+        }
+        .track-input:focus-within { border-color: #c4b5fd; box-shadow: 0 0 0 3px rgba(124, 58, 237, .12); }
+        .track-input i { color: #94a3b8; font-size: 13px; }
+        .track-input input {
+            border: none !important; outline: none !important; box-shadow: none !important;
+            background: transparent !important; width: 100%; height: 100%;
+            font-family: inherit; font-size: 14.5px; color: var(--ink);
+            padding: 0 !important; border-radius: 0 !important;
+        }
+        .track-btn, .track-refresh {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 44px; padding: 0 20px; border: none; border-radius: 12px;
+            font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+            transition: filter .15s ease, transform .1s ease;
+        }
+        .track-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+            color: #fff; box-shadow: 0 4px 14px rgba(124, 58, 237, .28);
+        }
+        .track-btn:hover { filter: brightness(.94); transform: translateY(-1px); }
+        .track-refresh { background: #f1f0ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+        .track-refresh:hover { background: #e9e5ff; }
+        .track-refresh.is-loading i { animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .track-result { margin-top: 14px; border-top: 1px solid #f1f5f9; padding-top: 14px; }
+        .track-result.error { color: #b91c1c; font-size: 14px; }
+        .tr-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .tr-code { font-size: 15px; font-weight: 800; color: var(--ink); }
+        .tr-service { font-size: 12.5px; color: #64748b; }
+        .tr-meta { margin-top: 8px; font-size: 13.5px; color: #334155; line-height: 1.5; }
+        .tr-meta small { display: block; color: #94a3b8; font-size: 12px; margin-top: 2px; }
 
         /* ── Recientes ────────────────────────────────────── */
         .dash-recent {
@@ -400,7 +479,7 @@
             font-weight: 700;
             color: var(--ink);
         }
-        .recent-head h2 i { color: #1d4ed8; font-size: 17px; }
+        .recent-head h2 i { color: #7c3aed; font-size: 17px; }
         .recent-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
         .recent-search {
@@ -414,7 +493,7 @@
             padding: 0 12px;
             min-width: 220px;
         }
-        .recent-search:focus-within { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+        .recent-search:focus-within { border-color: #c4b5fd; box-shadow: 0 0 0 3px rgba(124, 58, 237, .12); }
         .recent-search i { color: #94a3b8; font-size: 13px; }
         .recent-search input {
             border: none !important;
@@ -470,15 +549,15 @@
             height: 40px;
             padding: 0 16px;
             border-radius: 12px;
-            background: #123BFF;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
             color: #fff;
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
-            box-shadow: 0 4px 12px rgba(18, 59, 255, .25);
-            transition: background-color .15s ease;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, .28);
+            transition: filter .15s ease, transform .1s ease;
         }
-        .recent-new:hover { background: #0b2fd6; color: #fff; }
+        .recent-new:hover { filter: brightness(.94); color: #fff; transform: translateY(-1px); }
 
         .table-responsive { overflow-x: auto; }
         .recent-table { width: 100%; border-collapse: collapse; min-width: 760px; }
@@ -503,11 +582,11 @@
         }
         .recent-table tbody tr:hover { background: #f8faff; }
         .recent-table tbody tr:last-child td { border-bottom: none; }
-        .recent-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1d4ed8; cursor: pointer; }
+        .recent-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: #2563eb; cursor: pointer; }
         .trk { font-size: 13.5px; font-weight: 700; color: #0f172a; white-space: nowrap; }
         .dest { display: inline-flex; align-items: center; gap: 6px; }
         .dest i { color: #64748b; font-size: 12px; }
-        .carrier { font-weight: 600; color: #1d4ed8; }
+        .carrier { font-weight: 600; color: #2563eb; }
         .amount { font-size: 14px; font-weight: 700; color: #0f172a; white-space: nowrap; }
 
         .status-pill {
@@ -521,7 +600,7 @@
             white-space: nowrap;
         }
         .status-pill i { font-size: 11px; }
-        .st-transit { background: #e8f0ff; color: #1d4ed8; }
+        .st-transit { background: #eff6ff; color: #2563eb; }
         .st-delivered { background: #e6f7ee; color: #15803d; }
         .st-pending { background: #fff4e5; color: #b45309; }
         .st-incident { background: #ffe9ec; color: #dc2626; }
@@ -538,7 +617,7 @@
             text-decoration: none;
             transition: background-color .15s ease, color .15s ease;
         }
-        .row-more:hover { background: #f1f5f9; color: #1d4ed8; }
+        .row-more:hover { background: #f1f0ff; color: #7c3aed; }
 
         .recent-empty { text-align: center; color: var(--muted); padding: 22px 0; font-size: 14px; }
 
@@ -604,6 +683,98 @@
             if (all) {
                 all.addEventListener('change', function () {
                     table.querySelectorAll('.recent-check').forEach(function (c) { c.checked = all.checked; });
+                });
+            }
+        })();
+
+        // Rastreo rápido + actualizar contenido
+        (function () {
+            var form = document.getElementById('dashTrackForm');
+            var input = document.getElementById('dashTrackInput');
+            var box = document.getElementById('dashTrackResult');
+            var refresh = document.getElementById('dashTrackRefresh');
+            var updated = document.getElementById('trackUpdated');
+            if (!form || !input || !box) return;
+            var token = form.querySelector('input[name="_token"]').value;
+            var lastNumber = '';
+
+            function esc(v) {
+                var d = document.createElement('div');
+                d.textContent = v == null ? '—' : v;
+                return d.innerHTML;
+            }
+            function fmt(iso) {
+                if (!iso) return '—';
+                var d = new Date(iso);
+                if (isNaN(d.getTime())) return '—';
+                return d.toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            }
+            function nowLabel() {
+                if (!updated) return;
+                updated.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            async function load(number, viaRefresh) {
+                number = (number || '').trim();
+                if (!number) return;
+                lastNumber = number;
+                if (refresh) {
+                    refresh.hidden = false;
+                    refresh.classList.add('is-loading');
+                }
+                box.hidden = false;
+                if (!viaRefresh) {
+                    box.classList.remove('error');
+                    box.innerHTML = '<span style="color:#64748b;font-size:14px;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando rastreo…</span>';
+                }
+                try {
+                    var res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ tracking_number: number })
+                    });
+                    var data = await res.json();
+                    if (refresh) refresh.classList.remove('is-loading');
+                    if (!res.ok || !data.success) {
+                        box.classList.add('error');
+                        box.innerHTML = esc(data.message || 'No se encontró el envío.');
+                        return;
+                    }
+                    box.classList.remove('error');
+                    var s = data.shipment || {};
+                    var ev = (data.events || [])[0];
+                    var pill = {
+                        created: 'st-pending', pending: 'st-pending', pickup_scheduled: 'st-transit', picked_up: 'st-transit',
+                        in_transit: 'st-transit', out_for_delivery: 'st-transit', delivered: 'st-delivered',
+                        exception: 'st-incident', delivery_failed: 'st-incident', returned: 'st-cancelled', cancelled: 'st-cancelled'
+                    }[s.normalized_status] || 'st-pending';
+                    var html = '<div class="tr-main"><div><span class="tr-code">' + esc(s.tracking_number) + '</span>'
+                        + '<div class="tr-service">' + esc(s.service_name || '') + '</div></div>'
+                        + '<span class="status-pill ' + pill + '">' + esc(s.status_label || s.normalized_status || '—') + '</span></div>';
+                    if (ev) {
+                        var loc = [ev.city || ev.location, ev.province].filter(Boolean).join(', ');
+                        html += '<div class="tr-meta"><strong>' + esc(ev.status_label || ev.status || 'Último evento') + '</strong>'
+                            + (ev.description ? '<br>' + esc(ev.description) : '')
+                            + '<small>' + esc(fmt(ev.event_date)) + (loc ? ' · ' + esc(loc) : '') + '</small></div>';
+                    } else {
+                        html += '<div class="tr-meta">Sin eventos registrados.<small>Última sincronización: ' + esc(fmt(s.last_synced_at)) + '</small></div>';
+                    }
+                    box.innerHTML = html;
+                    nowLabel();
+                } catch (e) {
+                    if (refresh) refresh.classList.remove('is-loading');
+                    box.classList.add('error');
+                    box.innerHTML = 'Error al consultar el rastreo.';
+                }
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                load(input.value);
+            });
+            if (refresh) {
+                refresh.addEventListener('click', function () {
+                    load(lastNumber || input.value, true);
                 });
             }
         })();

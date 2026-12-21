@@ -29,13 +29,15 @@
 @push('styles')
     <style>
         .tracking-page { max-width: 1080px; }
-        .page-title { font-size: 30px; font-weight: 900; color: #1e3a8a; margin: 6px 0 8px; }
+        .page-title { font-size: 30px; font-weight: 900; color: #0f172a; margin: 6px 0 8px; }
+        .page-title::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 8px; border-radius: 99px; background: var(--gradient); }
         .subtitle { color: #64748b; margin-bottom: 22px; }
         .search-box { display: flex; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; box-shadow: 0 6px 18px rgba(15,23,42,.05); flex-wrap: wrap; }
         .search-box input { flex: 1; min-width: 200px; height: 48px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 16px; font-size: 16px; }
-        .search-box button { background: #1e3a8a; color: #fff; border: none; border-radius: 12px; padding: 0 20px; font-weight: 700; cursor: pointer; height: 48px; }
+        .search-box button { background: var(--gradient); color: #fff; border: none; border-radius: 12px; padding: 0 20px; font-weight: 700; cursor: pointer; height: 48px; box-shadow: 0 4px 14px rgba(124, 58, 237, .28); transition: filter .15s ease, transform .1s ease; }
+        .search-box button:hover { filter: brightness(.94); transform: translateY(-1px); }
         .btn-clear { background: #f1f5f9; color: #475569; }
-        .loading-box { margin-top: 16px; color: #1e3a8a; font-weight: 600; }
+        .loading-box { margin-top: 16px; color: #2563eb; font-weight: 600; }
         .result-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 24px; margin-top: 20px; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
         .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 16px 0; }
         .summary-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; }
@@ -56,18 +58,18 @@
         .step { position: relative; z-index: 1; text-align: center; flex: 1; }
         .step .dot { width: 36px; height: 36px; border-radius: 50%; background: #e2e8f0; color: #94a3b8; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 14px; border: 3px solid #fff; }
         .step.done .dot { background: #059669; color: #fff; }
-        .step.current .dot { background: #1e3a8a; color: #fff; box-shadow: 0 0 0 4px rgba(30,58,138,.15); }
+        .step.current .dot { background: #2563eb; color: #fff; box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
         .step .label { font-size: 11px; color: #64748b; font-weight: 600; }
-        .step.current .label { color: #1e3a8a; }
+        .step.current .label { color: #2563eb; }
         .step.done .label { color: #059669; }
         .actions-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
         .btn-act { background: #f1f5f9; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; text-decoration: none; font-size: 13px; }
-        .btn-act.primary { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+        .btn-act.primary { background: var(--gradient); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(124, 58, 237, .25); }
         .timeline-group { margin-top: 18px; }
-        .timeline-group h4 { margin: 12px 0 6px; color: #1e3a8a; font-size: 14px; }
+        .timeline-group h4 { margin: 12px 0 6px; color: #2563eb; font-size: 14px; }
         .event { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #eef2ff; }
         .event:first-child { border-top: none; }
-        .event .dot { width: 12px; height: 12px; border-radius: 50%; background: #1e3a8a; margin-top: 6px; flex-shrink: 0; }
+        .event .dot { width: 12px; height: 12px; border-radius: 50%; background: #7c3aed; margin-top: 6px; flex-shrink: 0; }
         .event.latest .dot { background: #059669; box-shadow: 0 0 0 4px rgba(5,150,105,.15); }
         .event p { margin: 3px 0; color: #1e293b; }
         .event small { color: #64748b; }
@@ -203,7 +205,7 @@
                                 <button class="btn-act" onclick="if(navigator.share) navigator.share({title:'Rastreo', text:'${escapeHtml(s.tracking_number)}'})"><i class="fa-solid fa-share-nodes"></i> Compartir</button>
                                 <button class="btn-act primary" onclick="search('${escapeHtml(s.tracking_number)}')"><i class="fa-solid fa-rotate"></i> Actualizar rastreo</button>
                             </div>
-                            <h3 style="margin-top:18px; color:#1e3a8a;">Historial de eventos</h3>
+                            <h3 style="margin-top:18px; color:#2563eb;">Historial de eventos</h3>
                             ${timelineHtml}
                         </div>`;
                     resultBox.innerHTML = summaryHtml;

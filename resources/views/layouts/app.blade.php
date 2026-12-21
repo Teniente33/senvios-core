@@ -27,14 +27,20 @@
     <style>
         :root {
             /* Paleta Senvios */
+            /* Paleta oficial de senvios.com */
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --indigo: #4f46e5;
             --violet: #7c3aed;
+            --purple: #9333ea;
             --pink: #ec4899;
-            --gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
-            --btn-primary: #1e3a8a;
-            --btn-primary-hover: #172f6f;
-            --btn-primary-active: #122457;
+            --rose: #ec4899;
+            --gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #ec4899 100%);
+            --btn-primary: #2563eb;
+            --btn-primary-hover: #1d4ed8;
+            --btn-primary-active: #1e40af;
+            --btn-gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #ec4899 100%);
+            --btn-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 50%, #db2777 100%);
             --ink: #0f172a;
             --muted: #64748b;
             --bg: #f8fafc;
@@ -78,7 +84,12 @@
         html, body { margin: 0; }
 
         body {
-            background: var(--bg);
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(640px 440px at 4% 0%, rgba(37, 99, 235, .10), transparent 62%),
+                radial-gradient(620px 480px at 96% 6%, rgba(124, 58, 237, .10), transparent 62%),
+                radial-gradient(720px 520px at 72% 100%, rgba(236, 72, 153, .07), transparent 62%);
+            background-attachment: fixed;
             font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
             color: var(--ink);
             -webkit-font-smoothing: antialiased;
@@ -106,6 +117,42 @@
 
         @media (min-width: 993px) {
             body.sidebar-collapsed .app-main { margin-left: 0; }
+        }
+
+        /* ── Botón para ocultar/mostrar sidebar (sin hamburguesa) ── */
+        .sidebar-toggle {
+            position: fixed;
+            top: 86px;
+            left: calc(var(--sidebar-w) - 15px);
+            z-index: 61;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .9);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            color: var(--primary);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, .18);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            padding: 0;
+            transition: left .22s ease, background-color .15s ease, color .15s ease, transform .15s ease;
+        }
+        .sidebar-toggle:hover { background: var(--lilac); color: var(--violet); transform: scale(1.08); }
+        .sidebar-toggle:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+        .sidebar-toggle i { transition: transform .22s ease; }
+
+        body.sidebar-collapsed .sidebar-toggle { left: 10px; }
+        body.sidebar-collapsed .sidebar-toggle i { transform: rotate(180deg); }
+
+        @media (max-width: 992px) {
+            .sidebar-toggle { left: 10px; top: 78px; }
+            .sidebar-toggle i { transform: rotate(180deg); }
+            body.sidebar-open .sidebar-toggle { opacity: 0; pointer-events: none; }
         }
 
         .app-content {
@@ -152,13 +199,12 @@
         body .btn-submit,
         body .create-btn,
         body .action-cell button {
-            background: var(--btn-primary) !important;
-            background-image: none !important;
+            background: var(--btn-gradient) !important;
             color: #fff !important;
             border: none !important;
             border-radius: 12px !important;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .12) !important;
-            transition: background-color .15s ease, box-shadow .15s ease, transform .1s ease;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, .25) !important;
+            transition: box-shadow .15s ease, transform .1s ease, filter .15s ease;
         }
 
         body .btn-primary:hover,
@@ -170,9 +216,9 @@
         body .btn-submit:hover,
         body .create-btn:hover,
         body .action-cell button:hover {
-            background: var(--btn-primary-hover) !important;
-            background-image: none !important;
-            box-shadow: 0 4px 12px rgba(30, 58, 138, .28) !important;
+            background: var(--btn-gradient-hover) !important;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, .38) !important;
+            transform: translateY(-1px);
         }
 
         body .btn-primary:active,
@@ -184,8 +230,9 @@
         body .btn-submit:active,
         body .create-btn:active,
         body .action-cell button:active {
-            background: var(--btn-primary-active) !important;
-            transform: translateY(1px);
+            background: var(--btn-gradient-hover) !important;
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(124, 58, 237, .25) !important;
         }
 
         body .btn-primary:focus-visible,
@@ -232,11 +279,11 @@
         /* ── KPI cards ─────────────────────────────────────── */
         .kpi-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; will-change: transform; }
         .kpi-card.magnetic { cursor: pointer; }
-        .kpi-card.active { border-color: #1e3a8a; box-shadow: 0 0 0 2px rgba(30,58,138,.15); }
+        .kpi-card.active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
         .kpi-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .kpi-body { flex: 1; min-width: 0; }
         .kpi-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
-        .kpi-value { font-size: 24px; font-weight: 900; color: #1e3a8a; margin-top: 2px; }
+        .kpi-value { font-size: 24px; font-weight: 900; color: #2563eb; margin-top: 2px; }
         .kpi-desc { font-size: 12px; color: #94a3b8; margin-top: 2px; }
         .kpi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
         .kpi-variation { font-size: 12px; font-weight: 700; }
@@ -276,7 +323,12 @@
 
     @include('components.sidebar')
 
-    <div class="sidebar-backdrop" onclick="document.body.classList.remove('sidebar-open')"></div>
+    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="senviosSidebar" aria-expanded="true"
+            title="Ocultar menú" aria-label="Ocultar menú" onclick="toggleSidebar()">
+        <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
+    </button>
+
+    <div class="sidebar-backdrop" onclick="document.body.classList.remove('sidebar-open'); if (window.updateSidebarToggle) updateSidebarToggle();"></div>
 
     <div class="app-main">
         @include('components.topbar')
@@ -387,7 +439,7 @@
             <small style="color:#64748b;font-size:12px;">Acceso rápido desde tu pantalla de inicio</small>
         </div>
     </div>
-    <button type="button" id="pwa-install-btn" style="border:none;background:#1e3a8a;color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;">Instalar</button>
+    <button type="button" id="pwa-install-btn" style="border:none;background:linear-gradient(135deg,#2563eb 0%,#7c3aed 55%,#ec4899 100%);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;">Instalar</button>
     <button type="button" id="pwa-install-dismiss" aria-label="Cerrar" style="border:none;background:transparent;color:#64748b;font-size:18px;cursor:pointer;padding:4px;flex-shrink:0;">&times;</button>
 </div>
 

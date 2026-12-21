@@ -4,7 +4,7 @@
     $roleLabel = $isAdmin ? 'ADMIN' : strtoupper($user?->getRoleNames()->first() ?? 'CLIENTE');
 @endphp
 
-<aside class="senvios-sidebar" aria-label="Menú principal">
+<aside class="senvios-sidebar" id="senviosSidebar" aria-label="Menú principal">
 
     <div class="sb-brand">
         <a href="{{ route('dashboard') }}" class="sb-brand-link">
@@ -152,11 +152,14 @@
         top: 0;
         bottom: 0;
         width: var(--sidebar-w, 248px);
-        background: #fff;
+        background: rgba(255, 255, 255, .68);
+        -webkit-backdrop-filter: blur(20px) saturate(170%);
+        backdrop-filter: blur(20px) saturate(170%);
         color: #334155;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid #e8edf5;
+        border-right: 1px solid rgba(255, 255, 255, .75);
+        box-shadow: 8px 0 40px rgba(37, 99, 235, .08);
         z-index: 60;
         transition: transform .22s ease, box-shadow .22s ease;
     }
@@ -189,7 +192,7 @@
         width: 38px;
         height: 38px;
         border-radius: 11px;
-        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -203,7 +206,7 @@
         font-family: "Sora", system-ui, sans-serif;
         font-size: 21px;
         font-weight: 800;
-        color: #1d4ed8;
+        color: #2563eb;
         letter-spacing: -.4px;
         white-space: nowrap;
     }
@@ -257,15 +260,15 @@
         transition: color .15s ease;
     }
 
-    .sb-link:hover { background: #f1f5f9; color: #0f172a; }
-    .sb-link:hover i { color: #1d4ed8; }
+    .sb-link:hover { background: rgba(37, 99, 235, .08); color: #0f172a; }
+    .sb-link:hover i { color: #7c3aed; }
 
     .sb-link.active {
-        background: #eaf0ff;
-        color: #1d4ed8;
+        background: linear-gradient(135deg, rgba(37, 99, 235, .14) 0%, rgba(124, 58, 237, .14) 100%);
+        color: #2563eb;
         font-weight: 600;
     }
-    .sb-link.active i { color: #1d4ed8; }
+    .sb-link.active i { color: #7c3aed; }
 
     .sb-group { margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
 
@@ -288,7 +291,7 @@
         align-items: center;
         gap: 11px;
         padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid #eef2f7;
+        border-top: 1px solid rgba(226, 232, 240, .7);
         min-height: 68px;
     }
 
@@ -296,7 +299,7 @@
         width: 40px;
         height: 40px;
         border-radius: 50%;
-        background: #1d4ed8;
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
         color: #fff;
         font-weight: 700;
         font-size: 15px;
@@ -346,7 +349,7 @@
         body.sidebar-open .senvios-sidebar {
             transform: translateX(0);
             visibility: visible;
-            box-shadow: 0 0 40px rgba(2, 6, 23, .25);
+            box-shadow: 0 0 40px rgba(37, 99, 235, .2);
         }
         body.sidebar-open { overflow: hidden; }
         .sb-close-mobile { display: inline-flex; align-items: center; justify-content: center; }

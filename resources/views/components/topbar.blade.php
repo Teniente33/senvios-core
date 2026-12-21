@@ -14,14 +14,9 @@
 
     $quickLinks = [
         ['route' => 'dashboard', 'label' => 'Inicio', 'icon' => 'fa-house', 'active' => request()->routeIs('dashboard')],
-        ['route' => 'quotes.create', 'label' => 'Cotizar', 'icon' => 'fa-calculator', 'active' => request()->routeIs('quotes.create')],
         ['route' => 'quotes.index', 'label' => 'Cotizaciones', 'icon' => 'fa-file-invoice', 'active' => request()->routeIs('quotes.index')],
         ['route' => 'shipments.index', 'label' => 'Envíos', 'icon' => 'fa-cube', 'active' => request()->routeIs('shipments.index', 'shipments.show')],
         ['route' => 'tracking.index', 'label' => 'Rastreo', 'icon' => 'fa-location-dot', 'active' => request()->routeIs('tracking.*')],
-        ['route' => 'wallet.pickups', 'label' => 'Recolecciones', 'icon' => 'fa-truck-pickup', 'active' => request()->routeIs('wallet.pickups')],
-        ['route' => 'incidents.index', 'label' => 'Incidencias', 'icon' => 'fa-triangle-exclamation', 'active' => request()->routeIs('incidents.*')],
-        ['route' => 'stats.index', 'label' => 'Estadísticas', 'icon' => 'fa-chart-pie', 'active' => request()->routeIs('stats.*')],
-        ['route' => 'wallet.index', 'label' => 'Monedero', 'icon' => 'fa-wallet', 'active' => request()->routeIs('wallet.index')],
     ];
 @endphp
 
@@ -29,11 +24,6 @@
 
     <div class="top-row">
         <div class="top-left">
-            <button type="button" class="top-icon-btn menu-toggle" title="Mostrar u ocultar menú" aria-label="Mostrar u ocultar menú"
-                    onclick="toggleSidebar()">
-                <i aria-hidden="true" class="fa-solid fa-bars"></i>
-            </button>
-
             <span class="topbar-title">{{ $rawTitle }}</span>
         </div>
 
@@ -177,7 +167,7 @@
         text-decoration: none;
         transition: background-color .15s ease, color .15s ease;
     }
-    .top-icon-btn:hover { background: #f1f5f9; color: #1d4ed8; }
+    .top-icon-btn:hover { background: #f1f5f9; color: #2563eb; }
 
     /* ── Saldo ─────────────────────────────────────────── */
     .credits-pill {
@@ -185,7 +175,7 @@
         align-items: center;
         gap: 9px;
         background: #fff;
-        border: 1.5px solid #1d4ed8;
+        border: 1.5px solid #2563eb;
         color: #0f172a;
         padding: 7px 14px;
         border-radius: 12px;
@@ -194,7 +184,7 @@
         transition: box-shadow .15s ease, transform .15s ease;
     }
     .credits-pill:hover { box-shadow: 0 6px 18px rgba(37, 99, 235, .16); transform: translateY(-1px); }
-    .credits-pill > i { color: #1d4ed8; font-size: 14px; }
+    .credits-pill > i { color: #2563eb; font-size: 14px; }
     .credits-amount { font-size: 14px; font-weight: 700; color: #0f172a; }
 
     .top-divider {
@@ -222,7 +212,7 @@
         text-decoration: none;
         transition: background-color .15s ease, color .15s ease;
     }
-    .top-square-btn:hover { background: #f1f5f9; color: #1d4ed8; }
+    .top-square-btn:hover { background: #f1f5f9; color: #7c3aed; }
 
     .top-dot {
         position: absolute;
@@ -254,7 +244,7 @@
         width: 40px;
         height: 40px;
         border-radius: 50%;
-        background: #1d4ed8;
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
         color: #fff;
         display: inline-flex;
         align-items: center;
@@ -264,7 +254,7 @@
         transition: box-shadow .15s ease;
     }
     .user-trigger:hover .user-avatar,
-    .user-trigger[aria-expanded="true"] .user-avatar { box-shadow: 0 0 0 4px rgba(29, 78, 216, .15); }
+    .user-trigger[aria-expanded="true"] .user-avatar { box-shadow: 0 0 0 4px rgba(124, 58, 237, .18); }
 
     .user-panel {
         position: absolute;
@@ -294,7 +284,7 @@
     .up-referral { padding: 14px 4px; border-bottom: 1px solid #f1f5f9; }
     .up-referral-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .up-referral-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-    .up-badge { font-size: 12px; font-weight: 600; color: #1d4ed8; background: #eff6ff; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
+    .up-badge { font-size: 12px; font-weight: 600; color: #2563eb; background: #eff6ff; border-radius: 8px; padding: 4px 10px; white-space: nowrap; }
     .up-copy-row { display: flex; gap: 8px; }
     .up-link {
         flex: 1; min-width: 0;
@@ -305,11 +295,11 @@
     .up-link:focus { outline: none; border-color: #2563eb; border-style: solid; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
     .up-copy-btn {
         display: inline-flex; align-items: center; gap: 6px;
-        border: none; border-radius: 10px; background: #1d4ed8; color: #fff;
+        border: none; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); color: #fff;
         font-size: 13px; font-weight: 600; padding: 0 13px; cursor: pointer; flex-shrink: 0;
-        transition: background-color .15s ease;
+        transition: filter .15s ease;
     }
-    .up-copy-btn:hover { background: #1e40af; }
+    .up-copy-btn:hover { filter: brightness(.94); }
     .up-copy-btn.copied { background: #059669; }
 
     .up-links { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
@@ -359,10 +349,10 @@
         transition: background-color .15s ease, color .15s ease, border-color .15s ease;
     }
     .tqn-link i { font-size: 12px; color: #64748b; }
-    .tqn-link:hover { background: #f1f5f9; color: #1d4ed8; }
-    .tqn-link:hover i { color: #1d4ed8; }
-    .tqn-link.active { background: #eaf0ff; border-color: #c7d7fe; color: #1d4ed8; }
-    .tqn-link.active i { color: #1d4ed8; }
+    .tqn-link:hover { background: #f1f0ff; color: #2563eb; border-color: #ddd6fe; }
+    .tqn-link:hover i { color: #7c3aed; }
+    .tqn-link.active { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); border-color: transparent; color: #fff; }
+    .tqn-link.active i { color: #fff; }
 
     @media (min-width: 993px) {
         body.sidebar-collapsed .top-quick-nav { display: flex; }
@@ -394,6 +384,18 @@
 </style>
 
 <script>
+    function updateSidebarToggle() {
+        var btn = document.getElementById('sidebarToggle');
+        if (!btn) return;
+        var mobile = window.innerWidth <= 992;
+        var shown = mobile
+            ? document.body.classList.contains('sidebar-open')
+            : !document.body.classList.contains('sidebar-collapsed');
+        btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
+        btn.setAttribute('title', shown ? 'Ocultar menú' : 'Mostrar menú');
+        btn.setAttribute('aria-label', shown ? 'Ocultar menú' : 'Mostrar menú');
+    }
+
     function toggleSidebar() {
         if (window.innerWidth <= 992) {
             document.body.classList.toggle('sidebar-open');
@@ -401,7 +403,11 @@
             var collapsed = document.body.classList.toggle('sidebar-collapsed');
             try { localStorage.setItem('senvios-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
         }
+        updateSidebarToggle();
     }
+
+    window.addEventListener('resize', updateSidebarToggle);
+    document.addEventListener('DOMContentLoaded', updateSidebarToggle);
 
     function toggleUserMenu(event) {
         if (event) event.stopPropagation();
