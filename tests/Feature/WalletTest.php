@@ -651,7 +651,7 @@ class WalletTest extends TestCase
 
     protected function quoteNumberFor(User $user): string
     {
-        CarrierAccount::firstOrCreate(['name' => '123Vuela Principal'], ['carrier' => '123vuela', 'is_active' => true]);
+        CarrierAccount::firstOrCreate(['name' => 'Senvios Principal'], ['carrier' => 'senvios', 'is_active' => true]);
 
         return $this->actingAs($user)->postJson('/quotes/calculate', [
             'shipment_type' => 'nacional',
@@ -675,7 +675,7 @@ class WalletTest extends TestCase
 
         $response = $this->actingAs($user)->post('/shipments', [
             'quote_number' => $quoteNumber,
-            'service_carrier' => '123Vuela Principal',
+            'service_carrier' => 'Senvios Principal',
             'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',
@@ -703,7 +703,7 @@ class WalletTest extends TestCase
 
         $response = $this->actingAs($user)->from('/shipments/create')->post('/shipments', [
             'quote_number' => $quoteNumber,
-            'service_carrier' => '123Vuela Principal',
+            'service_carrier' => 'Senvios Principal',
             'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',

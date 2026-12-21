@@ -16,7 +16,7 @@ use App\Services\Carriers\Drivers\ZRDriver;
 class CarrierManager
 {
     protected array $drivers = [
-        '123vuela' => ZRDriver::class,
+        'senvios' => ZRDriver::class,
         'fedex' => FedExDriver::class,
         'dhl' => DHLDriver::class,
         'ups' => UPSDriver::class,

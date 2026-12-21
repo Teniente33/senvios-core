@@ -137,7 +137,7 @@ class PostalAndCustomsApiTest extends TestCase
     {
         $user = User::factory()->create();
         app(WalletService::class)->credit($user, 1000, 'Saldo inicial');
-        CarrierAccount::create(['name' => '123Vuela Principal', 'carrier' => '123vuela', 'is_active' => true]);
+        CarrierAccount::create(['name' => 'Senvios Principal', 'carrier' => 'senvios', 'is_active' => true]);
 
         $quote = $this->actingAs($user)->postJson('/quotes/calculate', [
             'shipment_type' => 'internacional',
@@ -192,7 +192,7 @@ class PostalAndCustomsApiTest extends TestCase
     {
         $user = User::factory()->create();
         app(WalletService::class)->credit($user, 1000, 'Saldo inicial');
-        CarrierAccount::create(['name' => '123Vuela Principal', 'carrier' => '123vuela', 'is_active' => true]);
+        CarrierAccount::create(['name' => 'Senvios Principal', 'carrier' => 'senvios', 'is_active' => true]);
 
         $quote = $this->actingAs($user)->postJson('/quotes/calculate', [
             'shipment_type' => 'internacional',

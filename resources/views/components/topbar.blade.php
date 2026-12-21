@@ -20,7 +20,7 @@
     ];
 @endphp
 
-<header class="topbar-vuela">
+<header class="topbar-senvios">
 
     <div class="top-row">
         <div class="top-left">
@@ -114,7 +114,7 @@
 </header>
 
 <style>
-    .topbar-vuela {
+    .topbar-senvios {
         background: rgba(255, 255, 255, .96);
         backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--border);
@@ -362,7 +362,7 @@
     }
 
     @media (max-width: 768px) {
-        .topbar-vuela { padding-left: 12px; padding-right: 12px; }
+        .topbar-senvios { padding-left: 12px; padding-right: 12px; }
         .top-left, .top-right { gap: 6px; }
         .topbar-title { font-size: 18px; }
         .top-divider { height: 26px; }

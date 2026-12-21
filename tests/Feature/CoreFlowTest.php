@@ -28,7 +28,7 @@ class CoreFlowTest extends TestCase
     public function test_user_can_calculate_a_quote(): void
     {
         $user = User::factory()->create();
-        CarrierAccount::create(['name' => '123Vuela Principal', 'carrier' => '123vuela', 'is_active' => true]);
+        CarrierAccount::create(['name' => 'Senvios Principal', 'carrier' => 'senvios', 'is_active' => true]);
 
         $response = $this->actingAs($user)->postJson('/quotes/calculate', [
             'shipment_type' => 'internacional',
@@ -58,7 +58,7 @@ class CoreFlowTest extends TestCase
 
     protected function quoteFor(User $user): string
     {
-        CarrierAccount::firstOrCreate(['name' => '123Vuela Principal'], ['carrier' => '123vuela', 'is_active' => true]);
+        CarrierAccount::firstOrCreate(['name' => 'Senvios Principal'], ['carrier' => 'senvios', 'is_active' => true]);
 
         $response = $this->actingAs($user)->postJson('/quotes/calculate', [
             'shipment_type' => 'nacional',
@@ -84,7 +84,7 @@ class CoreFlowTest extends TestCase
 
         $response = $this->actingAs($user)->post('/shipments', [
             'quote_number' => $quoteNumber,
-            'service_carrier' => '123Vuela Principal',
+            'service_carrier' => 'Senvios Principal',
             'service_name' => 'Terrestre 48h',
             'service_price' => 0,
             'sender_name' => 'Juan Pérez',
@@ -102,7 +102,7 @@ class CoreFlowTest extends TestCase
         $this->assertDatabaseCount('shipment_events', 1);
         $this->assertSame($user->id, $shipment->user_id);
         $this->assertSame(180.0, (float) $shipment->service_price);
-        $this->assertSame('123Vuela Principal - Terrestre 48h', $shipment->service_name);
+        $this->assertSame('Senvios Principal - Terrestre 48h', $shipment->service_name);
         $this->assertSame(320.0, (float) $user->wallet()->first()->balance);
 
         $this->actingAs($user)->get('/shipments/'.$shipment->id)
@@ -135,7 +135,7 @@ class CoreFlowTest extends TestCase
 
         $this->actingAs($user)->post('/shipments', [
             'quote_number' => $quoteNumber,
-            'service_carrier' => '123Vuela Principal',
+            'service_carrier' => 'Senvios Principal',
             'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',
@@ -143,7 +143,7 @@ class CoreFlowTest extends TestCase
         ])->assertSessionHasErrors('quote_number');
 
         $this->actingAs($user)->post('/shipments', [
-            'service_carrier' => '123Vuela Principal',
+            'service_carrier' => 'Senvios Principal',
             'service_name' => 'Terrestre 48h',
             'sender_name' => 'Juan Pérez',
             'receiver_name' => 'Ana López',

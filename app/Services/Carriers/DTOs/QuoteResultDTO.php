@@ -32,7 +32,7 @@ class QuoteResultDTO
 
         public string $badge_type = 'best',
 
-        public string $logo_class = 'logo-vuela'
+        public string $logo_class = 'logo-senvios'
 
     ) {}
 }

@@ -408,7 +408,7 @@ input:focus, select:focus {
 .logo-dhl      { background: #ffcc00; color: #7a2e00; }
 .logo-fedex    { background: #4d148c; color: white; }
 .logo-ups      { background: #340f0a; color: #ffb500; }
-.logo-vuela    { background: var(--loafer); color: var(--atlantis-dk); border: 1px solid var(--deco); }
+.logo-senvios  { background: var(--gradient); color: #fff; border: 1px solid transparent; }
 .logo-estafeta { background: #db0032; color: white; }
 .logo-redpack  { background: #e11d48; color: white; }
 .logo-paq      { background: #1d4ed8; color: white; }
@@ -884,7 +884,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
     <button class="filter-btn" data-filter="cheap">
       <i class="fa-solid fa-tag"></i> Más barato
     </button>
-    <button class="filter-btn" data-filter="vuela">123Vuela</button>
+    <button class="filter-btn" data-filter="senvios">Senvios</button>
   </div>
 
   {{-- ── RESULTADOS ──────────────────────────────────────────────── --}}
@@ -1065,9 +1065,9 @@ const POSTAL_MOCK = {
 // Se reemplazarán por la respuesta real de QuotationEngine en producción
 // ══════════════════════════════════════════════════════════════════════════
 const MOCK_QUOTES = [
-  { carrier:'123Vuela', service:'Carga aérea consolidada', mode:'Aéreo',     eta:'24-36 h', eta_hours:24, sla:'Mañana 22:00',        price:1280, currency:'MXN', badge:'Recomendado',           badgeType:'best', logoClass:'logo-vuela'    },
-  { carrier:'123Vuela', service:'Terrestre 48h',           mode:'Terrestre', eta:'48 h',    eta_hours:48, sla:'Pasado mañana 18:00', price:180,  currency:'MXN', badge:'Mejor precio',          badgeType:'best', logoClass:'logo-vuela'    },
-  { carrier:'123Vuela', service:'Carga ligera',            mode:'Terrestre', eta:'30 h',    eta_hours:30, sla:'Mañana 16:00',        price:150,  currency:'MXN', badge:'Ideal paquete pequeño', badgeType:'best', logoClass:'logo-vuela'    },
+  { carrier:'Senvios',  service:'Carga aérea consolidada', mode:'Aéreo',     eta:'24-36 h', eta_hours:24, sla:'Mañana 22:00',        price:1280, currency:'MXN', badge:'Recomendado',           badgeType:'best', logoClass:'logo-senvios'  },
+  { carrier:'Senvios',  service:'Terrestre 48h',           mode:'Terrestre', eta:'48 h',    eta_hours:48, sla:'Pasado mañana 18:00', price:180,  currency:'MXN', badge:'Mejor precio',          badgeType:'best', logoClass:'logo-senvios'  },
+  { carrier:'Senvios',  service:'Carga ligera',            mode:'Terrestre', eta:'30 h',    eta_hours:30, sla:'Mañana 16:00',        price:150,  currency:'MXN', badge:'Ideal paquete pequeño', badgeType:'best', logoClass:'logo-senvios'  },
   { carrier:'DHL',      service:'Express Worldwide',       mode:'Aéreo',     eta:'26 h',    eta_hours:26, sla:'Mañana 10:00',        price:340,  currency:'MXN', badge:'Rastreo internacional', badgeType:'fast', logoClass:'logo-dhl'      },
   { carrier:'FedEx',    service:'Priority Overnight',      mode:'Aéreo',     eta:'24 h',    eta_hours:24, sla:'Mañana 09:00',        price:355,  currency:'MXN', badge:'Excelente puntualidad', badgeType:'fast', logoClass:'logo-fedex'    },
   { carrier:'UPS',      service:'Saver',                   mode:'Aéreo',     eta:'28 h',    eta_hours:28, sla:'Mañana 13:00',        price:330,  currency:'MXN', badge:'Entregas comerciales',  badgeType:'fast', logoClass:'logo-ups'      },
@@ -1350,7 +1350,7 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
     if (type === 'air')    filtered = filtered.filter(q => q.mode === 'Aéreo');
     if (type === 'ground') filtered = filtered.filter(q => q.mode === 'Terrestre');
     if (type === 'cheap')  filtered.sort((a, b) => a.price - b.price);
-    if (type === 'vuela')  filtered = filtered.filter(q => q.carrier === '123Vuela');
+    if (type === 'senvios') filtered = filtered.filter(q => q.carrier === 'Senvios');
     sortQuotes(document.getElementById('sortBy').value, filtered);
   });
 });

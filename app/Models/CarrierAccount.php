@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class CarrierAccount extends Model
 {
     public const CARRIERS = [
-        '123vuela' => ['label' => '123Vuela', 'logo_class' => 'logo-vuela'],
+        'senvios' => ['label' => 'Senvios', 'logo_class' => 'logo-senvios'],
         'fedex' => ['label' => 'FedEx', 'logo_class' => 'logo-fedex'],
         'dhl' => ['label' => 'DHL', 'logo_class' => 'logo-dhl'],
         'ups' => ['label' => 'UPS', 'logo_class' => 'logo-ups'],
@@ -46,7 +46,7 @@ class CarrierAccount extends Model
 
     public function logoClass(): string
     {
-        return self::CARRIERS[$this->carrier]['logo_class'] ?? 'logo-vuela';
+        return self::CARRIERS[$this->carrier]['logo_class'] ?? 'logo-senvios';
     }
 
     public function apiKeyHint(): string
