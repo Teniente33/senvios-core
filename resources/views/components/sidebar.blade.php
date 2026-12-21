@@ -248,9 +248,7 @@
     .sb-link > span { opacity: 1; transition: opacity .14s ease; }
 
     @media (min-width: 993px) {
-        .sb-link > span { opacity: 0; }
-        .senvios-sidebar:hover .sb-link > span,
-        .senvios-sidebar:focus-within .sb-link > span { opacity: 1; }
+        .sb-link > span { opacity: 1; }
     }
 
     .sb-link:hover { background: rgba(148, 163, 184, .12); color: #fff; }
@@ -284,9 +282,7 @@
     .sb-group-title > span { opacity: 1; transition: opacity .14s ease; }
 
     @media (min-width: 993px) {
-        .sb-group-title > span { opacity: 0; }
-        .senvios-sidebar:hover .sb-group-title > span,
-        .senvios-sidebar:focus-within .sb-group-title > span { opacity: 1; }
+        .sb-group-title > span { opacity: 1; }
     }
 
     .sb-sublink { margin-left: 0; padding: 10px 14px; font-size: 14px; }
@@ -306,9 +302,7 @@
     }
 
     @media (min-width: 993px) {
-        .sb-key { opacity: 0; }
-        .senvios-sidebar:hover .sb-key,
-        .senvios-sidebar:focus-within .sb-key { opacity: 1; }
+        .sb-key { opacity: 1; }
     }
 
     .sb-user {
@@ -338,9 +332,7 @@
     .sb-user-info { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.3; opacity: 1; transition: opacity .14s ease; }
 
     @media (min-width: 993px) {
-        .sb-user-info { opacity: 0; }
-        .senvios-sidebar:hover .sb-user-info,
-        .senvios-sidebar:focus-within .sb-user-info { opacity: 1; }
+        .sb-user-info { opacity: 1; }
     }
 
     .sb-user-info strong {
@@ -375,9 +367,7 @@
     }
 
     @media (min-width: 993px) {
-        .sb-role { opacity: 0; }
-        .senvios-sidebar:hover .sb-role,
-        .senvios-sidebar:focus-within .sb-role { opacity: 1; }
+        .sb-role { opacity: 1; }
     }
 
     @media (max-width: 992px) {

@@ -41,26 +41,44 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', function () {
         $user = request()->user();
+        $period = request('period', 'month');
 
-        $shipments = fn () => $user->hasRole('super_admin')
+        $base = $user->hasRole('super_admin')
             ? Shipment::query()
             : Shipment::where('user_id', $user->id);
 
+        $applyPeriod = function ($q) use ($period) {
+            return match ($period) {
+                'today' => $q->whereDate('created_at', now()->toDateString()),
+                'yesterday' => $q->whereDate('created_at', now()->subDay()->toDateString()),
+                'week' => $q->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]),
+                '7days' => $q->where('created_at', '>=', now()->subDays(7)),
+                'month' => $q->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year),
+                'bimester' => $q->where('created_at', '>=', now()->subMonths(2)),
+                'quarter' => $q->where('created_at', '>=', now()->subMonths(3)),
+                'semester' => $q->where('created_at', '>=', now()->subMonths(6)),
+                'year' => $q->whereYear('created_at', now()->year),
+                default => $q,
+            };
+        };
+
+        $shipments = $applyPeriod(clone $base);
+
         $stats = [
-            'shipments' => $shipments()->count(),
-            'pending' => $shipments()->whereIn('status', ['pending', 'draft'])->count(),
-            'in_transit' => $shipments()->where('status', 'in_transit')->count(),
-            'delivered' => $shipments()->where('status', 'delivered')->count(),
+            'shipments' => $shipments->count(),
+            'pending' => (clone $shipments)->whereIn('status', ['pending', 'draft'])->count(),
+            'in_transit' => (clone $shipments)->where('status', 'in_transit')->count(),
+            'delivered' => (clone $shipments)->where('status', 'delivered')->count(),
             'quotes' => $user->hasRole('super_admin') ? Quote::count() : Quote::where('user_id', $user->id)->count(),
-            'spent' => (float) $shipments()->sum('service_price'),
-            'avg' => (float) $shipments()->avg('service_price'),
-            'declared' => (float) $shipments()->sum('declared_value'),
+            'spent' => (float) (clone $shipments)->sum('service_price'),
+            'avg' => (float) (clone $shipments)->avg('service_price'),
+            'declared' => (float) (clone $shipments)->sum('declared_value'),
             'incidents' => 0,
         ];
 
-        $recentShipments = $shipments()->with('user')->latest()->take(5)->get();
+        $recentShipments = (clone $shipments)->with('user')->latest()->take(5)->get();
 
-        return view('dashboard', compact('stats', 'recentShipments'));
+        return view('dashboard', compact('stats', 'recentShipments', 'period'));
     })->name('dashboard');
 
 });

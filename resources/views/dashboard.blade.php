@@ -4,16 +4,39 @@
 
 @section('content')
 
+    <div class="period-bar">
+        <label for="periodSelect">Periodo</label>
+        <select id="periodSelect" onchange="window.location='{{ route('dashboard') }}?period='+this.value">
+            @php
+                $opts = ['today'=>'Hoy','yesterday'=>'Ayer','week'=>'Esta semana','7days'=>'Últimos 7 días','month'=>'Este mes','bimester'=>'Bimestre','quarter'=>'Trimestre','semester'=>'Semestre','year'=>'Este año'];
+            @endphp
+            @foreach($opts as $v=>$l)
+                <option value="{{ $v }}" {{ ($period ?? 'month')===$v ? 'selected' : '' }}>{{ $l }}</option>
+            @endforeach
+        </select>
+    </div>
+
     <div class="bento">
 
-        {{-- Hero --}}
+        {{-- Hero con cotizador integrado --}}
         <div class="bento-tile bento-hero">
-            <span class="section-kicker">// Panel de control</span>
-            <h1 class="page-title">Hola, {{ auth()->user()->name ?? 'bienvenido' }}</h1>
-            <p class="page-sub">Este es el resumen de tu operación de envíos.</p>
-            <a href="{{ route('quotes.create') }}" class="dash-cta">
-                <i class="fa-solid fa-plus"></i> Nuevo envío
-            </a>
+            <div class="hero-text">
+                <span class="section-kicker">// Cotiza tu envío</span>
+                <h1 class="page-title">Cotiza tu envío</h1>
+                <p class="page-sub">Compara tarifas y elige tu paquetería.</p>
+            </div>
+            <form class="hero-quick-form" id="heroQuickForm" onsubmit="return heroSubmit(event)">
+                <div class="hqf-row">
+                    <input type="text" name="origin_zip" placeholder="CP origen" maxlength="10" value="62000" aria-label="CP origen">
+                    <button type="button" class="hqf-swap" aria-label="Intercambiar origen y destino" onclick="swapHeroZips()"><i class="fa-solid fa-right-left"></i></button>
+                    <input type="text" name="destination_zip" placeholder="CP destino" maxlength="10" value="77001" aria-label="CP destino">
+                </div>
+                <div class="hqf-row">
+                    <input type="number" name="weight" placeholder="Peso (kg)" min="0.1" step="0.1" value="5" aria-label="Peso">
+                    <button type="submit" class="dash-cta"><i class="fa-solid fa-calculator"></i> Cotizar</button>
+                    <button type="button" class="dash-cta dash-cta-ghost" onclick="window.location='{{ route('quotes.create') }}'">Más opciones</button>
+                </div>
+            </form>
         </div>
 
         {{-- KPIs --}}
@@ -189,7 +212,7 @@
         .bento-hero {
             grid-column: span 2;
             grid-row: span 2;
-            background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #123BFF 0%, #783BFF 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -233,6 +256,18 @@
         }
         .bento-action strong { font-size: 14.5px; font-weight: 700; }
         .bento-action small { color: var(--muted); font-size: 12px; }
+
+        .period-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .period-bar label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
+        .period-bar select { width: auto; height: 36px; border-radius: 10px; }
+
+        .hero-text { position: relative; z-index: 2; }
+        .hero-quick-form { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 2; }
+        .hqf-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .hero-quick-form input { flex: 1; min-width: 120px; height: 44px; background: #fff; }
+        .hqf-swap { width: 40px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; flex-shrink: 0; }
+        .dash-cta-ghost { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
+        .dash-cta-ghost:hover { background: rgba(255,255,255,.28); }
 
         .bento-wide { grid-column: span 4; }
 
@@ -281,4 +316,22 @@
             .bento { padding-top: env(safe-area-inset-top, 0px); }
         }
     </style>
+@endpush
+
+@push('scripts')
+<script>
+function heroSubmit(e) {
+    e.preventDefault();
+    var f = document.getElementById('heroQuickForm');
+    var o = f.origin_zip.value.trim();
+    var d = f.destination_zip.value.trim();
+    var w = f.weight.value.trim();
+    window.location = '{{ route('quotes.create') }}' + '?origin_zip=' + encodeURIComponent(o) + '&destination_zip=' + encodeURIComponent(d) + '&weight=' + encodeURIComponent(w);
+    return false;
+}
+function swapHeroZips() {
+    var f = document.getElementById('heroQuickForm');
+    var t = f.origin_zip.value; f.origin_zip.value = f.destination_zip.value; f.destination_zip.value = t;
+}
+</script>
 @endpush
