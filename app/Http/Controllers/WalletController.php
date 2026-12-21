@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pickup;
 use App\Models\Shipment;
 use App\Services\Payments\StpGateway;
 use App\Services\Wallet\WalletService;

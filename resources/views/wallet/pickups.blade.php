@@ -130,8 +130,10 @@
                                     <div class="ctx-menu">
                                         <button type="button" class="ctx-trigger" onclick="toggleCtx(this)"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                                         <div class="ctx-dropdown">
-                                            <a href="{{ route('shipments.show', $pickup->shipment) }}">Ver detalles</a>
-                                            <a href="{{ route('shipments.show', $pickup->shipment) }}">Consultar guía</a>
+                                            @if ($pickup->shipment)
+                                                <a href="{{ route('shipments.show', $pickup->shipment) }}">Ver detalles</a>
+                                                <a href="{{ route('shipments.show', $pickup->shipment) }}">Consultar guía</a>
+                                            @endif
                                             <form method="POST" action="{{ route('wallet.pickups.destroy', $pickup) }}" onsubmit="return confirm('¿Cancelar recolección?')">
                                                 @csrf
                                                 @method('DELETE')
