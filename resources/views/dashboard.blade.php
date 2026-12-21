@@ -17,48 +17,48 @@
         </div>
 
         {{-- KPIs --}}
-        <div class="bento-tile bento-stat tint-violet">
-            <span class="stat-icon"><i class="fa-solid fa-cubes-stacked"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-violet"><i class="fa-solid fa-cubes-stacked"></i></span>
             <small>Envíos totales</small>
             <strong>{{ $stats['shipments'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-blue">
-            <span class="stat-icon"><i class="fa-solid fa-truck-fast"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-blue"><i class="fa-solid fa-truck-fast"></i></span>
             <small>En tránsito</small>
             <strong>{{ $stats['in_transit'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-green">
-            <span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-green"><i class="fa-solid fa-circle-check"></i></span>
             <small>Entregados</small>
             <strong>{{ $stats['delivered'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-amber">
-            <span class="stat-icon"><i class="fa-solid fa-clock"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-amber"><i class="fa-solid fa-clock"></i></span>
             <small>Pendientes</small>
             <strong>{{ $stats['pending'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-pink">
-            <span class="stat-icon"><i class="fa-solid fa-calculator"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-pink"><i class="fa-solid fa-calculator"></i></span>
             <small>Cotizaciones</small>
             <strong>{{ $stats['quotes'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-amber">
-            <span class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-amber"><i class="fa-solid fa-triangle-exclamation"></i></span>
             <small>Incidencias abiertas</small>
             <strong>{{ $stats['incidents'] }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-green">
-            <span class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-green"><i class="fa-solid fa-sack-dollar"></i></span>
             <small>Gasto total</small>
             <strong>${{ number_format($stats['spent'], 2) }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-blue">
-            <span class="stat-icon"><i class="fa-solid fa-receipt"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-blue"><i class="fa-solid fa-receipt"></i></span>
             <small>Ticket promedio</small>
             <strong>${{ number_format($stats['avg'], 2) }}</strong>
         </div>
-        <div class="bento-tile bento-stat tint-violet">
-            <span class="stat-icon"><i class="fa-solid fa-shield-halved"></i></span>
+        <div class="bento-tile bento-stat">
+            <span class="stat-icon tint-violet"><i class="fa-solid fa-shield-halved"></i></span>
             <small>Valor declarado</small>
             <strong>${{ number_format($stats['declared'], 2) }}</strong>
         </div>
@@ -182,7 +182,7 @@
             border-radius: 18px;
             padding: 20px;
             transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 18px rgba(15, 23, 42, .04);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, .06), 0 10px 28px rgba(15, 23, 42, .08);
         }
         .bento-tile:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(15, 23, 42, .10); border-color: #ddd6fe; }
 
@@ -236,11 +236,11 @@
 
         .bento-wide { grid-column: span 4; }
 
-        .tint-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
-        .tint-blue   { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; }
-        .tint-green  { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
-        .tint-amber  { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
-        .tint-pink   { background: linear-gradient(135deg, #db2777, #ec4899); color: #fff; }
+        .tint-violet { background: rgba(124, 58, 237, 0.4); color: #7c3aed; }
+        .tint-blue   { background: rgba(37, 99, 235, 0.4); color: #2563eb; }
+        .tint-green  { background: rgba(5, 150, 105, 0.4); color: #059669; }
+        .tint-amber  { background: rgba(217, 119, 6, 0.4); color: #d97706; }
+        .tint-pink   { background: rgba(219, 39, 119, 0.4); color: #db2777; }
 
         .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .panel-head h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
