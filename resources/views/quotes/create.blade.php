@@ -349,6 +349,21 @@ input:focus, select:focus {
   flex-shrink: 0;
   letter-spacing: -.3px;
 }
+.rate-logo.has-logo {
+  background: #fff;
+  padding: 3px 4px;
+  border: 1px solid var(--border);
+}
+.rate-logo.has-logo img {
+  max-width: 100%;
+  max-height: 34px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+.compare-table .rate-logo.has-logo { width: 52px; height: 30px; padding: 2px 3px; }
+.compare-table .rate-logo.has-logo img { max-height: 22px; }
 .carrier-box { display: flex; align-items: center; gap: 12px; }
 .carrier-box strong, .service-box strong { color: var(--blue-zodiac); font-size: 15px; display: block; }
 .muted-txt { color: var(--muted); font-size: 12px; margin-top: 2px; }
@@ -1194,6 +1209,43 @@ function updateMetrics(items) {
   document.getElementById('metricSavings').innerText   = money(Math.max(...prices) - Math.min(...prices));
 }
 
+// ── Logos de carriers ───────────────────────────────────────────────────
+const CARRIER_LOGO_BASE = '{{ asset('images/carriers') }}';
+const CARRIER_LOGO_FILES = {
+  'logo-senvios': 'senvios.svg',
+  'logo-dhl': 'dhl.svg',
+  'logo-fedex': 'fedex.svg',
+  'logo-ups': 'ups.svg',
+  'logo-estafeta': 'estafeta.svg',
+  'logo-paq': 'paquetexpress.png',
+  'logo-paquetexpress': 'paquetexpress.png',
+  'logo-99min': '99minutos.svg',
+  'logo-sandex': 'sandex.svg',
+  'logo-puntopost': 'puntopost.webp',
+  'logo-tresguerras': 'tresguerras.png',
+  'logo-lalamove': 'lalamove.png',
+  'logo-pullman': 'pullman.png',
+  'logo-afimex': 'afimex.webp',
+  'logo-coordi': 'coordi.webp',
+  'logo-estrellablanca': 'estrella-blanca.svg',
+  'logo-yaslan': 'yaslan.svg',
+  'logo-ampm': 'ampm.svg'
+};
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+function carrierLogoMarkup(q, compact) {
+  const file = CARRIER_LOGO_FILES[q.logoClass];
+  const name = escapeHtml(q.carrier);
+  if (!file) {
+    return `<div class="rate-logo ${q.logoClass}">${compact ? name.substring(0, 3) : name}</div>`;
+  }
+  const style = compact ? ' style="margin-right:8px"' : '';
+  return `<div class="rate-logo has-logo"${style}><img src="${CARRIER_LOGO_BASE}/${file}" alt="${name}" loading="lazy" onerror="this.parentNode.classList.remove('has-logo'); this.parentNode.classList.add('${q.logoClass}'); this.parentNode.textContent='${name}';"></div>`;
+}
+
 // ── Color del botón según el carrier ────────────────────────────────────
 function carrierBtnStyle(q) {
   const theme = window.senviosCarrierTheme
@@ -1215,7 +1267,7 @@ function renderQuotes(items) {
   results.innerHTML = items.map((q, idx) => `
     <article class="rate-row" style="animation:fadeUp .2s ease both;animation-delay:${idx*40}ms">
       <div class="carrier-box">
-        <div class="rate-logo ${q.logoClass}">${q.carrier}</div>
+        ${carrierLogoMarkup(q, false)}
         <div>
           <strong>${q.carrier}</strong>
           <div class="muted-txt">${q.mode}</div>
@@ -1255,11 +1307,7 @@ function renderComparison(items) {
   document.getElementById('compareBody').innerHTML = items.map((q, idx) => `
     <tr>
       <td>
-        <span class="rate-logo ${q.logoClass}"
-              style="width:48px;height:28px;font-size:9px;display:inline-flex;align-items:center;
-                     justify-content:center;border-radius:4px;font-weight:900;margin-right:8px">
-          ${q.carrier.substring(0,3)}
-        </span>${q.carrier}
+        <span style="display:inline-flex;align-items:center">${carrierLogoMarkup(q, true)}${q.carrier}</span>
       </td>
       <td>${q.service}</td>
       <td>${q.mode}</td>
