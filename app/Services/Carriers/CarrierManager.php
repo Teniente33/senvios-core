@@ -4,10 +4,7 @@ namespace App\Services\Carriers;
 
 use App\Models\CarrierAccount;
 use App\Services\Carriers\Contracts\CarrierInterface;
-use App\Services\Carriers\Drivers\DHLDriver;
-use App\Services\Carriers\Drivers\FedExDriver;
-use App\Services\Carriers\Drivers\UPSDriver;
-use App\Services\Carriers\Drivers\ZRDriver;
+use App\Services\Carriers\Drivers\TariffDriver;
 
 /**
  * Cotiza con todas las cuentas de paquetería activas y devuelve los
@@ -15,13 +12,6 @@ use App\Services\Carriers\Drivers\ZRDriver;
  */
 class CarrierManager
 {
-    protected array $drivers = [
-        'senvios' => ZRDriver::class,
-        'fedex' => FedExDriver::class,
-        'dhl' => DHLDriver::class,
-        'ups' => UPSDriver::class,
-    ];
-
     public function quote(array $payload): array
     {
         $results = [];
@@ -45,9 +35,11 @@ class CarrierManager
 
     protected function driverFor(CarrierAccount $account): ?CarrierInterface
     {
-        $class = $this->drivers[$account->carrier] ?? null;
+        if (! array_key_exists($account->carrier, CarrierAccount::CARRIERS)) {
+            return null;
+        }
 
-        return $class ? new $class($account) : null;
+        return new TariffDriver($account);
     }
 
     protected function sortQuotes(array $quotes): array

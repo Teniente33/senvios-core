@@ -9,15 +9,36 @@ class CarrierAccountSeeder extends Seeder
 {
     public function run(): void
     {
-        $accounts = [
-            ['name' => 'Senvios Principal', 'carrier' => 'senvios', 'api_key' => null],
-            ['name' => 'FedEx Principal', 'carrier' => 'fedex', 'api_key' => null],
-            ['name' => 'DHL Home1', 'carrier' => 'dhl', 'api_key' => 'demo-dhl-home1'],
-            ['name' => 'UPS Principal', 'carrier' => 'ups', 'api_key' => null],
+        $names = [
+            'senvios' => 'Senvios Principal',
+            'dhl' => 'DHL Home1',
+            'fedex' => 'FedEx Principal',
+            'ups' => 'UPS Principal',
+            'estafeta' => 'Estafeta',
+            'paquete_express' => 'Paquete Express',
+            '99minutos' => '99 minutos',
+            'sandex' => 'Sandex',
+            'punto_post' => 'Punto Post',
+            'tres_guerras' => 'Tres Guerras',
+            'lalamove' => 'Lalamove',
+            'pullman' => 'Pullman',
+            'afimex' => 'Afimex',
+            'coordi' => 'Coordi',
+            'estrella_blanca' => 'Estrella Blanca',
+            'yaslan' => 'Yaslan',
+            'ampm' => 'ampm',
         ];
 
-        foreach ($accounts as $account) {
-            CarrierAccount::firstOrCreate(['name' => $account['name']], $account + ['is_active' => true]);
+        foreach ($names as $carrier => $name) {
+            $exists = CarrierAccount::where('carrier', $carrier)->exists();
+
+            if (! $exists) {
+                CarrierAccount::create([
+                    'name' => $name,
+                    'carrier' => $carrier,
+                    'is_active' => true,
+                ]);
+            }
         }
     }
 }
