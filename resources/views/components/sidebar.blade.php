@@ -143,6 +143,13 @@
         <span class="sb-role">{{ $roleLabel }}</span>
     </div>
 
+    <div class="sb-footer">
+        <button type="button" class="sb-collapse" id="sidebarToggle" aria-controls="senviosSidebar" aria-expanded="true"
+                title="Ocultar menú" aria-label="Ocultar menú" onclick="toggleSidebar()">
+            <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
+        </button>
+    </div>
+
 </aside>
 
 <style>
@@ -337,6 +344,38 @@
         border: 1px solid #e0d5ff;
         flex-shrink: 0;
     }
+
+    .sb-footer {
+        padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(226, 232, 240, .7);
+        display: flex;
+        justify-content: center;
+    }
+
+    .sb-collapse {
+        width: 100%;
+        height: 38px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .8);
+        background: rgba(255, 255, 255, .55);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+        color: #64748b;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        padding: 0;
+        transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    }
+    .sb-collapse:hover {
+        background: linear-gradient(135deg, rgba(37, 99, 235, .12) 0%, rgba(124, 58, 237, .12) 100%);
+        color: #2563eb;
+        transform: translateY(-1px);
+    }
+    .sb-collapse:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+    .sb-collapse i { transition: transform .22s ease; }
 
     @media (max-width: 992px) {
         .senvios-sidebar {

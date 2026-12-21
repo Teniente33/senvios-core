@@ -392,8 +392,14 @@
             ? document.body.classList.contains('sidebar-open')
             : !document.body.classList.contains('sidebar-collapsed');
         btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
-        btn.setAttribute('title', shown ? 'Ocultar menú' : 'Mostrar menú');
-        btn.setAttribute('aria-label', shown ? 'Ocultar menú' : 'Mostrar menú');
+        btn.setAttribute('title', shown ? 'Ocultar menú' : 'Menú');
+        btn.setAttribute('aria-label', shown ? 'Ocultar menú' : 'Menú');
+        var reopen = document.getElementById('sidebarReopen');
+        if (reopen) {
+            reopen.setAttribute('aria-expanded', shown ? 'true' : 'false');
+            reopen.setAttribute('title', 'Menú');
+            reopen.setAttribute('aria-label', 'Menú');
+        }
     }
 
     function toggleSidebar() {

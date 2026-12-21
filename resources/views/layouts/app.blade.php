@@ -119,40 +119,38 @@
             body.sidebar-collapsed .app-main { margin-left: 0; }
         }
 
-        /* ── Botón para ocultar/mostrar sidebar (sin hamburguesa) ── */
-        .sidebar-toggle {
+        /* ── Botón glass para reabrir el sidebar (abajo a la izquierda) ── */
+        .sidebar-reopen {
             position: fixed;
-            top: 86px;
-            left: calc(var(--sidebar-w) - 15px);
+            left: 14px;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
             z-index: 61;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: rgba(255, 255, 255, .9);
-            -webkit-backdrop-filter: blur(10px);
-            backdrop-filter: blur(10px);
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, .75);
+            background: rgba(255, 255, 255, .68);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
+            backdrop-filter: blur(20px) saturate(170%);
             color: var(--primary);
-            box-shadow: 0 6px 18px rgba(37, 99, 235, .18);
+            box-shadow: 8px 0 40px rgba(37, 99, 235, .08), 0 6px 18px rgba(37, 99, 235, .16);
             cursor: pointer;
-            display: inline-flex;
+            display: none;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
+            font-size: 13px;
             padding: 0;
-            transition: left .22s ease, background-color .15s ease, color .15s ease, transform .15s ease;
+            transition: background-color .15s ease, color .15s ease, transform .15s ease;
         }
-        .sidebar-toggle:hover { background: var(--lilac); color: var(--violet); transform: scale(1.08); }
-        .sidebar-toggle:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
-        .sidebar-toggle i { transition: transform .22s ease; }
+        .sidebar-reopen:hover { background: linear-gradient(135deg, rgba(37, 99, 235, .12), rgba(124, 58, 237, .12)); color: var(--violet); transform: translateY(-1px); }
+        .sidebar-reopen:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
 
-        body.sidebar-collapsed .sidebar-toggle { left: 10px; }
-        body.sidebar-collapsed .sidebar-toggle i { transform: rotate(180deg); }
-
+        @media (min-width: 993px) {
+            body.sidebar-collapsed .sidebar-reopen { display: inline-flex; }
+        }
         @media (max-width: 992px) {
-            .sidebar-toggle { left: 10px; top: 78px; }
-            .sidebar-toggle i { transform: rotate(180deg); }
-            body.sidebar-open .sidebar-toggle { opacity: 0; pointer-events: none; }
+            .sidebar-reopen { display: inline-flex; }
+            body.sidebar-open .sidebar-reopen { display: none; }
         }
 
         .app-content {
@@ -323,9 +321,9 @@
 
     @include('components.sidebar')
 
-    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="senviosSidebar" aria-expanded="true"
-            title="Ocultar menú" aria-label="Ocultar menú" onclick="toggleSidebar()">
-        <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
+    <button type="button" class="sidebar-reopen" id="sidebarReopen" aria-controls="senviosSidebar" aria-expanded="false"
+            title="Menú" aria-label="Menú" onclick="toggleSidebar()">
+        <i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
     </button>
 
     <div class="sidebar-backdrop" onclick="document.body.classList.remove('sidebar-open'); if (window.updateSidebarToggle) updateSidebarToggle();"></div>
