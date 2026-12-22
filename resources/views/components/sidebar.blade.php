@@ -781,26 +781,75 @@
     var nav = document.querySelector('.senvios-sidebar .sb-nav');
     if (!nav) return;
     var KEY = 'senvios-sidebar-scroll';
+    var LINK_KEY = 'senvios-sidebar-link';
+    var clicked = false;
 
     function save() {
         try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {}
     }
 
+    function rememberLink(link) {
+        try {
+            var href = link.getAttribute('href');
+            if (!href) return;
+            var same = Array.prototype.slice.call(nav.querySelectorAll('a[href]')).filter(function (a) {
+                return a.getAttribute('href') === href;
+            });
+            var navRect = nav.getBoundingClientRect();
+            var linkRect = link.getBoundingClientRect();
+            sessionStorage.setItem(LINK_KEY, JSON.stringify({
+                href: href,
+                index: Math.max(0, same.indexOf(link)),
+                offset: Math.round(linkRect.top - navRect.top),
+                top: Math.round(nav.scrollTop)
+            }));
+            sessionStorage.setItem(KEY, String(nav.scrollTop));
+        } catch (e) {}
+    }
+
     function restore() {
         try {
+            var raw = sessionStorage.getItem(LINK_KEY);
+            if (raw) {
+                sessionStorage.removeItem(LINK_KEY);
+                var data = JSON.parse(raw);
+                var matches = Array.prototype.slice.call(nav.querySelectorAll('a[href]')).filter(function (a) {
+                    return a.getAttribute('href') === data.href;
+                });
+                var target = matches[data.index] || matches[0];
+                nav.scrollTop = Math.max(0, data.top || 0);
+                if (target) {
+                    var navRect = nav.getBoundingClientRect();
+                    var currentOffset = target.getBoundingClientRect().top - navRect.top;
+                    var delta = currentOffset - (typeof data.offset === 'number' ? data.offset : currentOffset);
+                    if (Math.abs(delta) > 1) {
+                        var max = Math.max(0, nav.scrollHeight - nav.clientHeight);
+                        nav.scrollTop = Math.max(0, Math.min(max, nav.scrollTop + delta));
+                    }
+                }
+                return;
+            }
             var saved = sessionStorage.getItem(KEY);
-            if (saved !== null) nav.scrollTop = parseInt(saved, 10) || 0;
+            if (saved !== null) {
+                var maxScroll = Math.max(0, nav.scrollHeight - nav.clientHeight);
+                nav.scrollTop = Math.min(maxScroll, parseInt(saved, 10) || 0);
+            }
         } catch (e) {}
     }
 
     restore();
-    window.addEventListener('load', restore);
-    window.addEventListener('pagehide', save);
-    nav.addEventListener('scroll', save, { passive: true });
+    window.addEventListener('load', function () { if (!clicked) restore(); });
+    window.addEventListener('pagehide', function () { if (!clicked) save(); });
+    nav.addEventListener('scroll', function () { if (!clicked) save(); }, { passive: true });
     nav.addEventListener('click', function (e) {
         var link = e.target && e.target.closest ? e.target.closest('a') : null;
-        if (link) save();
+        if (!link) return;
+        clicked = true;
+        rememberLink(link);
+        window.setTimeout(function () { clicked = false; }, 1500);
     });
+    // Si la navegación no ocurre (p. ej. enlace cancelado), volver a guardar el scroll normal.
+    window.addEventListener('pageshow', function () { clicked = false; });
 })();
 </script>
 
