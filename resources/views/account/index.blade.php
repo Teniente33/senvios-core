@@ -82,7 +82,7 @@
         @if ($addresses->isEmpty())
             <p class="muted" style="margin:12px 0 0;">Aún no tienes direcciones guardadas.</p>
         @else
-            <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <div class="acct-address-list">
                 @foreach ($addresses as $addr)
                     <div class="acct-address">
                         <div class="acct-address-head">
@@ -173,30 +173,40 @@
 @include('wallet.partials.styles')
 @push('styles')
 <style>
-    .acct-address { border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; background:#fff; }
+    .acct-address-list { display:flex; flex-direction:column; margin-top:12px; border-top:1px solid #e2e8f0; }
+    .acct-address { border:0; border-radius:0; padding:14px 0; background:transparent; border-bottom:1px solid #e2e8f0; }
+    .acct-address:last-child { border-bottom:0; padding-bottom:2px; }
     .acct-address-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
     .acct-address-main { min-width:0; flex:1; }
     .acct-address-actions { display:flex; gap:8px; flex-shrink:0; }
     .acct-contact-grid {
         display:grid;
-        grid-template-columns:repeat(2, minmax(0, 1fr));
-        gap:6px 14px;
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:10px 16px;
         margin-top:10px;
-        padding:10px 12px;
-        border-radius:10px;
-        background:#f5f3ff;
-        border:1px solid #ddd6fe;
+        padding:0;
+        background:transparent;
+        border:0;
     }
     @media (max-width: 640px) {
-        .acct-address { padding:14px; }
+        .acct-address { padding:14px 0; }
         .acct-address-head { flex-direction:column; gap:12px; }
         .acct-address-main { width:100%; }
         .acct-address-actions { width:100%; }
         .acct-address-actions > button,
         .acct-address-actions .acct-delete-form { flex:1 1 0; }
         .acct-address-actions .btn-light { width:100%; }
-        .acct-contact-grid { grid-template-columns:1fr; gap:10px; padding:12px; }
-        .acct-contact-grid > div + div { border-top:1px solid #ede9fe; padding-top:8px; }
+        .acct-contact-grid { grid-template-columns:1fr; gap:0; margin-top:8px; }
+        .acct-contact-grid > div {
+            display:flex;
+            justify-content:space-between;
+            align-items:baseline;
+            gap:10px;
+            padding:8px 0;
+            border-top:1px solid #f1f5f9;
+            text-align:right;
+        }
+        .acct-contact-grid > div > span:first-child { flex-shrink:0; text-align:left; }
         .acct-address .btn-primary, .acct-address .btn-light { min-height:42px; }
     }
 </style>
