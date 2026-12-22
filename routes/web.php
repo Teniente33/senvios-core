@@ -273,6 +273,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::get('/cuenta', [AccountController::class, 'index'])->name('account.index');
+    Route::get('/cuenta/perfil', [AccountController::class, 'index'])->name('account.profile.edit');
+    Route::get('/cuenta/seguridad', [AccountController::class, 'security'])->name('account.security');
+    Route::get('/cuenta/direcciones', [AccountController::class, 'addresses'])->name('account.addresses.index');
+    Route::get('/cuenta/notificaciones', [AccountController::class, 'notifications'])->name('account.notifications.index');
     Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');

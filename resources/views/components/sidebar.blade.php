@@ -157,10 +157,26 @@
         </div>
 
         <div class="sb-group">
-            <div class="sb-panel sb-panel-single">
-            <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.*') ? 'active' : '' }}">
+            <div class="sb-group-title">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
+            </div>
+            <div class="sb-panel">
+            <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.index', 'account.profile.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-user"></i>
+                <span>Datos de perfil</span>
+            </a>
+            <a href="{{ route('account.security') }}" class="sb-link {{ request()->routeIs('account.security') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-shield-halved"></i>
+                <span>Seguridad</span>
+            </a>
+            <a href="{{ route('account.addresses.index') }}" class="sb-link {{ request()->routeIs('account.addresses.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-location-dot"></i>
+                <span>Mis direcciones</span>
+            </a>
+            <a href="{{ route('account.notifications.index') }}" class="sb-link {{ request()->routeIs('account.notifications.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-bell"></i>
+                <span>Notificaciones</span>
             </a>
             </div>
         </div>

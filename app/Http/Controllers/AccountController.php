@@ -9,10 +9,25 @@ class AccountController extends Controller
 {
     public function index(Request $request)
     {
+        return view('account.profile', ['user' => $request->user()]);
+    }
+
+    public function security(Request $request)
+    {
+        return view('account.security', ['user' => $request->user()]);
+    }
+
+    public function addresses(Request $request)
+    {
         $user = $request->user();
         $addresses = UserAddress::where('user_id', $user->id)->latest()->get();
 
-        return view('account.index', ['user' => $user, 'addresses' => $addresses]);
+        return view('account.addresses', ['user' => $user, 'addresses' => $addresses]);
+    }
+
+    public function notifications(Request $request)
+    {
+        return view('account.notifications', ['user' => $request->user()]);
     }
 
     public function storeAddress(Request $request)
