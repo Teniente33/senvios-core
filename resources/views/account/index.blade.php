@@ -84,18 +84,38 @@
         @else
             <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
                 @foreach ($addresses as $addr)
-                    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
-                        <div style="min-width:0;">
-                            <strong>{{ $addr->name ?: 'Dirección' }}</strong>
-                            <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
-                            <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
-                            <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}@if ($addr->phone) · {{ $addr->phone }}@endif</div>
-                            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">{{ collect([$addr->company, $addr->rfc ? 'RFC '.$addr->rfc : null, $addr->email])->filter()->implode(' · ') }}</div>
+                    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
+                        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                            <div style="min-width:0;">
+                                <strong>{{ $addr->name ?: 'Dirección' }}</strong>
+                                <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
+                                <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
+                                <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}@if ($addr->phone) · {{ $addr->phone }}@endif</div>
+                                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">{{ collect([$addr->company, $addr->rfc ? 'RFC '.$addr->rfc : null, $addr->email])->filter()->implode(' · ') }}</div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-shrink:0;">
+                                <button type="button" class="btn-light" onclick="toggleEditAddress({{ $addr->id }})">Editar</button>
+                                <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-light" style="color:#dc2626;">Eliminar</button>
+                                </form>
+                            </div>
                         </div>
-                        <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');">
+                        <form id="editAddressForm{{ $addr->id }}" method="POST" action="{{ route('account.addresses.update', $addr) }}" style="display:none;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:12px;">
                             @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn-light" style="color:#dc2626;">Eliminar</button>
+                            @method('PUT')
+                            <input type="hidden" name="_edit_id" value="{{ $addr->id }}">
+                            <label for="edit{{ $addr->id }}_type">Tipo</label>
+                            <select name="type" id="edit{{ $addr->id }}_type">
+                                <option value="sender" @selected($addr->type === 'sender')>Remitente</option>
+                                <option value="receiver" @selected($addr->type !== 'sender')>Destinatario</option>
+                            </select>
+                            @include('partials.address-form-fields', ['prefix' => 'edit'.$addr->id, 'address' => $addr])
+                            <div style="display:flex;gap:8px;margin-top:12px;">
+                                <button type="submit" class="btn-primary">Guardar cambios</button>
+                                <button type="button" class="btn-light" onclick="toggleEditAddress({{ $addr->id }}, false)">Cancelar</button>
+                            </div>
                         </form>
                     </div>
                 @endforeach
@@ -141,11 +161,30 @@ function toggleAddressForm(show) {
         if (first) first.focus();
     }
 }
+function toggleEditAddress(id, show) {
+    const form = document.getElementById('editAddressForm' + id);
+    if (!form) return;
+    const visible = typeof show === 'boolean' ? show : form.style.display === 'none';
+    form.style.display = visible ? 'block' : 'none';
+    if (visible) {
+        const cp = document.getElementById('edit' + id + '_postal_code');
+        if (cp && cp.value.trim()) cp.dispatchEvent(new Event('input'));
+        const first = document.getElementById('edit' + id + '_name');
+        if (first) first.focus();
+    }
+}
 document.addEventListener('DOMContentLoaded', function () {
     if (window.initSenviosPostalLookup) {
         window.initSenviosPostalLookup('acct', '{{ route('api.postal-code', [], false) }}');
+        @foreach ($addresses as $addr)
+            window.initSenviosPostalLookup('edit{{ $addr->id }}', '{{ route('api.postal-code', [], false) }}');
+        @endforeach
     }
-    @if ($errors->any()) toggleAddressForm(true); @endif
+    @if (old('_edit_id'))
+        toggleEditAddress({{ (int) old('_edit_id') }}, true);
+    @elseif ($errors->any())
+        toggleAddressForm(true);
+    @endif
 });
 </script>
 @endsection

@@ -17,7 +17,53 @@ class AccountController extends Controller
 
     public function storeAddress(Request $request)
     {
-        $data = $request->validate([
+        $data = $this->validateAddress($request);
+
+        $payload = array_merge([
+            'type' => 'receiver',
+            'country' => 'MX',
+            'delivery_type' => 'domicilio',
+        ], array_filter($data, fn ($value) => $value !== null), [
+            'user_id' => $request->user()->id,
+        ]);
+
+        $address = UserAddress::create($payload);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'address' => $address], 201);
+        }
+
+        return back()->with('status', 'Dirección guardada.');
+    }
+
+    public function updateAddress(Request $request, UserAddress $address)
+    {
+        abort_unless($address->user_id === $request->user()->id, 403);
+
+        $data = $this->validateAddress($request);
+
+        $address->fill(array_merge([
+            'type' => $address->type ?: 'receiver',
+            'country' => $address->country ?: 'MX',
+            'delivery_type' => $address->delivery_type ?: 'domicilio',
+        ], $data));
+        foreach (['company', 'phone', 'email', 'rfc', 'interior', 'references', 'additional_info'] as $optional) {
+            if ($request->exists($optional) && $request->input($optional) === null) {
+                $address->{$optional} = null;
+            }
+        }
+        $address->save();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'address' => $address]);
+        }
+
+        return back()->with('status', 'Dirección actualizada.');
+    }
+
+    protected function validateAddress(Request $request): array
+    {
+        return $request->validate([
             'type' => ['nullable', 'in:sender,receiver'],
             'name' => ['required', 'string', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
@@ -35,22 +81,6 @@ class AccountController extends Controller
             'references' => ['nullable', 'string', 'max:255'],
             'additional_info' => ['nullable', 'string', 'max:255'],
         ]);
-
-        $payload = array_merge([
-            'type' => 'receiver',
-            'country' => 'MX',
-            'delivery_type' => 'domicilio',
-        ], array_filter($data, fn ($value) => $value !== null), [
-            'user_id' => $request->user()->id,
-        ]);
-
-        $address = UserAddress::create($payload);
-
-        if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'address' => $address], 201);
-        }
-
-        return back()->with('status', 'Dirección guardada.');
     }
 
     public function destroyAddress(Request $request, UserAddress $address)
