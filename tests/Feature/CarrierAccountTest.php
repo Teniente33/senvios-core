@@ -85,6 +85,7 @@ class CarrierAccountTest extends TestCase
 
         $this->actingAs($user)->get('/admin/carriers')->assertForbidden();
         $this->actingAs($user)->post('/admin/carriers', ['name' => 'X', 'carrier' => 'dhl'])->assertForbidden();
+        $this->actingAs($user)->put('/admin/carriers/'.$account->id, ['name' => 'X', 'carrier' => 'dhl'])->assertForbidden();
         $this->actingAs($user)->post('/admin/carriers/'.$account->id.'/toggle')->assertForbidden();
         $this->actingAs($user)->delete('/admin/carriers/'.$account->id)->assertForbidden();
 
@@ -104,6 +105,41 @@ class CarrierAccountTest extends TestCase
 
         $this->actingAs($admin)->delete('/admin/carriers/'.$account->id)->assertRedirect();
         $this->assertDatabaseCount('carrier_accounts', 0);
+    }
+
+    public function test_admin_can_update_carrier_account_and_keep_api_key_when_empty(): void
+    {
+        $admin = $this->makeAdmin();
+        $account = CarrierAccount::create([
+            'name' => 'DHL Home1',
+            'carrier' => 'dhl',
+            'api_key' => 'token-viejo-9999',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->put('/admin/carriers/'.$account->id, [
+            'name' => 'DHL Home Principal',
+            'carrier' => 'fedex',
+            'api_key' => '',
+        ])->assertRedirect(route('admin.carriers.index'));
+
+        $account->refresh();
+        $this->assertSame('DHL Home Principal', $account->name);
+        $this->assertSame('fedex', $account->carrier);
+        $this->assertSame('token-viejo-9999', $account->api_key);
+
+        $this->actingAs($admin)->put('/admin/carriers/'.$account->id, [
+            'name' => 'DHL Home Principal',
+            'carrier' => 'fedex',
+            'api_key' => 'token-nuevo-5555',
+        ])->assertRedirect(route('admin.carriers.index'));
+
+        $this->assertSame('token-nuevo-5555', $account->fresh()->api_key);
+
+        $this->actingAs($admin)->put('/admin/carriers/'.$account->id, [
+            'name' => '',
+            'carrier' => 'inexistente',
+        ])->assertSessionHasErrors(['name', 'carrier']);
     }
 
     public function test_quote_uses_all_active_accounts_and_returns_best_price_first(): void

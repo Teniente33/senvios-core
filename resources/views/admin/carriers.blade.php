@@ -41,7 +41,7 @@
                     <select id="carrier" name="carrier" required onchange="updateAuthNote()">
                         <option value="">Selecciona una paquetería</option>
                         @foreach ($carriers as $key => $carrier)
-                            <option value="{{ $key }}" @selected(old('carrier') === $key)>{{ $carrier['label'] }}</option>
+                            <option value="{{ $key }}" @selected(! old('edit_id') && old('carrier') === $key)>{{ $carrier['label'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -58,6 +58,38 @@
                     <button type="button" class="btn-mini ghost" onclick="toggleCarrierForm(false)">Cancelar</button>
                 </div>
                 <p class="auth-note" id="carrierAuthNote" hidden></p>
+            </form>
+        </div>
+
+        <div class="card" id="editCarrierCard" style="{{ $errors->any() && old('edit_id') ? '' : 'display:none;' }}">
+            <h2 class="section-title">Editar carrier</h2>
+            <p class="muted">Cambia el alias, la paquetería o la API key. Si dejas la API key vacía, se conserva la actual.</p>
+            <form method="POST" action="{{ old('edit_id') ? url('admin/carriers/'.old('edit_id')) : url('admin/carriers') }}" class="carrier-form" id="editCarrierForm">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="edit_id" id="edit_id" value="{{ old('edit_id') }}">
+                <div>
+                    <label for="edit_carrier">Selecciona el Carrier</label>
+                    <select id="edit_carrier" name="carrier" required onchange="updateEditAuthNote()">
+                        <option value="">Selecciona una paquetería</option>
+                        @foreach ($carriers as $key => $carrier)
+                            <option value="{{ $key }}" @selected(old('edit_id') && old('carrier') === $key)>{{ $carrier['label'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="edit_name">Código (nombre o alias para identificar)</label>
+                    <input type="text" id="edit_name" name="name" maxlength="255" value="{{ old('edit_id') ? old('name') : '' }}" placeholder="Ej. DHL Home1" required>
+                </div>
+                <div>
+                    <label for="edit_api_key">API Key</label>
+                    <input type="password" id="edit_api_key" name="api_key" maxlength="2000" value="" placeholder="Dejar vacío para conservar la actual" autocomplete="off">
+                </div>
+                <div class="carrier-form-actions">
+                    <button type="submit" class="btn-mini">Guardar cambios</button>
+                    <button type="button" class="btn-mini ghost" onclick="closeEditCarrier()">Cancelar</button>
+                </div>
+                <p class="auth-note" id="editCarrierAuthNote" hidden></p>
             </form>
         </div>
 
@@ -98,6 +130,11 @@
                         <td><span class="pill {{ $account->is_active ? 'paid' : 'cancelled' }}">{{ $account->is_active ? 'Activa' : 'Inactiva' }}</span></td>
                         <td>{{ $account->created_at?->format('d/m/Y H:i') }}</td>
                         <td class="actions">
+                            <button type="button" class="btn-mini ghost"
+                                    data-id="{{ $account->id }}"
+                                    data-name="{{ $account->name }}"
+                                    data-carrier="{{ $account->carrier }}"
+                                    onclick="openEditCarrier(this)">Editar</button>
                             <form method="POST" action="{{ route('admin.carriers.toggle', $account) }}">
                                 @csrf
                                 <button type="submit" class="btn-mini">{{ $account->is_active ? 'Desactivar' : 'Activar' }}</button>
@@ -166,6 +203,7 @@
     <script>
         var CARRIER_AUTH_NOTES = @json($authNotes);
         var CARRIER_DEFAULT_NOTE = 'Consulta con tu ejecutivo los datos de acceso de esta paquetería.';
+        var CARRIER_BASE_URL = @json(url('admin/carriers'));
 
         function toggleCarrierForm(show) {
             var card = document.getElementById('carrierFormCard');
@@ -187,6 +225,38 @@
             note.textContent = text;
         }
 
-        document.addEventListener('DOMContentLoaded', updateAuthNote);
+        function updateEditAuthNote() {
+            var sel = document.getElementById('edit_carrier');
+            var note = document.getElementById('editCarrierAuthNote');
+            if (!sel || !note) return;
+            var text = CARRIER_AUTH_NOTES[sel.value] || (sel.value ? CARRIER_DEFAULT_NOTE : '');
+            note.hidden = !text;
+            note.textContent = text;
+        }
+
+        function openEditCarrier(btn) {
+            var card = document.getElementById('editCarrierCard');
+            var form = document.getElementById('editCarrierForm');
+            if (!card || !form || !btn) return;
+            form.action = CARRIER_BASE_URL + '/' + btn.dataset.id;
+            var idInput = document.getElementById('edit_id');
+            if (idInput) idInput.value = btn.dataset.id;
+            document.getElementById('edit_carrier').value = btn.dataset.carrier;
+            document.getElementById('edit_name').value = btn.dataset.name;
+            document.getElementById('edit_api_key').value = '';
+            updateEditAuthNote();
+            card.style.display = '';
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeEditCarrier() {
+            var card = document.getElementById('editCarrierCard');
+            if (card) card.style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateAuthNote();
+            updateEditAuthNote();
+        });
     </script>
 @endpush

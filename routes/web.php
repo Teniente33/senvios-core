@@ -173,6 +173,9 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/admin/carriers', [AdminCarrierController::class, 'store'])
         ->name('admin.carriers.store');
 
+    Route::match(['put', 'patch'], '/admin/carriers/{carrierAccount}', [AdminCarrierController::class, 'update'])
+        ->name('admin.carriers.update');
+
     Route::post('/admin/carriers/{carrierAccount}/toggle', [AdminCarrierController::class, 'toggle'])
         ->name('admin.carriers.toggle');
 
