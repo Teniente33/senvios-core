@@ -26,55 +26,80 @@
             <span>Inicio</span>
         </a>
 
-        <a href="{{ route('quotes.create') }}" class="sb-link {{ request()->routeIs('quotes.create') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-calculator"></i>
-            <span>Cotizar</span>
-        </a>
+        <div class="sb-group">
+            <div class="sb-group-title">
+                <i aria-hidden="true" class="fa-solid fa-boxes-stacked"></i>
+                <span>Operación</span>
+            </div>
+            <div class="sb-group-sub">Envíos</div>
 
-        <a href="{{ route('quotes.index') }}" class="sb-link {{ request()->routeIs('quotes.index') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-file-invoice"></i>
-            <span>Cotizaciones</span>
-        </a>
+            <a href="{{ route('quotes.create') }}" class="sb-link {{ request()->routeIs('quotes.create') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-calculator"></i>
+                <span>Cotizar</span>
+            </a>
 
-        <a href="{{ route('shipments.index') }}" class="sb-link {{ request()->routeIs('shipments.index', 'shipments.show') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-cube"></i>
-            <span>Envíos</span>
-        </a>
+            <a href="{{ route('shipments.index') }}" class="sb-link {{ request()->routeIs('shipments.index', 'shipments.show') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-cube"></i>
+                <span>Envíos</span>
+            </a>
 
-        <a href="{{ route('shipments.create') }}" class="sb-link {{ request()->routeIs('shipments.create') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-paper-plane"></i>
-            <span>Crear envío</span>
-        </a>
+            <a href="{{ route('shipments.create') }}" class="sb-link {{ request()->routeIs('shipments.create') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-paper-plane"></i>
+                <span>Crear envío</span>
+            </a>
 
-        <a href="{{ route('tracking.index') }}" class="sb-link {{ request()->routeIs('tracking.*') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-location-dot"></i>
-            <span>Rastreo</span>
-        </a>
+            <a href="{{ route('tracking.index') }}" class="sb-link {{ request()->routeIs('tracking.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-location-dot"></i>
+                <span>Rastreo</span>
+            </a>
 
-        <a href="{{ route('wallet.pickups') }}" class="sb-link {{ request()->routeIs('wallet.pickups') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-truck-pickup"></i>
-            <span>Recolecciones</span>
-        </a>
+            <a href="{{ route('wallet.pickups') }}" class="sb-link {{ request()->routeIs('wallet.pickups') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-truck-pickup"></i>
+                <span>Recolecciones</span>
+            </a>
 
-        <a href="{{ route('incidents.index') }}" class="sb-link {{ request()->routeIs('incidents.*') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
-            <span>Incidencias</span>
-        </a>
-
-        <a href="{{ route('stats.index') }}" class="sb-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
-            <span>Estadísticas</span>
-        </a>
+            <a href="{{ route('incidents.index') }}" class="sb-link {{ request()->routeIs('incidents.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
+                <span>Incidencias</span>
+            </a>
+        </div>
 
         <div class="sb-group">
             <div class="sb-group-title">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
-                <span>Monedero</span>
+                <span>Finanzas</span>
             </div>
 
             <a href="{{ route('wallet.index') }}" class="sb-link {{ request()->routeIs('wallet.index') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
-                <span>Mi monedero</span>
+                <span>Wallet</span>
+            </a>
+
+            <a href="{{ route('wallet.extra-charges') }}" class="sb-link {{ request()->routeIs('wallet.extra-charges') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-receipt"></i>
+                <span>Cargos extras</span>
+            </a>
+        </div>
+
+        <div class="sb-group">
+            <div class="sb-group-title">
+                <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
+                <span>Administración</span>
+            </div>
+
+            <a href="{{ route('wallet.reports') }}" class="sb-link {{ request()->routeIs('wallet.reports') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-chart-line"></i>
+                <span>Reportes</span>
+            </a>
+
+            <a href="{{ route('stats.index') }}" class="sb-link {{ request()->routeIs('stats.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
+                <span>Estadísticas</span>
+            </a>
+
+            <a href="{{ route('quotes.index') }}" class="sb-link {{ request()->routeIs('quotes.index') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-file-invoice"></i>
+                <span>Cotizaciones</span>
             </a>
 
             <a href="{{ route('wallet.integrations') }}" class="sb-link {{ request()->routeIs('wallet.integrations') ? 'active' : '' }}">
@@ -82,38 +107,13 @@
                 <span>Integraciones</span>
             </a>
 
-            <a href="{{ route('wallet.extra-charges') }}" class="sb-link {{ request()->routeIs('wallet.extra-charges') ? 'active' : '' }}">
-                <i aria-hidden="true" class="fa-solid fa-receipt"></i>
-                <span>Cargos extras</span>
-            </a>
-
-            <a href="{{ route('wallet.reports') }}" class="sb-link {{ request()->routeIs('wallet.reports') ? 'active' : '' }}">
-                <i aria-hidden="true" class="fa-solid fa-chart-line"></i>
-                <span>Reportes</span>
-            </a>
-
             <a href="{{ route('wallet.notices') }}" class="sb-link {{ request()->routeIs('wallet.notices') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-bell"></i>
                 <span>Avisos</span>
             </a>
 
-            <a href="{{ route('wallet.index', [], false) }}#recargar" class="sb-link">
-                <i aria-hidden="true" class="fa-solid fa-circle-plus"></i>
-                <span>Recargar saldo</span>
-            </a>
-        </div>
-
-        <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.*') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-gear"></i>
-            <span>Configuración</span>
-        </a>
-
-        @if ($isAdmin)
-            <div class="sb-group">
-                <div class="sb-group-title">
-                    <i aria-hidden="true" class="fa-solid fa-shield-halved"></i>
-                    <span>Administración</span>
-                </div>
+            @if ($isAdmin)
+                <div class="sb-group-sub">Admin</div>
 
                 <a href="{{ route('admin.dashboard') }}" class="sb-link {{ request()->is('admin') ? 'active' : '' }}">
                     <i aria-hidden="true" class="fa-solid fa-gauge-high"></i>
@@ -134,8 +134,15 @@
                     <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
-            </div>
-        @endif
+            @endif
+        </div>
+
+        <div class="sb-group">
+            <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-gear"></i>
+                <span>Configuración</span>
+            </a>
+        </div>
 
     </nav>
 
@@ -308,6 +315,16 @@
         white-space: nowrap;
     }
     .sb-group-title i { width: 20px; text-align: center; font-size: 12px; color: #a5b4fc; flex-shrink: 0; }
+
+    .sb-group-sub {
+        padding: 8px 14px 2px;
+        color: #8b96b8;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
 
     .sb-user {
         display: flex;

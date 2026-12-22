@@ -36,6 +36,7 @@
             <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
+                <span class="credits-plus" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
             </a>
 
             <span class="top-divider" aria-hidden="true"></span>
@@ -220,6 +221,11 @@
     .credits-pill:hover { box-shadow: 0 6px 18px rgba(37, 99, 235, .16); transform: translateY(-1px); }
     .credits-pill > i { color: #2563eb; font-size: 14px; }
     .credits-amount { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .credits-plus {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 20px; height: 20px; border-radius: 50%;
+        background: #2563eb; color: #fff; font-size: 9px; flex-shrink: 0;
+    }
 
     .top-divider {
         width: 1px;

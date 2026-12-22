@@ -45,9 +45,9 @@
                 <strong>{{ number_format($stats['quotes']) }}</strong>
             </div>
             <div class="stat-tile">
-                <span class="st-icon st-amber"><i class="fa-solid fa-truck-pickup" aria-hidden="true"></i></span>
-                <small>Recolecciones</small>
-                <strong>{{ number_format($stats['pickups']) }}</strong>
+                <span class="st-icon st-amber"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i></span>
+                <small>Cotizaciones convertidas</small>
+                <strong>{{ number_format($stats['converted']) }}</strong>
             </div>
             <div class="stat-tile">
                 <span class="st-icon st-red"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
@@ -90,22 +90,28 @@
                 <div class="chart-wrap"><canvas id="gananciasChart" aria-label="Gráfica de ganancias por envíos"></canvas></div>
             </div>
 
-            <div class="chart-card">
-                <h3>Envíos creados y entregados</h3>
-                <p>Envíos creados en el periodo y cuántos ya se entregaron.</p>
-                <div class="chart-wrap"><canvas id="enviosChart" aria-label="Gráfica de envíos creados y entregados"></canvas></div>
+            <div class="chart-card wide">
+                <h3>Envíos creados, entregados e incidencias</h3>
+                <p>Envíos creados en el periodo, cuántos ya se entregaron y las incidencias registradas.</p>
+                <div class="chart-wrap"><canvas id="enviosChart" aria-label="Gráfica de envíos creados, entregados e incidencias"></canvas></div>
             </div>
 
             <div class="chart-card">
                 <h3>Envíos por estado</h3>
-                <p>Distribución de los envíos del periodo.</p>
-                <div class="chart-wrap" id="statusChartWrap"><canvas id="statusChart" aria-label="Gráfica de envíos por estado"></canvas></div>
+                <p>Destino de los envíos del periodo: estados de la república e internacionales.</p>
+                <div class="chart-wrap" id="stateChartWrap"><canvas id="stateChart" aria-label="Gráfica de envíos por estado"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Envíos por Carrier</h3>
+                <p>Paquetería usada en los envíos del periodo.</p>
+                <div class="chart-wrap" id="carrierChartWrap"><canvas id="carrierChart" aria-label="Gráfica de envíos por Carrier"></canvas></div>
             </div>
 
             <div class="chart-card wide">
-                <h3>Recolecciones y cotizaciones</h3>
-                <p>Recolecciones programadas y cotizaciones generadas en cada periodo.</p>
-                <div class="chart-wrap"><canvas id="actividadChart" aria-label="Gráfica de recolecciones y cotizaciones"></canvas></div>
+                <h3>Cotizaciones y convertidos</h3>
+                <p>Cotizaciones generadas y cuántas se convirtieron en envío en cada periodo.</p>
+                <div class="chart-wrap"><canvas id="actividadChart" aria-label="Gráfica de cotizaciones y convertidos"></canvas></div>
             </div>
         </div>
     </div>
@@ -188,7 +194,7 @@
         .range-tab:hover { background: #f1f5f9; color: #0f172a; }
         .range-tab.active { background: #123BFF; color: #fff; box-shadow: 0 4px 10px rgba(18,59,255,.25); }
 
-        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .chart-card {
             background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px;
             box-shadow: 0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); min-width: 0;
@@ -303,6 +309,11 @@
                             label: 'Entregados', data: data.entregados,
                             borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.08)',
                             fill: false, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5
+                        },
+                        {
+                            label: 'Incidencias', data: data.incidencias,
+                            borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,.08)',
+                            fill: false, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5, borderDash: [5, 4]
                         }
                     ]
                 },
@@ -317,20 +328,50 @@
                 }
             });
 
-            let statusChart = null;
-            function renderStatus(c) {
-                const wrap = document.getElementById('statusChartWrap');
-                if (statusChart) { statusChart.destroy(); statusChart = null; }
+            let stateChart = null;
+            function renderStates(c) {
+                const wrap = document.getElementById('stateChartWrap');
+                if (stateChart) { stateChart.destroy(); stateChart = null; }
                 if (!wrap) return;
-                if (c.statusData && c.statusData.length) {
-                    if (!document.getElementById('statusChart')) {
-                        wrap.innerHTML = '<canvas id="statusChart" aria-label="Gráfica de envíos por estado"></canvas>';
+                if (c.stateData && c.stateData.length) {
+                    if (!document.getElementById('stateChart')) {
+                        wrap.innerHTML = '<canvas id="stateChart" aria-label="Gráfica de envíos por estado"></canvas>';
                     }
-                    statusChart = new Chart(document.getElementById('statusChart'), {
+                    stateChart = new Chart(document.getElementById('stateChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: c.stateLabels,
+                            datasets: [{ label: 'Envíos', data: c.stateData, backgroundColor: c.stateColors, borderRadius: 6, maxBarThickness: 20 }]
+                        },
+                        options: {
+                            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: tooltip },
+                            scales: {
+                                x: { beginAtZero: true, grid: grid, ticks: { precision: 0 } },
+                                y: { grid: { display: false }, ticks: { autoSkip: false } }
+                            }
+                        }
+                    });
+                } else {
+                    wrap.innerHTML = '<div class="chart-empty">Sin datos en este periodo.</div>';
+                }
+            }
+            renderStates(data);
+
+            let carrierChart = null;
+            function renderCarriers(c) {
+                const wrap = document.getElementById('carrierChartWrap');
+                if (carrierChart) { carrierChart.destroy(); carrierChart = null; }
+                if (!wrap) return;
+                if (c.carrierData && c.carrierData.length) {
+                    if (!document.getElementById('carrierChart')) {
+                        wrap.innerHTML = '<canvas id="carrierChart" aria-label="Gráfica de envíos por Carrier"></canvas>';
+                    }
+                    carrierChart = new Chart(document.getElementById('carrierChart'), {
                         type: 'doughnut',
                         data: {
-                            labels: c.statusLabels,
-                            datasets: [{ data: c.statusData, backgroundColor: c.statusColors, borderWidth: 0, hoverOffset: 6 }]
+                            labels: c.carrierLabels,
+                            datasets: [{ data: c.carrierData, backgroundColor: c.carrierColors, borderWidth: 0, hoverOffset: 6 }]
                         },
                         options: {
                             responsive: true, maintainAspectRatio: false, cutout: '68%',
@@ -344,7 +385,7 @@
                     wrap.innerHTML = '<div class="chart-empty">Sin datos en este periodo.</div>';
                 }
             }
-            renderStatus(data);
+            renderCarriers(data);
 
             const actividadChart = new Chart(document.getElementById('actividadChart'), {
                 type: 'bar',
@@ -352,13 +393,13 @@
                     labels: data.labels,
                     datasets: [
                         {
-                            label: 'Recolecciones', data: data.recolecciones,
+                            label: 'Cotizaciones', data: data.cotizaciones,
                             backgroundColor: 'rgba(245,158,11,.78)', hoverBackgroundColor: '#f59e0b',
                             borderRadius: 6, maxBarThickness: 24, order: 2
                         },
                         {
-                            label: 'Cotizaciones', data: data.cotizaciones,
-                            type: 'line', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.10)',
+                            label: 'Convertidos', data: data.convertidos,
+                            type: 'line', borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.10)',
                             fill: false, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5, order: 1
                         }
                     ]
@@ -396,13 +437,15 @@
                     enviosChart.data.labels = c.labels;
                     enviosChart.data.datasets[0].data = c.envios;
                     enviosChart.data.datasets[1].data = c.entregados;
+                    enviosChart.data.datasets[2].data = c.incidencias;
                     enviosChart.update();
 
-                    renderStatus(c);
+                    renderStates(c);
+                    renderCarriers(c);
 
                     actividadChart.data.labels = c.labels;
-                    actividadChart.data.datasets[0].data = c.recolecciones;
-                    actividadChart.data.datasets[1].data = c.cotizaciones;
+                    actividadChart.data.datasets[0].data = c.cotizaciones;
+                    actividadChart.data.datasets[1].data = c.convertidos;
                     actividadChart.update();
 
                     tabs.forEach(function (t) {
