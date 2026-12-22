@@ -168,6 +168,10 @@ class StatsController extends Controller
             'statusColors' => $statusColors,
         ];
 
+        if ($request->expectsJson()) {
+            return response()->json(['range' => $range, 'charts' => $charts]);
+        }
+
         return view('stats.index', [
             'stats' => $stats,
             'charts' => $charts,

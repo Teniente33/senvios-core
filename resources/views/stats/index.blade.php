@@ -178,6 +178,8 @@
         .chart-card p { margin: 4px 0 12px; color: var(--muted); font-size: 12.5px; }
         .chart-wrap { position: relative; height: 280px; width: 100%; }
         .chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 13px; }
+        .charts-grid { transition: opacity .15s ease; }
+        .charts-grid.is-loading { opacity: .55; pointer-events: none; }
 
         @media (max-width: 900px) {
             .charts-grid { grid-template-columns: 1fr; }
@@ -212,7 +214,7 @@
                 titleFont: { weight: '700' }, bodyFont: { weight: '500' }
             };
 
-            new Chart(document.getElementById('gananciasChart'), {
+            const gananciasChart = new Chart(document.getElementById('gananciasChart'), {
                 type: 'bar',
                 data: {
                     labels: data.labels,
@@ -240,7 +242,7 @@
                 }
             });
 
-            new Chart(document.getElementById('enviosChart'), {
+            const enviosChart = new Chart(document.getElementById('enviosChart'), {
                 type: 'line',
                 data: {
                     labels: data.labels,
@@ -268,27 +270,36 @@
                 }
             });
 
-            if (data.statusData && data.statusData.length) {
-                new Chart(document.getElementById('statusChart'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: data.statusLabels,
-                        datasets: [{ data: data.statusData, backgroundColor: data.statusColors, borderWidth: 0, hoverOffset: 6 }]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false, cutout: '68%',
-                        plugins: {
-                            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 12 } },
-                            tooltip: tooltip
-                        }
-                    }
-                });
-            } else {
+            let statusChart = null;
+            function renderStatus(c) {
                 const wrap = document.getElementById('statusChartWrap');
-                if (wrap) wrap.innerHTML = '<div class="chart-empty">Sin datos en este periodo.</div>';
+                if (statusChart) { statusChart.destroy(); statusChart = null; }
+                if (!wrap) return;
+                if (c.statusData && c.statusData.length) {
+                    if (!document.getElementById('statusChart')) {
+                        wrap.innerHTML = '<canvas id="statusChart" aria-label="Gráfica de envíos por estado"></canvas>';
+                    }
+                    statusChart = new Chart(document.getElementById('statusChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: c.statusLabels,
+                            datasets: [{ data: c.statusData, backgroundColor: c.statusColors, borderWidth: 0, hoverOffset: 6 }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false, cutout: '68%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 12 } },
+                                tooltip: tooltip
+                            }
+                        }
+                    });
+                } else {
+                    wrap.innerHTML = '<div class="chart-empty">Sin datos en este periodo.</div>';
+                }
             }
+            renderStatus(data);
 
-            new Chart(document.getElementById('actividadChart'), {
+            const actividadChart = new Chart(document.getElementById('actividadChart'), {
                 type: 'bar',
                 data: {
                     labels: data.labels,
@@ -314,6 +325,62 @@
                         y: { beginAtZero: true, grid: grid, ticks: { precision: 0 } }
                     }
                 }
+            });
+
+            // Cambiar periodo sin recargar la página: mantiene el scroll donde está.
+            const tabs = Array.from(document.querySelectorAll('.range-tab'));
+            const gridEl = document.querySelector('.charts-grid');
+            let loading = false;
+
+            async function changeRange(url, tab) {
+                if (loading) return;
+                loading = true;
+                if (gridEl) gridEl.classList.add('is-loading');
+                try {
+                    const res = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!res.ok) throw new Error('bad status');
+                    const payload = await res.json();
+                    const c = payload.charts;
+
+                    gananciasChart.data.labels = c.labels;
+                    gananciasChart.data.datasets[0].data = c.ganancias;
+                    gananciasChart.update();
+
+                    enviosChart.data.labels = c.labels;
+                    enviosChart.data.datasets[0].data = c.envios;
+                    enviosChart.data.datasets[1].data = c.entregados;
+                    enviosChart.update();
+
+                    renderStatus(c);
+
+                    actividadChart.data.labels = c.labels;
+                    actividadChart.data.datasets[0].data = c.recolecciones;
+                    actividadChart.data.datasets[1].data = c.cotizaciones;
+                    actividadChart.update();
+
+                    tabs.forEach(function (t) {
+                        const active = t === tab;
+                        t.classList.toggle('active', active);
+                        t.setAttribute('aria-selected', active ? 'true' : 'false');
+                    });
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState(null, '', url);
+                    }
+                } catch (err) {
+                    window.location.href = url;
+                } finally {
+                    loading = false;
+                    if (gridEl) gridEl.classList.remove('is-loading');
+                }
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function (e) {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    e.preventDefault();
+                    if (tab.classList.contains('active')) return;
+                    changeRange(tab.getAttribute('href'), tab);
+                });
             });
         });
     </script>
