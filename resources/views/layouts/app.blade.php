@@ -542,12 +542,17 @@
     }
 </script>
 
+<style>
+    @media (max-width: 992px) {
+        #pwa-install-banner { bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important; }
+    }
+</style>
 <div id="pwa-install-banner" role="dialog" aria-live="polite"
      style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;box-shadow:0 12px 40px rgba(15,23,42,.18);max-width:calc(100vw - 24px);width:360px;align-items:center;gap:12px;">
     <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
         <img src="/icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px;flex-shrink:0;" aria-hidden="true">
         <div style="min-width:0;">
-            <strong style="display:block;font-size:14px;color:#0f172a;">Instalar Senvios</strong>
+            <strong style="display:block;font-size:14px;color:#0f172a;">¿Instalar Senvios?</strong>
             <small style="color:#64748b;font-size:12px;">Acceso rápido desde tu pantalla de inicio</small>
         </div>
     </div>
@@ -563,21 +568,49 @@
     var dismissBtn = document.getElementById('pwa-install-dismiss');
     if (!banner) return;
 
+    function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+    function isMobile() {
+        return window.matchMedia('(max-width: 820px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    }
+    function showBanner() {
+        if (isStandalone() || !isMobile()) return;
+        try { if (sessionStorage.getItem('pwa-dismissed')) return; } catch (e) {}
+        banner.style.display = 'flex';
+    }
+
     window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         deferredPrompt = e;
-        if (sessionStorage.getItem('pwa-dismissed')) return;
-        banner.style.display = 'flex';
+        showBanner();
     });
+
+    // En móvil preguntar siempre al abrir, aunque el navegador no emita el evento (iPhone/iPad).
+    if (document.readyState === 'complete') {
+        window.setTimeout(showBanner, 1200);
+    } else {
+        window.addEventListener('load', function () { window.setTimeout(showBanner, 1200); });
+    }
 
     if (installBtn) {
         installBtn.addEventListener('click', function () {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function (choice) {
-                if (choice.outcome === 'accepted') banner.style.display = 'none';
-                deferredPrompt = null;
-            });
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function (choice) {
+                    if (choice.outcome === 'accepted') banner.style.display = 'none';
+                    deferredPrompt = null;
+                });
+                return;
+            }
+            var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            var small = banner.querySelector('small');
+            if (small) {
+                small.textContent = isIOS
+                    ? 'Toca Compartir y elige "Agregar a pantalla de inicio".'
+                    : 'Abre el menú del navegador y elige "Instalar app" o "Agregar a pantalla de inicio".';
+            }
+            installBtn.textContent = 'Entendido';
         });
     }
     if (dismissBtn) {

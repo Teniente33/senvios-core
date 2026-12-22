@@ -113,6 +113,25 @@
 
 </header>
 
+{{-- Footer móvil: accesos directos y Cerrar Sesión --}}
+<nav class="mobile-footer" aria-label="Accesos directos">
+    <div class="mf-links">
+        @foreach ($quickLinks as $link)
+            <a href="{{ route($link['route']) }}" class="mf-link {{ $link['active'] ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid {{ $link['icon'] }}"></i>
+                <span>{{ $link['label'] }}</span>
+            </a>
+        @endforeach
+    </div>
+    <form method="POST" action="{{ route('logout') }}" class="mf-logout-form">
+        @csrf
+        <button type="submit" class="mf-logout">
+            <span class="mf-logout-left"><i aria-hidden="true" class="fa-solid fa-right-from-bracket"></i><span>Cerrar Sesión</span></span>
+            <i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
+        </button>
+    </form>
+</nav>
+
 <style>
     .topbar-senvios {
         background: rgba(255, 255, 255, .96);
@@ -357,8 +376,66 @@
     @media (min-width: 993px) {
         body.sidebar-collapsed .top-quick-nav { display: flex; }
     }
+
+    /* ── Footer móvil ─────────────────────────────────── */
+    .mobile-footer {
+        display: none;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 55;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: linear-gradient(170deg, rgba(30, 27, 75, .94) 0%, rgba(49, 26, 102, .92) 55%, rgba(88, 28, 135, .92) 100%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        backdrop-filter: blur(20px) saturate(160%);
+        border-top: 1px solid rgba(255, 255, 255, .16);
+        box-shadow: 0 -10px 32px rgba(30, 27, 75, .28);
+    }
+    .mf-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mf-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 7px 4px;
+        border-radius: 12px;
+        color: #c7d2fe;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        transition: background-color .15s ease, color .15s ease;
+    }
+    .mf-link i { font-size: 15px; }
+    .mf-link.active, .mf-link:hover { background: rgba(255, 255, 255, .16); color: #ffffff; }
+    .mf-logout-form { margin: 0; }
+    .mf-logout {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: linear-gradient(135deg, rgba(79, 70, 229, .45) 0%, rgba(147, 51, 234, .45) 100%);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color .15s ease, transform .1s ease;
+    }
+    .mf-logout:hover { background: rgba(255, 255, 255, .18); }
+    .mf-logout-left { display: inline-flex; align-items: center; gap: 10px; }
+    .mf-logout > i { font-size: 11px; opacity: .85; }
     @media (max-width: 992px) {
-        .top-quick-nav { display: flex; }
+        .mobile-footer { display: flex; }
+        body.sidebar-open .mobile-footer { display: none; }
+        .app-content { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
+        .sidebar-reopen { bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important; }
     }
 
     @media (max-width: 768px) {

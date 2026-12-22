@@ -305,6 +305,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');
+    Route::post('/cuenta/direcciones', [AccountController::class, 'storeAddress'])->name('account.addresses.store');
+    Route::delete('/cuenta/direcciones/{address}', [AccountController::class, 'destroyAddress'])->name('account.addresses.destroy');
 
     Route::get('/cuenta/equipo', [TeamController::class, 'index'])->name('team.index');
     Route::post('/cuenta/equipo', [TeamController::class, 'store'])->name('team.store');

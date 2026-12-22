@@ -464,7 +464,26 @@
                 <button type="button" class="addr-close" onclick="closeAddressModal()" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="addr-modal-list" id="addressModalList"></div>
-            <div class="addr-modal-foot">
+            <form id="addressNewForm" class="addr-new-form" hidden>
+                <input type="hidden" name="type" id="addressNewType" value="sender">
+                <div class="addr-form-grid">
+                    <div class="full"><label for="an_name">Nombre o alias*</label><input type="text" name="name" id="an_name" required></div>
+                    <div class="full"><label for="an_address">Calle y número*</label><input type="text" name="address" id="an_address" required></div>
+                    <div><label for="an_interior">Número interior</label><input type="text" name="interior" id="an_interior"></div>
+                    <div><label for="an_phone">Teléfono</label><input type="text" name="phone" id="an_phone"></div>
+                    <div><label for="an_postal_code">Código postal*</label><input type="text" name="postal_code" id="an_postal_code" maxlength="10" inputmode="numeric" required></div>
+                    <div><label for="an_colony">Colonia*</label><input type="text" name="colony" id="an_colony" required></div>
+                    <div><label for="an_city">Ciudad*</label><input type="text" name="city" id="an_city" required></div>
+                    <div><label for="an_state">Estado*</label><input type="text" name="state" id="an_state" required></div>
+                    <div class="full"><label for="an_references">Referencias</label><input type="text" name="references" id="an_references"></div>
+                </div>
+                <div class="addr-form-error" id="addressNewError" hidden></div>
+                <div class="addr-form-actions">
+                    <button type="button" class="addr-cancel" onclick="cancelNewAddress()">Cancelar</button>
+                    <button type="submit" class="addr-save" id="addressNewSubmit">Guardar dirección</button>
+                </div>
+            </form>
+            <div class="addr-modal-foot" id="addressModalFoot">
                 <button type="button" class="addr-new" onclick="newAddressFromModal()">＋ Nueva dirección</button>
                 <button type="button" class="addr-cancel" onclick="closeAddressModal()">Cerrar</button>
             </div>
@@ -616,6 +635,14 @@
     .addr-modal-foot { display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid #eef0f6; }
     .addr-new { background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
     .addr-cancel { background: #fff; border: 1px solid #e2e8f0; color: #334155; border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .addr-new-form { padding: 12px 14px 14px; overflow-y: auto; }
+    .addr-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .addr-form-grid .full { grid-column: span 2; }
+    .addr-new-form label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .addr-form-error { margin-top: 10px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+    .addr-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .addr-save { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); border: none; color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+    .addr-save:disabled { opacity: .6; cursor: wait; }
 
     /* ── Paquetería seleccionada + opciones de cotización ── */
     .selected-service { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #f8f9fc; border: 1px solid #eef0f6; border-radius: 12px; padding: 14px 16px; }
@@ -668,6 +695,7 @@ const SAVED_PACKAGES = @json($packages);
 const POSTAL_ENDPOINT = '{{ route("api.postal-code", [], false) }}';
 const HS_ENDPOINT = '{{ route("api.hs-codes", [], false) }}';
 const SAT_ENDPOINT = '{{ route("api.sat-clave-prodserv", [], false) }}';
+const ADDRESS_STORE_ENDPOINT = '{{ route("account.addresses.store", [], false) }}';
 
 const ADDRESS_FIELDS = ['company', 'phone', 'email', 'rfc', 'delivery_type', 'country', 'address', 'interior', 'postal_code', 'colony', 'city', 'state', 'references', 'additional_info', 'name'];
 
@@ -773,6 +801,12 @@ function openAddressModal(prefix) {
         });
     }
 
+    const newForm = document.getElementById('addressNewForm');
+    const foot = document.getElementById('addressModalFoot');
+    if (newForm) { newForm.hidden = true; newForm.reset(); }
+    if (foot) foot.hidden = false;
+    if (list) list.hidden = false;
+
     const modal = document.getElementById('addressModal');
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
@@ -790,8 +824,33 @@ function closeAddressModal() {
 }
 
 function newAddressFromModal() {
-    clearSection(addressModalPrefix);
-    closeAddressModal();
+    const list = document.getElementById('addressModalList');
+    const foot = document.getElementById('addressModalFoot');
+    const form = document.getElementById('addressNewForm');
+    if (!form) {
+        clearSection(addressModalPrefix);
+        closeAddressModal();
+        return;
+    }
+    const typeInput = document.getElementById('addressNewType');
+    if (typeInput) typeInput.value = addressModalPrefix;
+    form.reset();
+    const err = document.getElementById('addressNewError');
+    if (err) { err.hidden = true; err.textContent = ''; }
+    if (list) list.hidden = true;
+    if (foot) foot.hidden = true;
+    form.hidden = false;
+    const first = document.getElementById('an_name');
+    if (first) first.focus();
+}
+
+function cancelNewAddress() {
+    const form = document.getElementById('addressNewForm');
+    const list = document.getElementById('addressModalList');
+    const foot = document.getElementById('addressModalFoot');
+    if (form) form.hidden = true;
+    if (list) list.hidden = false;
+    if (foot) foot.hidden = false;
 }
 
 /* ── Paquetería seleccionada / cambiar paquetería sin salir de la página ── */
@@ -1452,6 +1511,50 @@ document.addEventListener('DOMContentLoaded', function () {
     if (modal) {
         modal.addEventListener('click', function (e) {
             if (e.target === modal) closeAddressModal();
+        });
+    }
+
+    const newAddressForm = document.getElementById('addressNewForm');
+    if (newAddressForm) {
+        newAddressForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const prefix = addressModalPrefix;
+            const err = document.getElementById('addressNewError');
+            const submit = document.getElementById('addressNewSubmit');
+            if (err) { err.hidden = true; err.textContent = ''; }
+            if (submit) submit.disabled = true;
+            try {
+                const res = await fetch(ADDRESS_STORE_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify(Object.fromEntries(new FormData(newAddressForm).entries()))
+                });
+                const payload = await res.json().catch(function () { return {}; });
+                if (!res.ok || !payload.ok || !payload.address) {
+                    let message = 'No se pudo guardar la dirección.';
+                    if (res.status === 422 && payload.errors) {
+                        message = Object.values(payload.errors).flat().join(' ');
+                    }
+                    throw new Error(message);
+                }
+                SAVED_ADDRESSES[prefix] = SAVED_ADDRESSES[prefix] || [];
+                SAVED_ADDRESSES[prefix].unshift(payload.address);
+                newAddressForm.hidden = true;
+                newAddressForm.reset();
+                closeAddressModal();
+                applyAddress(prefix, payload.address.id);
+            } catch (error) {
+                if (err) {
+                    err.textContent = error.message || 'No se pudo guardar la dirección.';
+                    err.hidden = false;
+                }
+            } finally {
+                if (submit) submit.disabled = false;
+            }
         });
     }
 

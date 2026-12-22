@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Models\UserAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -8,7 +9,61 @@ class AccountController extends Controller
 {
     public function index(Request $request)
     {
-        return view('account.index', ['user' => $request->user()]);
+        $user = $request->user();
+        $addresses = UserAddress::where('user_id', $user->id)->latest()->get();
+
+        return view('account.index', ['user' => $user, 'addresses' => $addresses]);
+    }
+
+    public function storeAddress(Request $request)
+    {
+        $data = $request->validate([
+            'type' => ['nullable', 'in:sender,receiver'],
+            'name' => ['required', 'string', 'max:255'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'rfc' => ['nullable', 'string', 'max:20'],
+            'delivery_type' => ['nullable', 'string', 'max:30'],
+            'country' => ['nullable', 'string', 'max:5'],
+            'address' => ['required', 'string', 'max:255'],
+            'interior' => ['nullable', 'string', 'max:50'],
+            'postal_code' => ['required', 'string', 'max:10'],
+            'colony' => ['required', 'string', 'max:255'],
+            'city' => ['required', 'string', 'max:255'],
+            'state' => ['required', 'string', 'max:255'],
+            'references' => ['nullable', 'string', 'max:255'],
+            'additional_info' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $payload = array_merge([
+            'type' => 'receiver',
+            'country' => 'MX',
+            'delivery_type' => 'domicilio',
+        ], array_filter($data, fn ($value) => $value !== null), [
+            'user_id' => $request->user()->id,
+        ]);
+
+        $address = UserAddress::create($payload);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'address' => $address], 201);
+        }
+
+        return back()->with('status', 'Dirección guardada.');
+    }
+
+    public function destroyAddress(Request $request, UserAddress $address)
+    {
+        abort_unless($address->user_id === $request->user()->id, 403);
+
+        $address->delete();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('status', 'Dirección eliminada.');
     }
 
     public function updateProfile(Request $request)

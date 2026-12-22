@@ -44,6 +44,36 @@
         </form>
     </div>
 
+    <!-- Mis direcciones -->
+    <div class="card" id="mis-direcciones" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 class="section-title" style="margin:0;"><i class="fa-solid fa-location-dot" style="color:#7c3aed;margin-right:8px;"></i>Mis direcciones</h2>
+            <a href="{{ route('shipments.create') }}" class="btn-light">Agregar dirección</a>
+        </div>
+        <p class="muted" style="margin:6px 0 0;">Aquí se guardan las direcciones que creas al hacer un envío.</p>
+        @if ($addresses->isEmpty())
+            <p class="muted" style="margin:12px 0 0;">Aún no tienes direcciones guardadas.</p>
+        @else
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+                @foreach ($addresses as $addr)
+                    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                        <div style="min-width:0;">
+                            <strong>{{ $addr->name ?: 'Dirección' }}</strong>
+                            <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
+                            <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
+                            <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}@if ($addr->phone) · {{ $addr->phone }}@endif</div>
+                        </div>
+                        <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-light" style="color:#dc2626;">Eliminar</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     <!-- Notificaciones -->
     <div class="card">
         <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-bell" style="color:#d97706;margin-right:8px;"></i>Notificaciones</h2>

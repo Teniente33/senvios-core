@@ -149,6 +149,13 @@
     </div>
 
     <div class="sb-footer">
+        <form method="POST" action="{{ route('logout') }}" class="sb-logout-form">
+            @csrf
+            <button type="submit" class="sb-logout">
+                <span class="sb-logout-left"><i aria-hidden="true" class="fa-solid fa-right-from-bracket"></i><span>Cerrar Sesión</span></span>
+                <i aria-hidden="true" class="fa-solid fa-chevron-right sb-logout-arrow"></i>
+            </button>
+        </form>
         <button type="button" class="sb-collapse" id="sidebarToggle" aria-controls="senviosSidebar" aria-expanded="true"
                 title="Ocultar menú" aria-label="Ocultar menú" onclick="toggleSidebar()">
             <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
@@ -351,8 +358,36 @@
         padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid rgba(255, 255, 255, .1);
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
     }
+
+    .sb-logout-form { margin: 0; }
+    .sb-logout {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: linear-gradient(135deg, rgba(79, 70, 229, .42) 0%, rgba(147, 51, 234, .42) 100%);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color .15s ease, transform .15s ease;
+    }
+    .sb-logout:hover { transform: translateY(-1px); filter: brightness(1.12); }
+    .sb-logout:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
+    .sb-logout-left { display: inline-flex; align-items: center; gap: 10px; }
+    .sb-logout-left i { font-size: 14px; }
+    .sb-logout-arrow { font-size: 11px; opacity: .85; }
 
     .sb-collapse {
         width: 100%;
