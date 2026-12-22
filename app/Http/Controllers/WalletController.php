@@ -136,9 +136,14 @@ class WalletController extends Controller
 
         $pickups = $query->paginate($perPage)->withQueryString();
 
-        $shipments = $isAdmin
-            ? Shipment::latest()->take(50)->get()
-            : Shipment::where('user_id', $user->id)->latest()->take(50)->get();
+        // Solo envíos pendientes de recolección: fuera los entregados, en tránsito o cancelados.
+        $shipmentsQuery = $isAdmin ? Shipment::query() : Shipment::where('user_id', $user->id);
+        $shipments = $shipmentsQuery
+            ->whereNotIn('status', ['delivered', 'in_transit', 'out_for_delivery', 'picked_up', 'cancelled', 'canceled', 'returned'])
+            ->with('quote')
+            ->latest()
+            ->take(200)
+            ->get();
 
         return view('wallet.pickups', [
             'pickups' => $pickups,
