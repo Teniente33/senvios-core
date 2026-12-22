@@ -114,7 +114,7 @@
 
 @push('styles')
     <style>
-        .stats-page { max-width: 1320px; display: flex; flex-direction: column; gap: 18px; }
+        .stats-page { max-width: 1320px; display: flex; flex-direction: column; gap: 18px; --tb-gutter: 32px; }
         .stats-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
         .stats-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; color: var(--ink); }
         .stats-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
@@ -160,9 +160,22 @@
             display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;
             position: sticky; top: var(--stats-sticky-top, 68px); z-index: 30;
             width: 100%; max-width: 100%; min-width: 0;
-            background: #fff; backdrop-filter: blur(10px);
+            background: #fff;
             border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
             box-shadow: 0 6px 16px rgba(15, 23, 42, .07);
+            transition: border-radius .12s ease, box-shadow .12s ease;
+        }
+        /* Al fijarse, la caja se vuelve una banda completa pegada a la barra superior */
+        .charts-toolbar.is-stuck {
+            border-radius: 0;
+            border-left: 0; border-right: 0; border-top: 0;
+            margin-left: calc(-1 * var(--tb-gutter));
+            margin-right: calc(-1 * var(--tb-gutter));
+            width: calc(100% + 2 * var(--tb-gutter));
+            max-width: none;
+            padding-left: var(--tb-gutter);
+            padding-right: var(--tb-gutter);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, .08);
         }
         .charts-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
         .charts-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
@@ -188,6 +201,9 @@
         .charts-grid { transition: opacity .15s ease; }
         .charts-grid.is-loading { opacity: .55; pointer-events: none; }
 
+        @media (max-width: 992px) {
+            .stats-page { --tb-gutter: 16px; }
+        }
         @media (max-width: 900px) {
             .charts-grid { grid-template-columns: 1fr; }
             .chart-card.wide { grid-column: auto; }
@@ -217,14 +233,19 @@
                 const toolbar = document.querySelector('.charts-toolbar');
                 const topbar = document.querySelector('.topbar-senvios');
                 if (!toolbar || !topbar) return;
+                function updateStuck() {
+                    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stats-sticky-top')) || 68;
+                    toolbar.classList.toggle('is-stuck', toolbar.getBoundingClientRect().top <= top + 0.5);
+                }
                 function syncStickyTop() {
                     const h = Math.ceil(topbar.getBoundingClientRect().height);
                     document.documentElement.style.setProperty('--stats-sticky-top', h + 'px');
+                    updateStuck();
                 }
                 syncStickyTop();
                 window.addEventListener('resize', syncStickyTop);
+                window.addEventListener('scroll', updateStuck, { passive: true });
                 if (window.ResizeObserver) new ResizeObserver(syncStickyTop).observe(topbar);
-                else window.addEventListener('scroll', syncStickyTop, { passive: true });
             })();
 
             if (typeof Chart === 'undefined') return;
