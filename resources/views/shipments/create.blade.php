@@ -667,9 +667,11 @@
     .quote-options-empty { font-size: 12.5px; color: #64748b; }
     .quote-options-empty a { color: #6d28d9; font-weight: 700; }
 
+    .people-grid > *, .grid-2 > *, .grid-4 > *, .addr-form-grid > *, .insurance-head > *, .quote-option > * { min-width: 0; }
     @media (max-width: 900px) {
         .people-grid { grid-template-columns: 1fr; }
         .insurance-head { grid-template-columns: 1fr; }
+        .grid-4 { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 600px) {
         .grid-2, .grid-4, .hs-row { grid-template-columns: 1fr; }

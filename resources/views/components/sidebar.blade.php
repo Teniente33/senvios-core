@@ -14,7 +14,7 @@
             <span class="sb-brand-text">Senvios</span>
         </a>
         <button type="button" class="sb-close sb-close-mobile" title="Cerrar menú" aria-label="Cerrar menú"
-                onclick="document.body.classList.remove('sidebar-open')">
+                onclick="closeSidebar()">
             <i aria-hidden="true" class="fa-solid fa-xmark"></i>
         </button>
     </div>
@@ -149,17 +149,24 @@
     </div>
 
     <div class="sb-footer">
-        <form method="POST" action="{{ route('logout') }}" class="sb-logout-form">
+        <form method="POST" action="{{ route('logout') }}" class="sb-logout-form" id="sbLogoutForm">
             @csrf
-            <button type="submit" class="sb-logout">
-                <span class="sb-logout-left"><i aria-hidden="true" class="fa-solid fa-right-from-bracket"></i><span>Cerrar Sesión</span></span>
-                <i aria-hidden="true" class="fa-solid fa-chevron-right sb-logout-arrow"></i>
+            <button type="submit" class="sb-logout" aria-label="Cerrar Sesión">
+                <span class="sb-logout-label">Cerrar Sesión</span>
+                <span class="sb-logout-stage" aria-hidden="true">
+                    <span class="sb-door"><span class="sb-door-knob"></span></span>
+                    <span class="sb-package"><i class="fa-solid fa-box"></i></span>
+                </span>
             </button>
+            <div class="sb-logout-slider" id="logoutSlider" aria-label="Desliza el paquete para cerrar sesión">
+                <span class="sb-slider-fill" id="logoutSliderFill"></span>
+                <span class="sb-slider-text">Desliza para cerrar sesión</span>
+                <button type="button" class="sb-slider-handle" id="logoutSliderHandle" aria-label="Desliza el paquete para cerrar sesión">
+                    <i class="fa-solid fa-box" aria-hidden="true"></i>
+                    <i class="fa-solid fa-chevron-right sb-slider-chevron" aria-hidden="true"></i>
+                </button>
+            </div>
         </form>
-        <button type="button" class="sb-collapse" id="sidebarToggle" aria-controls="senviosSidebar" aria-expanded="true"
-                title="Ocultar menú" aria-label="Ocultar menú" onclick="toggleSidebar()">
-            <i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
-        </button>
     </div>
 
 </aside>
@@ -359,18 +366,20 @@
         border-top: 1px solid rgba(255, 255, 255, .1);
         display: flex;
         flex-direction: column;
-        gap: 8px;
         align-items: stretch;
     }
 
     .sb-logout-form { margin: 0; }
+
+    /* Botón escritorio: paquete que sale por la puerta */
     .sb-logout {
+        position: relative;
         width: 100%;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 10px 14px;
+        padding: 11px 14px;
         border-radius: 12px;
         border: 1px solid rgba(255, 255, 255, .18);
         background: linear-gradient(135deg, rgba(79, 70, 229, .42) 0%, rgba(147, 51, 234, .42) 100%);
@@ -381,38 +390,163 @@
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        transition: background-color .15s ease, transform .15s ease;
+        overflow: hidden;
+        transition: box-shadow .2s ease;
     }
-    .sb-logout:hover { transform: translateY(-1px); filter: brightness(1.12); }
-    .sb-logout:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
-    .sb-logout-left { display: inline-flex; align-items: center; gap: 10px; }
-    .sb-logout-left i { font-size: 14px; }
-    .sb-logout-arrow { font-size: 11px; opacity: .85; }
+    .sb-logout::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #1e2235;
+        z-index: 0;
+        transform: translateX(-101%);
+        transition: transform .28s ease;
+    }
+    .sb-logout:hover::before,
+    .sb-logout:focus-visible::before,
+    .sb-logout-form.logging-out .sb-logout::before { transform: translateX(0); }
+    .sb-logout:hover { box-shadow: 0 10px 24px rgba(15, 23, 42, .32); }
+    .sb-logout:focus-visible { outline: 3px solid rgba(196, 181, 253, .55); outline-offset: 2px; }
+    .sb-logout-label,
+    .sb-logout-stage { position: relative; z-index: 1; }
+    .sb-logout-label { letter-spacing: .2px; }
 
-    .sb-collapse {
-        width: 100%;
-        height: 38px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, .16);
-        background: rgba(255, 255, 255, .08);
-        -webkit-backdrop-filter: blur(12px) saturate(160%);
-        backdrop-filter: blur(12px) saturate(160%);
-        color: #c4b5fd;
-        cursor: pointer;
+    .sb-logout-stage {
+        position: relative;
+        width: 58px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-shrink: 0;
+    }
+    .sb-door {
+        position: relative;
+        width: 24px;
+        height: 30px;
+        border-radius: 6px 6px 2px 2px;
+        background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+        border: 2px solid rgba(255, 255, 255, .55);
+        box-shadow: inset -5px 0 0 rgba(15, 23, 42, .22), 0 0 12px rgba(59, 130, 246, .55);
+        transform-origin: right center;
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .sb-door-knob {
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #ffffff;
+        transform: translateY(-50%);
+    }
+    .sb-package {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        margin-top: -11px;
+        width: 22px;
+        height: 22px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 20px;
+        color: #fcd34d;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35));
+    }
+    .sb-logout:hover .sb-package,
+    .sb-logout:focus-visible .sb-package,
+    .sb-logout-form.logging-out .sb-package {
+        animation: sbParcelExit .75s cubic-bezier(.45, 0, .2, 1) forwards;
+    }
+    .sb-logout:hover .sb-door,
+    .sb-logout:focus-visible .sb-door,
+    .sb-logout-form.logging-out .sb-door {
+        transform: perspective(120px) rotateY(-38deg);
+        box-shadow: inset 8px 0 10px rgba(15, 23, 42, .35);
+    }
+    @keyframes sbParcelExit {
+        0%   { transform: translate(0, 0) rotate(-8deg); opacity: 1; }
+        22%  { transform: translate(2px, -6px) rotate(10deg); opacity: 1; }
+        45%  { transform: translate(6px, 0) rotate(-6deg); opacity: 1; }
+        100% { transform: translate(35px, 0) rotate(0deg) scale(.35); opacity: 0; }
+    }
+
+    /* Slider móvil: deslizar para cerrar sesión */
+    .sb-logout-slider {
+        position: relative;
+        display: none;
+        align-items: center;
+        height: 48px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, .2);
+        background: rgba(15, 23, 42, .35);
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+    }
+    .sb-slider-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        background: linear-gradient(90deg, rgba(37, 99, 235, .85) 0%, rgba(147, 51, 234, .9) 100%);
+    }
+    .sb-slider-text {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        text-align: center;
+        padding: 0 20px 0 46px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #e0e7ff;
+        letter-spacing: .2px;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    .sb-slider-handle {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        z-index: 2;
+        width: 52px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 60%, #ec4899 130%);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 15px;
+        cursor: grab;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, .35);
         padding: 0;
-        transition: background-color .15s ease, color .15s ease, transform .15s ease;
     }
-    .sb-collapse:hover {
-        background: linear-gradient(135deg, rgba(79, 70, 229, .45) 0%, rgba(147, 51, 234, .45) 100%);
-        color: #ffffff;
-        transform: translateY(-1px);
+    .sb-slider-handle:active { cursor: grabbing; }
+    .sb-slider-handle i.fa-box { color: #fde68a; font-size: 15px; }
+    .sb-slider-chevron { font-size: 9px; opacity: .85; animation: sbNudge 1.4s ease-in-out infinite; }
+    @keyframes sbNudge {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(3px); }
     }
-    .sb-collapse:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
-    .sb-collapse i { transition: transform .22s ease; }
+    .sb-logout-slider.dragging .sb-slider-fill,
+    .sb-logout-slider.dragging .sb-slider-handle { transition: none; }
+    .sb-logout-slider:not(.dragging) .sb-slider-fill,
+    .sb-logout-slider:not(.dragging) .sb-slider-handle { transition: width .2s ease, transform .2s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sb-slider-chevron,
+        .sb-logout:hover .sb-package,
+        .sb-logout:focus-visible .sb-package,
+        .sb-logout-form.logging-out .sb-package { animation: none; }
+        .sb-logout::before { transition: none; }
+    }
 
     @media (max-width: 992px) {
         .senvios-sidebar {
@@ -429,5 +563,86 @@
         }
         body.sidebar-open { overflow: hidden; }
         .sb-close-mobile { display: inline-flex; align-items: center; justify-content: center; }
+        .sb-logout { display: none; }
+        .sb-logout-slider { display: flex; }
     }
 </style>
+
+<script>
+(function () {
+    var form = document.getElementById('sbLogoutForm');
+    if (!form) return;
+
+    // Escritorio: animación del paquete y luego enviar el formulario.
+    form.addEventListener('submit', function (e) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        e.preventDefault();
+        if (form.dataset.submitting === '1') return;
+        form.dataset.submitting = '1';
+        form.classList.add('logging-out');
+        window.setTimeout(function () { form.submit(); }, 680);
+    });
+
+    // Móvil: deslizar el paquete hasta el final para cerrar sesión.
+    var slider = document.getElementById('logoutSlider');
+    var handle = document.getElementById('logoutSliderHandle');
+    var fill = document.getElementById('logoutSliderFill');
+    if (!slider || !handle) return;
+
+    var max = 0, startX = 0, current = 0, dragging = false, done = false;
+
+    function measure() {
+        max = Math.max(0, slider.clientWidth - handle.offsetWidth - 8);
+    }
+    function setPos(x) {
+        current = Math.max(0, Math.min(max, x));
+        handle.style.transform = 'translateX(' + current + 'px)';
+        if (fill) fill.style.width = (current + handle.offsetWidth / 2) + 'px';
+    }
+    function reset() {
+        slider.classList.remove('dragging');
+        setPos(0);
+    }
+    function finish() {
+        if (done) return;
+        done = true;
+        slider.classList.remove('dragging');
+        setPos(max);
+        handle.style.background = 'linear-gradient(135deg, #059669 0%, #16a34a 100%)';
+        window.setTimeout(function () { form.submit(); }, 220);
+    }
+
+    handle.addEventListener('pointerdown', function (e) {
+        if (done) return;
+        measure();
+        dragging = true;
+        startX = e.clientX - current;
+        slider.classList.add('dragging');
+        try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+    });
+    handle.addEventListener('pointermove', function (e) {
+        if (!dragging || done) return;
+        setPos(e.clientX - startX);
+        if (current >= max * 0.82) finish();
+    });
+    function endDrag() {
+        if (!dragging || done) return;
+        dragging = false;
+        reset();
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('lostpointercapture', endDrag);
+    handle.addEventListener('keydown', function (e) {
+        if (done) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            measure();
+            finish();
+        }
+    });
+    window.addEventListener('resize', function () { if (!dragging) { measure(); setPos(0); } });
+    measure();
+})();
+</script>

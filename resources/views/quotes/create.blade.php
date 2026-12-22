@@ -764,6 +764,13 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   color: #fff;
 }
 
+.package-grid > *, .extra-pkg-row > *, .location-grid > *, .rate-row > *, .quote-box { min-width: 0; }
+
+@media(max-width: 992px) {
+  .package-grid   { grid-template-columns: repeat(3, 1fr); }
+  .extra-pkg-row  { grid-template-columns: repeat(3, 1fr); }
+}
+
 @media(max-width: 768px) {
   .quote-head, .result-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
   .location-grid, .package-grid, .quote-metrics { grid-template-columns: 1fr; }

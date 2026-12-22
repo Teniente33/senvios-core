@@ -32,15 +32,29 @@
     <div class="card" style="margin-bottom:16px;">
         <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-shield-halved" style="color:#dc2626;margin-right:8px;"></i>Seguridad</h2>
         <p class="muted">Actualiza y confirma tu contraseña.</p>
-        <form method="POST" action="{{ route('account.password') }}">
+        <form method="POST" action="{{ route('account.password') }}" style="margin-top:10px;">
             @csrf
-            <label>Contraseña actual</label>
-            <input type="password" name="current_password" required @if($errors->has('current_password')) aria-invalid="true" aria-describedby="current_password-error" @endif>
-            <label style="margin-top:10px;display:block;">Nueva contraseña</label>
-            <input type="password" name="password" required @if($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
-            <label style="margin-top:10px;display:block;">Confirmar contraseña</label>
-            <input type="password" name="password_confirmation" required @if($errors->has('password_confirmation')) aria-invalid="true" aria-describedby="password_confirmation-error" @endif>
-            <button type="submit" class="btn-primary" style="margin-top:12px;">Actualizar contraseña</button>
+            <x-password-field
+                name="current_password"
+                id="current_password"
+                label="Contraseña actual"
+                autocomplete="current-password"
+            />
+            <x-password-field
+                name="password"
+                id="account_password"
+                label="Nueva contraseña"
+                autocomplete="new-password"
+                :strength="true"
+                :checklist="true"
+            />
+            <x-password-field
+                name="password_confirmation"
+                id="account_password_confirmation"
+                label="Confirmar contraseña"
+                autocomplete="new-password"
+            />
+            <button type="submit" class="btn-primary" style="margin-top:4px;">Actualizar contraseña</button>
         </form>
     </div>
 

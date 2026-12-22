@@ -24,6 +24,10 @@
 
     <div class="top-row">
         <div class="top-left">
+            <button type="button" class="top-menu-btn" id="mobileMenuBtn" aria-controls="senviosSidebar" aria-expanded="false"
+                    title="Menú" aria-label="Abrir menú" onclick="toggleSidebar()">
+                <i aria-hidden="true" class="fa-solid fa-bars"></i>
+            </button>
             <span class="topbar-title">{{ $rawTitle }}</span>
         </div>
 
@@ -113,7 +117,7 @@
 
 </header>
 
-{{-- Footer móvil: accesos directos y Cerrar Sesión --}}
+{{-- Footer móvil: accesos directos --}}
 <nav class="mobile-footer" aria-label="Accesos directos">
     <div class="mf-links">
         @foreach ($quickLinks as $link)
@@ -123,13 +127,6 @@
             </a>
         @endforeach
     </div>
-    <form method="POST" action="{{ route('logout') }}" class="mf-logout-form">
-        @csrf
-        <button type="submit" class="mf-logout">
-            <span class="mf-logout-left"><i aria-hidden="true" class="fa-solid fa-right-from-bracket"></i><span>Cerrar Sesión</span></span>
-            <i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
-        </button>
-    </form>
 </nav>
 
 <style>
@@ -158,6 +155,24 @@
         gap: 10px;
         min-width: 0;
     }
+
+    .top-menu-btn {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        color: #0f172a;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 18px;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background-color .15s ease, color .15s ease;
+    }
+    .top-menu-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media (max-width: 992px) { .top-menu-btn { display: inline-flex; } }
 
     .topbar-title {
         font-family: "Sora", system-ui, sans-serif;
@@ -385,8 +400,6 @@
         right: 0;
         bottom: 0;
         z-index: 55;
-        flex-direction: column;
-        gap: 8px;
         padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
         background: linear-gradient(170deg, rgba(30, 27, 75, .94) 0%, rgba(49, 26, 102, .92) 55%, rgba(88, 28, 135, .92) 100%);
         -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -410,32 +423,10 @@
     }
     .mf-link i { font-size: 15px; }
     .mf-link.active, .mf-link:hover { background: rgba(255, 255, 255, .16); color: #ffffff; }
-    .mf-logout-form { margin: 0; }
-    .mf-logout {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 9px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, .18);
-        background: linear-gradient(135deg, rgba(79, 70, 229, .45) 0%, rgba(147, 51, 234, .45) 100%);
-        color: #ffffff;
-        font-family: inherit;
-        font-size: 13.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color .15s ease, transform .1s ease;
-    }
-    .mf-logout:hover { background: rgba(255, 255, 255, .18); }
-    .mf-logout-left { display: inline-flex; align-items: center; gap: 10px; }
-    .mf-logout > i { font-size: 11px; opacity: .85; }
     @media (max-width: 992px) {
         .mobile-footer { display: flex; }
         body.sidebar-open .mobile-footer { display: none; }
-        .app-content { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; }
-        .sidebar-reopen { bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important; }
+        .app-content { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
     }
 
     @media (max-width: 768px) {
@@ -462,35 +453,46 @@
 
 <script>
     function updateSidebarToggle() {
-        var btn = document.getElementById('sidebarToggle');
+        var btn = document.getElementById('mobileMenuBtn');
         if (!btn) return;
-        var mobile = window.innerWidth <= 992;
-        var shown = mobile
-            ? document.body.classList.contains('sidebar-open')
-            : !document.body.classList.contains('sidebar-collapsed');
-        btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
-        btn.setAttribute('title', shown ? 'Ocultar menú' : 'Menú');
-        btn.setAttribute('aria-label', shown ? 'Ocultar menú' : 'Menú');
-        var reopen = document.getElementById('sidebarReopen');
-        if (reopen) {
-            reopen.setAttribute('aria-expanded', shown ? 'true' : 'false');
-            reopen.setAttribute('title', 'Menú');
-            reopen.setAttribute('aria-label', 'Menú');
-        }
+        var open = window.innerWidth <= 992 && document.body.classList.contains('sidebar-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        btn.setAttribute('title', open ? 'Cerrar menú' : 'Menú');
     }
 
     function toggleSidebar() {
         if (window.innerWidth <= 992) {
             document.body.classList.toggle('sidebar-open');
         } else {
-            var collapsed = document.body.classList.toggle('sidebar-collapsed');
-            try { localStorage.setItem('senvios-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+            document.body.classList.remove('sidebar-open');
         }
         updateSidebarToggle();
     }
 
-    window.addEventListener('resize', updateSidebarToggle);
-    document.addEventListener('DOMContentLoaded', updateSidebarToggle);
+    function closeSidebar() {
+        document.body.classList.remove('sidebar-open');
+        updateSidebarToggle();
+    }
+    window.closeSidebar = closeSidebar;
+    window.toggleSidebar = toggleSidebar;
+    window.updateSidebarToggle = updateSidebarToggle;
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 992) document.body.classList.remove('sidebar-open');
+        updateSidebarToggle();
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        updateSidebarToggle();
+        document.querySelectorAll('.senvios-sidebar .sb-nav a').forEach(function (a) {
+            a.addEventListener('click', function () {
+                if (window.innerWidth <= 992) closeSidebar();
+            });
+        });
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && document.body.classList.contains('sidebar-open')) closeSidebar();
+    });
 
     function toggleUserMenu(event) {
         if (event) event.stopPropagation();

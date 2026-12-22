@@ -81,7 +81,9 @@
         }
         .skip-link:focus { left: 8px; outline: 3px solid rgba(37, 99, 235, .4); }
 
-        html, body { margin: 0; }
+        html, body { margin: 0; max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+        .app-shell, .app-main { max-width: 100%; }
+        .app-main { overflow-x: clip; }
 
         body {
             background-color: #ffffff;
@@ -119,43 +121,11 @@
             body.sidebar-collapsed .app-main { margin-left: 0; }
         }
 
-        /* ── Botón glass para reabrir el sidebar (abajo a la izquierda) ── */
-        .sidebar-reopen {
-            position: fixed;
-            left: 14px;
-            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-            z-index: 61;
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
-            border: 1px solid rgba(255, 255, 255, .16);
-            background: linear-gradient(160deg, rgba(30, 27, 75, .82) 0%, rgba(88, 28, 135, .74) 100%);
-            -webkit-backdrop-filter: blur(24px) saturate(170%);
-            backdrop-filter: blur(24px) saturate(170%);
-            color: #e0e7ff;
-            box-shadow: 8px 0 40px rgba(30, 27, 75, .28), 0 6px 18px rgba(79, 70, 229, .28);
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            padding: 0;
-            transition: background-color .15s ease, color .15s ease, transform .15s ease;
-        }
-        .sidebar-reopen:hover { background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%); color: #fff; transform: translateY(-1px); }
-        .sidebar-reopen:focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
-
-        @media (min-width: 993px) {
-            body.sidebar-collapsed .sidebar-reopen { display: inline-flex; }
-        }
-        @media (max-width: 992px) {
-            .sidebar-reopen { display: inline-flex; }
-            body.sidebar-open .sidebar-reopen { display: none; }
-        }
-
         .app-content {
             padding: 26px 32px calc(40px + env(safe-area-inset-bottom, 0px));
             width: 100%;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .sidebar-backdrop {
@@ -384,12 +354,7 @@
 
     @include('components.sidebar')
 
-    <button type="button" class="sidebar-reopen" id="sidebarReopen" aria-controls="senviosSidebar" aria-expanded="false"
-            title="Menú" aria-label="Menú" onclick="toggleSidebar()">
-        <i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
-    </button>
-
-    <div class="sidebar-backdrop" onclick="document.body.classList.remove('sidebar-open'); if (window.updateSidebarToggle) updateSidebarToggle();"></div>
+    <div class="sidebar-backdrop" onclick="closeSidebar()"></div>
 
     <div class="app-main">
         @include('components.topbar')
@@ -408,7 +373,6 @@
 <script>
 (function () {
     var sidebar = document.getElementById('senviosSidebar');
-    var reopen = document.getElementById('sidebarReopen');
     var hideTimer = null;
 
     function isDesktop() { return window.innerWidth > 992; }
@@ -423,20 +387,12 @@
     function scheduleHide() {
         if (!isDesktop() || isCollapsed()) return;
         clearTimeout(hideTimer);
-        hideTimer = setTimeout(function () {
-            if (reopen && reopen.matches(':hover')) return;
-            setCollapsed(true);
-        }, 1800);
+        hideTimer = setTimeout(function () { setCollapsed(true); }, 1800);
     }
 
     if (sidebar) {
         sidebar.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
         sidebar.addEventListener('mouseleave', function () { scheduleHide(); });
-    }
-
-    if (reopen) {
-        reopen.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
-        reopen.addEventListener('mouseleave', function () { scheduleHide(); });
     }
 
     document.addEventListener('mousemove', function (e) {
@@ -544,7 +500,7 @@
 
 <style>
     @media (max-width: 992px) {
-        #pwa-install-banner { bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important; }
+        #pwa-install-banner { bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important; }
     }
 </style>
 <div id="pwa-install-banner" role="dialog" aria-live="polite"
@@ -625,6 +581,8 @@
     });
 })();
 </script>
+
+@include('partials.password-ui')
 
 </body>
 </html>

@@ -20,6 +20,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         <style>
+            html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
             body { font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
             h1, h2, h3 { font-family: "Sora", system-ui, sans-serif; }
             a { color: #2563eb; }
@@ -59,5 +60,6 @@
                 if (e.persisted) window.location.reload();
             });
         </script>
+        @include('partials.password-ui')
     </body>
 </html>

@@ -14,20 +14,37 @@
         @method('put')
 
         <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
+            <x-password-field
+                name="current_password"
+                id="update_password_current_password"
+                label="Contraseña actual"
+                autocomplete="current-password"
+                :required="false"
+            />
             <x-input-error :messages="$errors->updatePassword->get('current_password')" for="current_password" class="mt-2" />
         </div>
 
         <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
+            <x-password-field
+                name="password"
+                id="update_password_password"
+                label="Nueva contraseña"
+                autocomplete="new-password"
+                :required="false"
+                :strength="true"
+                :checklist="true"
+            />
             <x-input-error :messages="$errors->updatePassword->get('password')" for="password" class="mt-2" />
         </div>
 
         <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
+            <x-password-field
+                name="password_confirmation"
+                id="update_password_password_confirmation"
+                label="Confirmar contraseña"
+                autocomplete="new-password"
+                :required="false"
+            />
             <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" for="password_confirmation" class="mt-2" />
         </div>
 
