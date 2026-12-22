@@ -11,6 +11,17 @@
             </div>
         </div>
 
+        <div class="map-card">
+            <div class="map-head">
+                <h2><i class="fa-solid fa-map-location-dot" style="color:#2563eb;margin-right:8px;"></i>Mapa de México · Logística en movimiento</h2>
+                <p>Haz clic en una caja para ver su número de rastreo.</p>
+            </div>
+            <div class="map-wrap" id="mapWrap">
+                @include('tracking._mexico-map')
+            </div>
+            <div id="mapInfo" class="map-info">Selecciona una caja en el mapa para ver el número de rastreo.</div>
+        </div>
+
         <form id="trackingForm" class="search-box" method="POST" action="{{ route('tracking.search') }}">
             @csrf
             <input type="text" id="trackingInput" name="tracking_number"
@@ -77,7 +88,17 @@
         .event .meta { color: #94a3b8; font-size: 12px; }
         .error-box { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 14px; padding: 14px 18px; margin-top: 20px; }
         .warn-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 14px; padding: 12px 16px; margin-top: 12px; }
-        @media (max-width:600px){ .search-box{flex-direction:column;} .search-box button{height:46px;} .progress-steps{flex-wrap:wrap;} }
+        .map-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); }
+        .map-head h2 { margin: 0 0 4px; font-size: 18px; color: #1e293b; }
+        .map-head p { margin: 0 0 12px; color: #64748b; font-size: 13px; }
+        .map-wrap { position: relative; width: 100%; aspect-ratio: 964 / 610; background: #f0f9ff; border-radius: 14px; overflow: hidden; }
+        .map-wrap svg.mx-map-svg { width: 100%; height: 100%; display: block; }
+        .map-wrap path { transition: fill .2s ease; }
+        .map-wrap path:hover { fill: #bfdbfe; }
+        .ship-box rect { filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+        .ship-box:hover rect { fill: #dc2626; }
+        .map-info { margin-top: 10px; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; color: #1e293b; min-height: 40px; }
+        @media (max-width:600px){ .search-box{flex-direction:column;} .search-box button{height:46px;} .progress-steps{flex-wrap:wrap;} .map-wrap{aspect-ratio:964/610;} }
     </style>
 @endpush
 
@@ -230,6 +251,68 @@
             @if (request('q'))
                 search(@json(request('q')));
             @endif
+
+            // ── Mapa de México con logística en movimiento ──────────────
+            const mapShipments = @json($mapShipments ?? []);
+            const svg = document.getElementById('mexicoMap');
+            if (svg) {
+                function normalizeState(s) {
+                    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+                }
+                const centers = {};
+                svg.querySelectorAll('path[data-name]').forEach(function (p) {
+                    try {
+                        const b = p.getBBox();
+                        centers[normalizeState(p.getAttribute('data-name'))] = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+                    } catch (e) {}
+                });
+
+                let boxes = (mapShipments || []).slice();
+                if (!boxes.length) {
+                    boxes = [
+                        { tracking_number: 'SNVDEMO001', status: 'in_transit', status_label: 'En tránsito', sender_state: 'Ciudad de México', receiver_state: 'Jalisco', service_name: 'Demo', _demo: true },
+                        { tracking_number: 'SNVDEMO002', status: 'out_for_delivery', status_label: 'En reparto', sender_state: 'Nuevo León', receiver_state: 'Tamaulipas', service_name: 'Demo', _demo: true },
+                        { tracking_number: 'SNVDEMO003', status: 'in_transit', status_label: 'En tránsito', sender_state: 'Veracruz', receiver_state: 'Oaxaca', service_name: 'Demo', _demo: true },
+                    ];
+                }
+
+                const NS = 'http://www.w3.org/2000/svg';
+                const mapInfo = document.getElementById('mapInfo');
+                function esc(v) { const d = document.createElement('div'); d.textContent = v ?? ''; return d.innerHTML; }
+
+                boxes.forEach(function (s, i) {
+                    const o = centers[normalizeState(s.sender_state)];
+                    const d = centers[normalizeState(s.receiver_state)];
+                    if (!o || !d) return;
+                    const g = document.createElementNS(NS, 'g');
+                    g.setAttribute('class', 'ship-box');
+                    g.setAttribute('transform', 'translate(' + (o.x - 9) + ',' + (o.y - 7) + ')');
+                    g.style.cursor = 'pointer';
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('width', '18');
+                    rect.setAttribute('height', '14');
+                    rect.setAttribute('rx', '3');
+                    rect.setAttribute('fill', s._demo ? '#94a3b8' : '#f59e0b');
+                    rect.setAttribute('stroke', '#fff');
+                    rect.setAttribute('stroke-width', '1');
+                    g.appendChild(rect);
+                    const anim = document.createElementNS(NS, 'animateTransform');
+                    anim.setAttribute('attributeName', 'transform');
+                    anim.setAttribute('type', 'translate');
+                    anim.setAttribute('from', (o.x - 9) + ',' + (o.y - 7));
+                    anim.setAttribute('to', (d.x - 9) + ',' + (d.y - 7));
+                    anim.setAttribute('dur', (6 + (i % 4)) + 's');
+                    anim.setAttribute('repeatCount', 'indefinite');
+                    g.appendChild(anim);
+                    g.addEventListener('click', function () {
+                        if (mapInfo) {
+                            mapInfo.innerHTML = '<strong>' + esc(s.tracking_number) + '</strong> · ' + esc(s.status_label || s.status) + (s._demo ? ' (demo)' : '') +
+                                '<br><small>' + esc(s.sender_state || '—') + ' → ' + esc(s.receiver_state || '—') + '</small>';
+                        }
+                    });
+                    svg.appendChild(g);
+                });
+            }
         })();
     </script>
 @endpush
