@@ -783,6 +783,41 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
   .quote-head h1  { font-size: 28px; }
   .fx-pill        { display: none; }
 }
+
+/* ── Inputs radio ocultos: no deben generar scroll horizontal ── */
+.dt-opt input, .pt-opt input {
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* ── Móvil: tipo de envío y tipo de entrega alineados verticalmente ── */
+@media (max-width: 768px) {
+  .ship-type, .delivery-toggle {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .ship-type .st-opt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .dt-opt, .dt-opt span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .page-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .ph-actions { width: 100%; }
+  .ph-btn { width: 100%; justify-content: center; }
+  .quote-page, .quote-box { max-width: 100%; overflow-x: hidden; }
+}
 </style>
 @endpush
 

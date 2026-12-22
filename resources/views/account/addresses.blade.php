@@ -123,7 +123,7 @@
         border:0;
     }
     @media (max-width: 640px) {
-        .acct-address { padding:14px 0; }
+        .acct-address { padding:14px 16px; }
         .acct-address-head { flex-direction:column; gap:12px; }
         .acct-address-main { width:100%; }
         .acct-address-actions { width:100%; }

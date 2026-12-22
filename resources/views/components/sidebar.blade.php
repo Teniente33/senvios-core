@@ -769,6 +769,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!body) return;
             var collapsed = body.classList.toggle('is-collapsed');
             btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            if (!collapsed) {
+                var nav = btn.closest('.sb-nav');
+                if (nav) {
+                    var target = Math.max(0, btn.offsetTop - 8);
+                    try { nav.scrollTo({ top: target, behavior: 'smooth' }); }
+                    catch (e) { nav.scrollTop = target; }
+                }
+            }
         });
     });
 });
