@@ -29,6 +29,8 @@ class User extends Authenticatable
         'password',
         'pricing_profiles',
         'notification_preferences',
+        'print_format',
+        'print_order_detail',
     ];
 
     /**
@@ -52,7 +54,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'pricing_profiles' => 'array',
-                'notification_preferences' => 'array',
+            'notification_preferences' => 'array',
+            'print_order_detail' => 'boolean',
         ];
     }
 
@@ -84,5 +87,10 @@ class User extends Authenticatable
     public function brand(): HasOne
     {
         return $this->hasOne(Brand::class);
+    }
+
+    public function billingProfile(): HasOne
+    {
+        return $this->hasOne(BillingProfile::class);
     }
 }

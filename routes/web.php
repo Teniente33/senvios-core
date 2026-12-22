@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Admin\AdminAnnouncementController;
 use App\Http\Controllers\Admin\AdminCarrierController;
 use App\Http\Controllers\BrandController;
@@ -207,6 +208,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/wallet/recolecciones/export', [WalletController::class, 'pickupsExport'])->name('wallet.pickups.export');
     Route::get('/wallet/reportes', [ReportController::class, 'index'])->name('wallet.reports');
     Route::get('/wallet/avisos', [WalletController::class, 'notices'])->name('wallet.notices');
+    Route::get('/wallet/facturacion', [BillingController::class, 'index'])->name('wallet.billing');
+    Route::post('/wallet/facturacion', [BillingController::class, 'store'])->name('wallet.billing.store');
 
     Route::post('/wallet/recharges', [WalletRechargeController::class, 'store'])
         ->name('wallet.recharges.store');
@@ -277,6 +280,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/cuenta/seguridad', [AccountController::class, 'security'])->name('account.security');
     Route::get('/cuenta/direcciones', [AccountController::class, 'addresses'])->name('account.addresses.index');
     Route::get('/cuenta/notificaciones', [AccountController::class, 'notifications'])->name('account.notifications.index');
+    Route::get('/cuenta/impresion', [AccountController::class, 'printing'])->name('account.printing');
+    Route::post('/cuenta/impresion', [AccountController::class, 'updatePrinting'])->name('account.printing.update');
     Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');

@@ -4,6 +4,7 @@
         ['route' => 'account.security', 'active' => request()->routeIs('account.security'), 'icon' => 'fa-shield-halved', 'label' => 'Seguridad'],
         ['route' => 'account.addresses.index', 'active' => request()->routeIs('account.addresses.*'), 'icon' => 'fa-location-dot', 'label' => 'Mis direcciones'],
         ['route' => 'account.notifications.index', 'active' => request()->routeIs('account.notifications.*'), 'icon' => 'fa-bell', 'label' => 'Notificaciones'],
+        ['route' => 'account.printing', 'active' => request()->routeIs('account.printing*'), 'icon' => 'fa-print', 'label' => 'Impresión'],
     ];
 @endphp
 <nav class="acct-tabs" aria-label="Secciones de cuenta">

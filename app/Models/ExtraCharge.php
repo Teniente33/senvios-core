@@ -22,4 +22,26 @@ class ExtraCharge extends Model
     {
         return $this->belongsTo(Shipment::class);
     }
+
+    public function statusLabel(): string
+    {
+        return [
+            'pending' => 'Pendiente de pago',
+            'paid' => 'Pagado',
+            'cancelled' => 'Cancelado',
+        ][$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    public function carrierName(): string
+    {
+        $service = (string) ($this->shipment?->service_name ?? '');
+
+        if ($service === '') {
+            return '—';
+        }
+
+        $parts = explode(' - ', $service, 2);
+
+        return $parts[0] !== '' ? $parts[0] : $service;
+    }
 }

@@ -15,6 +15,8 @@ class AdminCarrierController extends Controller
         return view('admin.carriers', [
             'accounts' => $accounts,
             'carriers' => CarrierAccount::CARRIERS,
+            'securityVerification' => CarrierAccount::SECURITY_VERIFICATION,
+            'authNotes' => CarrierAccount::AUTH_NOTES,
         ]);
     }
 

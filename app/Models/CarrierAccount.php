@@ -29,7 +29,40 @@ class CarrierAccount extends Model
         'estrella_blanca' => ['label' => 'Estrella Blanca', 'logo_class' => 'logo-estrellablanca'],
         'yaslan' => ['label' => 'Yaslan', 'logo_class' => 'logo-yaslan'],
         'ampm' => ['label' => 'ampm', 'logo_class' => 'logo-ampm'],
+        'jyt' => ['label' => 'J&T Express', 'logo_class' => 'logo-jyt'],
+        'carssa' => ['label' => 'Carssa', 'logo_class' => 'logo-carssa'],
+        'zr_soluciones' => ['label' => 'ZR Soluciones', 'logo_class' => 'logo-zr'],
+        'skydropx' => ['label' => 'SkydropX', 'logo_class' => 'logo-skydropx'],
     ];
+
+    /** Paqueterías que solicitan verificación de seguridad al abrir cuenta. */
+    public const SECURITY_VERIFICATION = [
+        'paquete_express',
+        'estafeta',
+        'jyt',
+        'carssa',
+        'ampm',
+        'ups',
+    ];
+
+    /** Requisitos de acceso de cada paquetería (texto de ayuda en el formulario). */
+    public const AUTH_NOTES = [
+        'zr_soluciones' => 'ZR Soluciones: usa tu API Key del portal (se envía en el header X-Api-Key). Cotizar y generar guía requiere además un Idempotency-Key (UUID v4) por operación.',
+        'skydropx' => 'SkydropX: usa el Client ID y Client Secret (Conexiones > API). Se intercambian por un token Bearer en /api/v1/oauth/token; también puedes usar una API Key clásica.',
+        'fedex' => 'FedEx: número de cuenta y credenciales de producción (API key / secret).',
+        'dhl' => 'DHL: número de cuenta y credenciales de la API (API key / secret).',
+        'ups' => 'UPS: número de cuenta y credenciales OAuth de tu cuenta UPS.',
+        'estafeta' => 'Estafeta: usuario, contraseña y cuenta de servicio. Requiere verificación de seguridad (celular + INE o pasaporte).',
+        'paquete_express' => 'Paquetexpress: cuenta y credenciales de la API. Requiere verificación de seguridad (celular + INE o pasaporte).',
+        'ampm' => 'AMPM: credenciales de la cuenta. Requiere verificación de seguridad (celular + INE o pasaporte).',
+        'jyt' => 'J&T Express: credenciales de la cuenta. Requiere verificación de seguridad (celular + INE o pasaporte).',
+        'carssa' => 'Carssa: credenciales de la cuenta. Requiere verificación de seguridad (celular + INE o pasaporte).',
+    ];
+
+    public function requiresSecurityVerification(): bool
+    {
+        return in_array($this->carrier, self::SECURITY_VERIFICATION, true);
+    }
 
     protected $fillable = [
         'name',
@@ -69,5 +102,10 @@ class CarrierAccount extends Model
         }
 
         return '••••'.substr($this->api_key, -4);
+    }
+
+    public static function authNote(string $carrier): string
+    {
+        return self::AUTH_NOTES[$carrier] ?? 'Consulta con tu ejecutivo los datos de acceso de esta paquetería.';
     }
 }

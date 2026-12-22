@@ -78,12 +78,12 @@
         </div>
 
         <div class="sb-group">
-            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.index', 'wallet.extra-charges') ? 'true' : 'false' }}">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.index', 'wallet.extra-charges', 'wallet.billing*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <span>Finanzas</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
-            <div class="sb-group-body {{ request()->routeIs('wallet.index', 'wallet.extra-charges') ? '' : 'is-collapsed' }}">
+            <div class="sb-group-body {{ request()->routeIs('wallet.index', 'wallet.extra-charges', 'wallet.billing*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
 
             <a href="{{ route('wallet.index') }}" class="sb-link {{ request()->routeIs('wallet.index') ? 'active' : '' }}">
@@ -94,6 +94,11 @@
             <a href="{{ route('wallet.extra-charges') }}" class="sb-link {{ request()->routeIs('wallet.extra-charges') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-receipt"></i>
                 <span>Cargos extras</span>
+            </a>
+
+            <a href="{{ route('wallet.billing') }}" class="sb-link {{ request()->routeIs('wallet.billing*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Facturación</span>
             </a>
             </div>
             </div>
@@ -163,12 +168,12 @@
         </div>
 
         <div class="sb-group">
-            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') ? 'true' : 'false' }}">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
-            <div class="sb-group-body {{ request()->routeIs('account.*') ? '' : 'is-collapsed' }}">
+            <div class="sb-group-body {{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
             <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.index', 'account.profile.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-user"></i>
@@ -186,6 +191,16 @@
                 <i aria-hidden="true" class="fa-solid fa-bell"></i>
                 <span>Notificaciones</span>
             </a>
+            <a href="{{ route('account.printing') }}" class="sb-link {{ request()->routeIs('account.printing*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-print"></i>
+                <span>Impresión</span>
+            </a>
+            @if ($isAdmin)
+            <a href="{{ route('admin.carriers.index') }}" class="sb-link {{ request()->routeIs('admin.carriers.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-truck-fast"></i>
+                <span>Carriers</span>
+            </a>
+            @endif
             </div>
             </div>
         </div>

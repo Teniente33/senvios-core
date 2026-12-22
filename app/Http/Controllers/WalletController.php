@@ -82,10 +82,39 @@ class WalletController extends Controller
     public function extraCharges(Request $request)
     {
         $user = $request->user();
-        $extraCharges = $user->extraCharges()->with('shipment')->latest()->take(30)->get();
+
+        $query = $user->extraCharges()->with('shipment');
+
+        if ($search = trim((string) $request->input('q'))) {
+            $query->where(function ($sub) use ($search) {
+                $sub->where('concept', 'like', '%'.$search.'%')
+                    ->orWhereHas('shipment', function ($sq) use ($search) {
+                        $sq->where('tracking_number', 'like', '%'.$search.'%')
+                            ->orWhere('service_name', 'like', '%'.$search.'%');
+                    });
+            });
+        }
+
+        if (in_array($request->input('status'), ['pending', 'paid', 'cancelled'], true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $range = $request->input('range');
+        if ($range === '30' || $range === '90') {
+            $query->where('created_at', '>=', now()->subDays((int) $range));
+        }
+
+        $extraCharges = $query->latest()->take(100)->get();
+
+        $debt = (float) $user->extraCharges()->where('status', 'pending')->sum('amount');
+        $pendingCount = (int) $user->extraCharges()->where('status', 'pending')->count();
+        $totalCount = (int) $user->extraCharges()->count();
 
         return view('wallet.extra-charges', [
             'extraCharges' => $extraCharges,
+            'debt' => $debt,
+            'pendingCount' => $pendingCount,
+            'totalCount' => $totalCount,
         ]);
     }
 
@@ -222,5 +251,10 @@ class WalletController extends Controller
     public function notices()
     {
         return view('wallet.notices');
+    }
+
+    public function billing(Request $request)
+    {
+        return app(BillingController::class)->index($request);
     }
 }

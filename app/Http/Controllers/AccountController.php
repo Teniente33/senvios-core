@@ -30,6 +30,26 @@ class AccountController extends Controller
         return view('account.notifications', ['user' => $request->user()]);
     }
 
+    public function printing(Request $request)
+    {
+        return view('account.printing', ['user' => $request->user()]);
+    }
+
+    public function updatePrinting(Request $request)
+    {
+        $data = $request->validate([
+            'print_format' => ['required', 'in:letter,thermal'],
+            'print_order_detail' => ['nullable', 'boolean'],
+        ]);
+
+        $request->user()->update([
+            'print_format' => $data['print_format'],
+            'print_order_detail' => $request->boolean('print_order_detail'),
+        ]);
+
+        return back()->with('status', 'Preferencias de impresión guardadas.');
+    }
+
     public function storeAddress(Request $request)
     {
         $data = $this->validateAddress($request);
