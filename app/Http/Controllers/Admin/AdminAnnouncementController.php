@@ -22,6 +22,14 @@ class AdminAnnouncementController extends Controller
             'title' => ['nullable', 'string', 'max:100'],
             'message' => ['required', 'string', 'max:500'],
             'type' => ['required', 'string', 'in:'.implode(',', array_keys(Announcement::TYPES))],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => array_values(array_filter([
+                'nullable',
+                'date',
+                $request->filled('starts_at') ? 'after:starts_at' : null,
+            ])),
+        ], [
+            'ends_at.after' => 'La vigencia debe terminar después de la fecha de inicio.',
         ]);
 
         $data['is_active'] = true;

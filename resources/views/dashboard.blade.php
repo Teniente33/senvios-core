@@ -12,13 +12,15 @@
                 @if (!empty($announcements) && $announcements->isNotEmpty())
                     <div class="hero-promos" id="heroPromos" aria-live="polite">
                         <i class="fa-solid fa-bullhorn hp-icon" aria-hidden="true"></i>
-                        <div class="hp-track">
-                            @foreach ($announcements as $i => $a)
-                                <div class="hero-promo {{ $i === 0 ? 'active' : '' }}">
-                                    <span class="hp-tag"><i class="fa-solid {{ $a->typeIcon() }}" aria-hidden="true"></i> {{ $a->title ?: $a->typeLabel() }}</span>
-                                    <span class="hp-msg">{{ $a->message }}</span>
-                                </div>
-                            @endforeach
+                        <div class="hp-viewport">
+                            <div class="hp-track" id="hpTrack">
+                                @foreach ($announcements as $i => $a)
+                                    <div class="hero-promo">
+                                        <span class="hp-tag"><i class="fa-solid {{ $a->typeIcon() }}" aria-hidden="true"></i> {{ $a->title ?: $a->typeLabel() }}</span>
+                                        <span class="hp-msg">{{ $a->message }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                         @if ($announcements->count() > 1)
                             <span class="hp-dots">
@@ -307,10 +309,9 @@
             max-width: 100%;
         }
         .hp-icon { font-size: 14px; color: #fde68a; flex-shrink: 0; }
-        .hp-track { min-width: 0; flex: 1; }
-        .hero-promo { display: none; align-items: center; gap: 10px; flex-wrap: wrap; animation: hpFade .35s ease; }
-        .hero-promo.active { display: flex; }
-        @keyframes hpFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .hp-viewport { min-width: 0; flex: 1; overflow: hidden; }
+        .hp-track { display: flex; transition: transform .65s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+        .hero-promo { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .hp-tag {
             display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
             padding: 3px 10px; border-radius: 999px;
@@ -841,17 +842,18 @@
         (function () {
             var wrap = document.getElementById('heroPromos');
             if (!wrap) return;
+            var track = wrap.querySelector('#hpTrack') || wrap.querySelector('.hp-track');
             var items = wrap.querySelectorAll('.hero-promo');
             var dots = wrap.querySelectorAll('.hp-dot');
-            if (items.length < 2) return;
+            if (!track || items.length < 2) return;
             var current = 0;
             var timer = null;
             function show(index) {
-                items[current].classList.remove('active');
-                if (dots[current]) dots[current].classList.remove('active');
                 current = (index + items.length) % items.length;
-                items[current].classList.add('active');
-                if (dots[current]) dots[current].classList.add('active');
+                track.style.transform = 'translateX(-' + (current * 100) + '%)';
+                dots.forEach(function (dot, i) {
+                    dot.classList.toggle('active', i === current);
+                });
             }
             function start() {
                 clearInterval(timer);
@@ -863,6 +865,8 @@
                     start();
                 });
             });
+            wrap.addEventListener('mouseenter', function () { clearInterval(timer); });
+            wrap.addEventListener('mouseleave', start);
             start();
         })();
     </script>
