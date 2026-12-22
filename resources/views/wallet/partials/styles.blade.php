@@ -228,5 +228,29 @@
 
         @media (max-width: 900px) { .cards-grid { grid-template-columns: 1fr; } .page-title { font-size: 32px; } }
         @media (max-width: 480px) { .cm-body { padding: 6px 16px 22px; } .cm-head { padding: 16px 16px 10px; } .methods-grid { gap: 10px 8px; } }
+
+        /* ── Móvil: monedero sin scroll horizontal y fuente reducida ── */
+        @media (max-width: 640px) {
+            .wallet-page { max-width: 100%; overflow-x: hidden; }
+            .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .wallet-hero-balance { align-items: flex-start; width: 100%; }
+            .hero-amount { font-size: 24px; }
+            .hero-label { font-size: 11px; }
+            .wallet-kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+            .wallet-kpi { padding: 10px 12px; border-radius: 12px; }
+            .wallet-kpi span { font-size: 9.5px; letter-spacing: .6px; margin-bottom: 4px; }
+            .wallet-kpi strong { font-size: 15px; }
+            .wallet-kpi strong small { font-size: 9px; }
+            .section-title { font-size: 15px; }
+            .table-card { padding: 6px; overflow-x: hidden; }
+            .wallet-table { table-layout: fixed; width: 100%; font-size: 11.5px; }
+            .wallet-table th, .wallet-table td { padding: 6px 4px; font-size: 11.5px; word-break: break-word; white-space: normal; }
+            .wallet-table th { font-size: 9.5px; letter-spacing: .4px; }
+            .cards-grid-single { max-width: 100%; }
+            .card { padding: 12px; }
+            .card h3 { font-size: 13px; }
+            .muted { font-size: 12px; }
+            .big { font-size: 20px; }
+        }
     </style>
 @endpush

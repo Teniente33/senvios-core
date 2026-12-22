@@ -106,9 +106,10 @@
 @include('account._styles')
 @push('styles')
 <style>
-    .acct-address-list { display:flex; flex-direction:column; margin-top:4px; }
-    .acct-address { border:0; border-radius:0; padding:14px 0; background:transparent; border-bottom:1px solid #e2e8f0; }
-    .acct-address:last-child { border-bottom:0; padding-bottom:2px; }
+    .acct-address-list { display:flex; flex-direction:column; gap:14px; margin-top:8px; }
+    .acct-address { border:1px solid #e2e8f0; border-radius:16px; padding:16px 18px; background:#fff; box-shadow:0 6px 18px rgba(15,23,42,.05); }
+    .acct-address:last-child { }
+    .acct-address-head { margin-bottom:4px; }
     .acct-address-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
     .acct-address-main { min-width:0; flex:1; }
     .acct-address-actions { display:flex; gap:8px; flex-shrink:0; }

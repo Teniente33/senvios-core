@@ -78,10 +78,12 @@
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.index', 'wallet.extra-charges') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <span>Finanzas</span>
-            </div>
+                <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
+            </button>
+            <div class="sb-group-body {{ request()->routeIs('wallet.index', 'wallet.extra-charges') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
 
             <a href="{{ route('wallet.index') }}" class="sb-link {{ request()->routeIs('wallet.index') ? 'active' : '' }}">
@@ -94,13 +96,16 @@
                 <span>Cargos extras</span>
             </a>
             </div>
+            </div>
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.reports', 'stats.*', 'quotes.index', 'wallet.integrations', 'wallet.notices', 'admin.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
                 <span>Administración</span>
-            </div>
+                <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
+            </button>
+            <div class="sb-group-body {{ request()->routeIs('wallet.reports', 'stats.*', 'quotes.index', 'wallet.integrations', 'wallet.notices', 'admin.*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
 
             <a href="{{ route('wallet.reports') }}" class="sb-link {{ request()->routeIs('wallet.reports') ? 'active' : '' }}">
@@ -154,13 +159,16 @@
                 </a>
                 </div>
             @endif
+            </div>
         </div>
 
         <div class="sb-group">
-            <div class="sb-group-title">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
-            </div>
+                <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
+            </button>
+            <div class="sb-group-body {{ request()->routeIs('account.*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
             <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.index', 'account.profile.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-user"></i>
@@ -178,6 +186,7 @@
                 <i aria-hidden="true" class="fa-solid fa-bell"></i>
                 <span>Notificaciones</span>
             </a>
+            </div>
             </div>
         </div>
 
@@ -361,6 +370,26 @@
     .sb-panel-single { padding: 5px; }
 
     .sb-group { margin-top: 4px; padding-top: 0; border-top: none; }
+    .sb-group-toggle {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: .2px;
+        white-space: nowrap;
+    }
+    .sb-group-toggle:hover { opacity: .9; }
+    .sb-group-toggle .sb-group-chevron { margin-left: auto; font-size: 10px; transition: transform .2s ease; }
+    .sb-group-toggle[aria-expanded="false"] .sb-group-chevron { transform: rotate(-90deg); }
+    .sb-group-body.is-collapsed { display: none; }
 
     .sb-group-title {
         display: flex;
@@ -730,4 +759,17 @@
     window.addEventListener('resize', function () { if (!dragging) { measure(); setPos(0); } });
     measure();
 })();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.sb-group-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var body = btn.nextElementSibling;
+            if (!body) return;
+            var collapsed = body.classList.toggle('is-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        });
+    });
+});
 </script>
