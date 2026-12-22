@@ -26,9 +26,9 @@
             </div>
         @endif
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0;">
-            <form method="GET" action="{{ route('incidents.index') }}" style="display:flex; gap:8px; flex:1;">
-                <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Buscar por número de guía" style="max-width:260px;">
+        <div class="incidents-toolbar">
+            <form method="GET" action="{{ route('incidents.index') }}" class="incidents-filters">
+                <input type="text" name="search" class="incidents-search" value="{{ $filters['search'] ?? '' }}" placeholder="Buscar por número de guía">
                 <select name="status">
                     <option value="all" @selected(($filters['status'] ?? 'all') === 'all')>Todas</option>
                     <option value="open" @selected(($filters['status'] ?? '') === 'open')>Abierto</option>
@@ -60,7 +60,7 @@
                 <input type="date" name="to" value="{{ $filters['to'] ?? '' }}">
                 <button type="submit" class="btn-light">Filtrar</button>
             </form>
-            <button type="button" class="btn-danger" onclick="document.getElementById('incident-modal').style.display='flex'">
+            <button type="button" class="btn-danger incidents-report" onclick="document.getElementById('incident-modal').style.display='flex'">
                 <i class="fa-solid fa-triangle-exclamation"></i> Reportar Incidencia
             </button>
         </div>
@@ -143,12 +143,44 @@
     .pill.in_progress { background:#fef3c7; color:#92400e; }
     .pill.resolved { background:#ecfdf5; color:#059669; }
     .pill.closed { background:#e2e8f0; color:#475569; }
-    .wallet-page#incidents-top .table-card { overflow-x:auto; }
+    .wallet-page#incidents-top .table-card { overflow-x:auto; max-width:100%; }
+    .incidents-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+        max-width: 100%;
+    }
+    .incidents-filters {
+        display: flex;
+        gap: 8px;
+        flex: 1 1 520px;
+        flex-wrap: wrap;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .incidents-filters input,
+    .incidents-filters select {
+        flex: 1 1 150px;
+        min-width: 0;
+        max-width: 100%;
+        width: auto;
+        height: 42px;
+        box-sizing: border-box;
+    }
+    .incidents-filters .incidents-search { flex: 1 1 220px; max-width: 260px; }
+    .incidents-filters input[type="date"] { flex: 1 1 150px; }
+    .incidents-filters button { flex: 0 0 auto; white-space: nowrap; }
+    .incidents-report { flex: 0 0 auto; white-space: nowrap; }
     @media (max-width:768px){
-        .wallet-page > div[style*="justify-content:space-between"] { flex-direction:column; gap:10px; align-items:stretch; }
-        .wallet-page form[style*="display:flex"] { flex-wrap:wrap; }
-        .wallet-page form[style*="display:flex"] input,
-        .wallet-page form[style*="display:flex"] select { max-width:100%; flex:1 1 45%; }
+        .incidents-filters { flex: 1 1 100%; }
+        .incidents-filters .incidents-search { max-width: none; flex: 1 1 100%; }
+        .incidents-filters input,
+        .incidents-filters select { flex: 1 1 45%; }
+        .incidents-filters button { flex: 1 1 100%; }
+        .incidents-report { width: 100%; justify-content: center; }
         #incident-modal > div { width:95%; padding:16px; }
     }
 </style>
