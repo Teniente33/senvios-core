@@ -32,6 +32,14 @@
 
         <div class="top-right">
 
+            <div class="top-clock" id="topClock" title="Hora de tu ubicación">
+                <i aria-hidden="true" class="fa-regular fa-clock"></i>
+                <span class="tc-time" id="topClockTime">--:--:--</span>
+                <span class="tc-zone" id="topClockZone"></span>
+            </div>
+
+            <span class="top-divider" aria-hidden="true"></span>
+
             <a href="{{ route('wallet.index', [], false) }}#recargar" class="credits-pill" title="Agregar créditos" aria-label="Agregar créditos">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <strong class="credits-amount">${{ number_format((float) $balance, 2) }} MXN</strong>
@@ -189,6 +197,36 @@
         transition: background-color .15s ease, color .15s ease;
     }
     .top-icon-btn:hover { background: #f1f5f9; color: #2563eb; }
+
+    /* ── Reloj de ubicación ───────────────────────────── */
+    .top-clock {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 7px 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .top-clock > i { color: #2563eb; font-size: 14px; }
+    .tc-time {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+        min-width: 68px;
+    }
+    .tc-zone {
+        font-size: 11px;
+        font-weight: 700;
+        color: #7c3aed;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+    .tc-zone:empty { display: none; }
 
     /* ── Saldo ─────────────────────────────────────────── */
     .credits-pill {
@@ -455,10 +493,14 @@
         .credits-pill { padding: 6px 10px; gap: 6px; }
         .credits-amount { font-size: 13px; }
         .user-avatar { width: 36px; height: 36px; }
+        .top-clock { padding: 6px 9px; gap: 6px; }
+        .tc-time { font-size: 13px; min-width: 62px; }
+        .tc-zone { display: none; }
     }
 
     @media (max-width: 480px) {
         .top-divider { display: none; }
+        .top-clock > i { display: none; }
         .user-panel { position: fixed; top: 72px; left: 12px; right: 12px; width: auto; max-width: none; transform-origin: top center; }
     }
 
@@ -469,6 +511,54 @@
 </style>
 
 <script>
+    (function () {
+        var timeEl = document.getElementById('topClockTime');
+        var zoneEl = document.getElementById('topClockZone');
+        var box = document.getElementById('topClock');
+        if (!timeEl) return;
+        var tz = 'UTC';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+        var timeFmt = null;
+        var zoneFmt = null;
+        try {
+            timeFmt = new Intl.DateTimeFormat('es-MX', {
+                timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            });
+            zoneFmt = new Intl.DateTimeFormat('es-MX', {
+                timeZone: tz, timeZoneName: 'shortOffset'
+            });
+        } catch (e) {}
+        function zoneLabel() {
+            var label = '';
+            if (zoneFmt) {
+                try {
+                    var parts = zoneFmt.formatToParts(new Date());
+                    for (var i = 0; i < parts.length; i++) {
+                        if (parts[i].type === 'timeZoneName') { label = parts[i].value.replace('GMT', 'UTC'); break; }
+                    }
+                } catch (e) {}
+            }
+            if (!label) label = tz.split('/').pop().replace(/_/g, ' ');
+            return label;
+        }
+        var zoneText = zoneLabel();
+        if (zoneEl) zoneEl.textContent = zoneText;
+        if (box) {
+            var city = tz.split('/').pop().replace(/_/g, ' ');
+            box.setAttribute('title', 'Hora de tu ubicación: ' + city + ' (' + tz + ')' + (zoneText ? ' · ' + zoneText : ''));
+        }
+        function tick() {
+            var now = new Date();
+            var text = now.toLocaleTimeString('es-MX', { hour12: false });
+            if (timeFmt) {
+                try { text = timeFmt.format(now); } catch (e) {}
+            }
+            timeEl.textContent = text;
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+
     function updateSidebarToggle() {
         var btn = document.getElementById('mobileSidebarBtn');
         if (!btn) return;
