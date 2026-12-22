@@ -21,10 +21,21 @@
 
     <nav class="sb-nav">
 
-        <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <i aria-hidden="true" class="fa-solid fa-house"></i>
-            <span>Inicio</span>
-        </a>
+        <div class="sb-user">
+            <div class="sb-avatar">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</div>
+            <div class="sb-user-info">
+                <strong>{{ $user->name ?? 'Admin' }}</strong>
+                <small>{{ $user->email ?? 'admin@senvios.com' }}</small>
+            </div>
+            <span class="sb-role">{{ $roleLabel }}</span>
+        </div>
+
+        <div class="sb-panel sb-panel-single">
+            <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-house"></i>
+                <span>Inicio</span>
+            </a>
+        </div>
 
         <div class="sb-group">
             <div class="sb-group-title">
@@ -32,6 +43,7 @@
                 <span>Operación</span>
             </div>
             <div class="sb-group-sub">Envíos</div>
+            <div class="sb-panel">
 
             <a href="{{ route('quotes.create') }}" class="sb-link {{ request()->routeIs('quotes.create') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-calculator"></i>
@@ -62,6 +74,7 @@
                 <i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
                 <span>Incidencias</span>
             </a>
+            </div>
         </div>
 
         <div class="sb-group">
@@ -69,6 +82,7 @@
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
                 <span>Finanzas</span>
             </div>
+            <div class="sb-panel">
 
             <a href="{{ route('wallet.index') }}" class="sb-link {{ request()->routeIs('wallet.index') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-wallet"></i>
@@ -79,6 +93,7 @@
                 <i aria-hidden="true" class="fa-solid fa-receipt"></i>
                 <span>Cargos extras</span>
             </a>
+            </div>
         </div>
 
         <div class="sb-group">
@@ -86,6 +101,7 @@
                 <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
                 <span>Administración</span>
             </div>
+            <div class="sb-panel">
 
             <a href="{{ route('wallet.reports') }}" class="sb-link {{ request()->routeIs('wallet.reports') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-chart-line"></i>
@@ -111,9 +127,11 @@
                 <i aria-hidden="true" class="fa-solid fa-bell"></i>
                 <span>Avisos</span>
             </a>
+            </div>
 
             @if ($isAdmin)
                 <div class="sb-group-sub">Admin</div>
+                <div class="sb-panel">
 
                 <a href="{{ route('admin.dashboard') }}" class="sb-link {{ request()->is('admin') ? 'active' : '' }}">
                     <i aria-hidden="true" class="fa-solid fa-gauge-high"></i>
@@ -134,26 +152,20 @@
                     <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
+                </div>
             @endif
         </div>
 
         <div class="sb-group">
+            <div class="sb-panel sb-panel-single">
             <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
             </a>
+            </div>
         </div>
 
     </nav>
-
-    <div class="sb-user">
-        <div class="sb-avatar">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</div>
-        <div class="sb-user-info">
-            <strong>{{ $user->name ?? 'Admin' }}</strong>
-            <small>{{ $user->email ?? 'admin@senvios.com' }}</small>
-        </div>
-        <span class="sb-role">{{ $roleLabel }}</span>
-    </div>
 
     <div class="sb-footer">
         <form method="POST" action="{{ route('logout') }}" class="sb-logout-form" id="sbLogoutForm">
@@ -181,25 +193,29 @@
 <style>
     .senvios-sidebar {
         position: fixed;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: var(--sidebar-w, 248px);
-        background: linear-gradient(170deg, rgba(30, 27, 75, .80) 0%, rgba(49, 26, 102, .76) 55%, rgba(88, 28, 135, .72) 100%);
+        left: 12px;
+        top: 12px;
+        bottom: 12px;
+        width: calc(var(--sidebar-w, 248px) - 12px);
+        background:
+            radial-gradient(120% 60% at 100% 0%, rgba(147, 197, 253, .35), transparent 60%),
+            linear-gradient(165deg, #2563eb 0%, #3b5bdb 35%, #4f46e5 65%, #6d28d9 100%);
         -webkit-backdrop-filter: blur(24px) saturate(170%);
         backdrop-filter: blur(24px) saturate(170%);
-        color: #e2e8f0;
+        color: #eef2ff;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid rgba(255, 255, 255, .14);
-        box-shadow: 8px 0 40px rgba(30, 27, 75, .28);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 24px;
+        box-shadow: 0 20px 50px rgba(37, 99, 235, .30), inset 0 1px 0 rgba(255, 255, 255, .22);
         z-index: 60;
         transition: transform .22s ease, box-shadow .22s ease;
+        overflow: hidden;
     }
 
     @media (min-width: 993px) {
         body.sidebar-collapsed .senvios-sidebar {
-            transform: translateX(-100%);
+            transform: translateX(-120%);
             box-shadow: none;
         }
     }
@@ -208,8 +224,8 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 18px 18px 16px;
-        min-height: 74px;
+        padding: 16px 16px 10px;
+        min-height: 62px;
     }
 
     .sb-brand-link {
@@ -258,67 +274,94 @@
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
-        padding: 6px 14px 18px;
+        padding: 6px 10px 12px;
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 0;
         scrollbar-width: thin;
         scrollbar-color: rgba(255, 255, 255, .25) transparent;
     }
 
     .sb-link {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 11px 14px;
+        padding: 12px 14px;
         border-radius: 12px;
-        color: #e2e8f0;
+        color: rgba(255, 255, 255, .95);
         text-decoration: none;
-        font-size: 14.5px;
-        font-weight: 500;
+        font-size: 14px;
+        font-weight: 600;
         white-space: nowrap;
-        transition: background-color .15s ease, color .15s ease;
+        transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+
+    .sb-link::after {
+        content: "\f105";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        font-size: 11px;
+        margin-left: auto;
+        opacity: .75;
+        flex-shrink: 0;
     }
 
     .sb-link i {
         width: 20px;
         text-align: center;
-        font-size: 15px;
-        color: #a5b4fc;
+        font-size: 14px;
+        color: #ffffff;
+        opacity: .95;
         flex-shrink: 0;
         transition: color .15s ease;
     }
 
-    .sb-link:hover { background: rgba(255, 255, 255, .09); color: #ffffff; }
-    .sb-link:hover i { color: #c4b5fd; }
+    .sb-link:hover { background: rgba(255, 255, 255, .14); color: #ffffff; }
 
     .sb-link.active {
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #9333ea 100%);
+        background: rgba(255, 255, 255, .24);
         color: #ffffff;
-        font-weight: 600;
-        box-shadow: 0 6px 18px rgba(79, 70, 229, .35);
+        font-weight: 700;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 6px 16px rgba(15, 23, 42, .14);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
     }
     .sb-link.active i { color: #ffffff; }
 
-    .sb-group { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); }
+    .sb-panel {
+        background: rgba(255, 255, 255, .10);
+        border: 1px solid rgba(255, 255, 255, .18);
+        border-radius: 18px;
+        padding: 6px;
+        margin-bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, .10), inset 0 1px 0 rgba(255, 255, 255, .14);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+    .sb-panel-single { padding: 5px; }
+
+    .sb-group { margin-top: 4px; padding-top: 0; border-top: none; }
 
     .sb-group-title {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 4px 14px 6px;
-        color: #a5b4fc;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        font-weight: 700;
+        gap: 8px;
+        padding: 8px 8px 8px;
+        color: #ffffff;
+        font-size: 13px;
+        letter-spacing: .2px;
+        font-weight: 800;
         white-space: nowrap;
     }
-    .sb-group-title i { width: 20px; text-align: center; font-size: 12px; color: #a5b4fc; flex-shrink: 0; }
+    .sb-group-title i { width: 20px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, .85); flex-shrink: 0; }
 
     .sb-group-sub {
-        padding: 8px 14px 2px;
-        color: #8b96b8;
+        padding: 0 10px 6px;
+        color: rgba(255, 255, 255, .68);
         font-size: 10px;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -330,29 +373,31 @@
         display: flex;
         align-items: center;
         gap: 11px;
-        padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid rgba(255, 255, 255, .1);
-        min-height: 68px;
+        padding: 4px 8px 14px;
+        border-top: none;
+        min-height: 0;
     }
 
     .sb-avatar {
-        width: 40px;
-        height: 40px;
+        width: 46px;
+        height: 46px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+        background: rgba(255, 255, 255, .18);
+        border: 1.5px solid rgba(255, 255, 255, .38);
         color: #fff;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, .16);
     }
 
     .sb-user-info { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
     .sb-user-info strong {
-        font-size: 13.5px;
-        font-weight: 600;
+        font-size: 14.5px;
+        font-weight: 700;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
@@ -360,7 +405,7 @@
     }
     .sb-user-info small {
         font-size: 11.5px;
-        color: #c4b5fd;
+        color: rgba(255, 255, 255, .78);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -371,16 +416,16 @@
         font-weight: 700;
         letter-spacing: 1px;
         padding: 3px 8px;
-        border-radius: 6px;
-        color: #e9d5ff;
-        background: rgba(147, 51, 234, .25);
-        border: 1px solid rgba(196, 181, 253, .35);
+        border-radius: 999px;
+        color: #ffffff;
+        background: rgba(255, 255, 255, .18);
+        border: 1px solid rgba(255, 255, 255, .30);
         flex-shrink: 0;
     }
 
     .sb-footer {
-        padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid rgba(255, 255, 255, .1);
+        padding: 4px 10px 10px;
+        border-top: none;
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -396,10 +441,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, .18);
-        background: linear-gradient(135deg, rgba(79, 70, 229, .42) 0%, rgba(147, 51, 234, .42) 100%);
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, .20);
+        background: rgba(255, 255, 255, .12);
         -webkit-backdrop-filter: blur(12px) saturate(160%);
         backdrop-filter: blur(12px) saturate(160%);
         color: #ffffff;
@@ -567,8 +612,11 @@
 
     @media (max-width: 992px) {
         .senvios-sidebar {
+            left: 10px;
+            top: 10px;
+            bottom: 10px;
             width: min(290px, 84vw);
-            transform: translateX(-100%);
+            transform: translateX(-120%);
             box-shadow: none;
             visibility: hidden;
             transition: transform .22s ease, visibility .22s ease;

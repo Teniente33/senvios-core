@@ -157,6 +157,64 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .04);
         }
 
+        /* ── Cajas resaltadas en todos los módulos ─────────── */
+        .app-content .card,
+        .app-content .panel-card,
+        .app-content .table-card,
+        .app-content .quote-box,
+        .app-content .location-card,
+        .app-content .package-box,
+        .app-content .shipment-card,
+        .app-content .recharge-card,
+        .app-content .stat-card,
+        .app-content .flow-card,
+        .app-content .chart-card,
+        .app-content .stat-tile,
+        .app-content .kpi-card,
+        .app-content .wallet-kpi {
+            background: linear-gradient(135deg, #f5f3ff 0%, #fafbff 100%) !important;
+            border: 1px solid #ddd6fe !important;
+            border-left: 4px solid #7c3aed !important;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, .08) !important;
+        }
+        .app-content .card h2,
+        .app-content .card h3,
+        .app-content .panel-card h2,
+        .app-content .panel-card h3,
+        .app-content .flow-card h2,
+        .app-content .flow-card h3,
+        .app-content .quote-box h2,
+        .app-content .quote-box h3,
+        .app-content .shipment-card h3,
+        .app-content .chart-card h3,
+        .app-content .package-box h2,
+        .app-content .location-card h2,
+        .app-content .recharge-card h2,
+        .app-content .table-card h2 {
+            color: #4c1d95 !important;
+        }
+        .app-content .card label,
+        .app-content .panel-card label,
+        .app-content .flow-card label,
+        .app-content .quote-box label,
+        .app-content .shipment-card label,
+        .app-content .package-box label,
+        .app-content .location-card label,
+        .app-content .recharge-card label {
+            color: #4c1d95;
+            font-weight: 700;
+        }
+        .app-content .card input:not([type="checkbox"]):not([type="radio"]),
+        .app-content .panel-card input:not([type="checkbox"]):not([type="radio"]),
+        .app-content .card select,
+        .app-content .panel-card select,
+        .app-content .quote-box input:not([type="checkbox"]):not([type="radio"]),
+        .app-content .shipment-card input:not([type="checkbox"]):not([type="radio"]),
+        .app-content .recharge-card input:not([type="checkbox"]):not([type="radio"]) {
+            border-color: #c4b5fd;
+            background: #fff;
+        }
+
         /* ── Botones primarios ─────────────────────────────── */
         body .btn-primary,
         body .btn-next,
