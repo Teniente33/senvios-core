@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="wallet-page" style="max-width:820px;margin:0 auto;">
+<div class="wallet-page acct-page" style="max-width:820px;margin:0 auto;">
     <div class="page-head">
         <div>
             <h1 class="ph-title">Mi marca</h1>

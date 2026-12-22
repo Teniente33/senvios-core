@@ -128,6 +128,23 @@
             max-width: 100%;
         }
 
+        /* Los módulos llenan el ancho disponible (sin hueco al ocultar la sidebar) */
+        .app-content .admin-page,
+        .app-content .tracking-page,
+        .app-content .stats-page,
+        .app-content .shipments-page,
+        .app-content .shipment-page,
+        .app-content .detail-page,
+        .app-content .simple-page,
+        .app-content .pay-page,
+        .app-content .dashboard-wrapper,
+        .app-content .dash,
+        .app-content .wallet-page:not(.acct-page) {
+            max-width: none !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
         .sidebar-backdrop {
             display: none;
             position: fixed;
