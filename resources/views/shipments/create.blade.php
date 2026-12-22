@@ -58,6 +58,8 @@
                     <button type="button" class="link-clear" onclick="clearSection('sender')">Limpiar datos</button>
                 </div>
 
+                <div class="contact-box addr-box">
+                <div class="contact-box-title"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Dirección de origen</div>
                 <div class="field-block">
                     <label>Mis direcciones</label>
                     <button type="button" class="saved-picker" onclick="openAddressModal('sender')">
@@ -111,6 +113,7 @@
                         <input type="text" name="sender_additional_info" id="sender_additional_info" value="{{ old('sender_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('sender_additional_info')) aria-invalid="true" aria-describedby="sender_additional_info-error" @endif>
                     </div>
                 </div>
+                </div>
 
                 <div class="contact-box">
                 <div class="contact-box-title"><i class="fa-solid fa-address-card" aria-hidden="true"></i> Datos de contacto del remitente</div>
@@ -163,6 +166,8 @@
                     <button type="button" class="link-clear" onclick="clearSection('receiver')">Limpiar datos</button>
                 </div>
 
+                <div class="contact-box addr-box">
+                <div class="contact-box-title"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Dirección de destino</div>
                 <div class="field-block">
                     <label>Mis direcciones</label>
                     <button type="button" class="saved-picker" onclick="openAddressModal('receiver')">
@@ -216,6 +221,7 @@
                         <input type="text" name="receiver_additional_info" id="receiver_additional_info" value="{{ old('receiver_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('receiver_additional_info')) aria-invalid="true" aria-describedby="receiver_additional_info-error" @endif>
                     </div>
                 </div>
+                </div>
 
                 <div class="contact-box">
                 <div class="contact-box-title"><i class="fa-solid fa-address-card" aria-hidden="true"></i> Datos de contacto del destinatario</div>
@@ -261,7 +267,7 @@
         </div>
 
         {{-- ══════════ 3. PAQUETE ══════════ --}}
-        <section class="flow-card">
+        <section class="flow-card highlight-card">
             <div class="flow-head">
                 <div class="flow-title">
                     <span class="flow-icon"><i class="fa-solid fa-cube"></i></span>
@@ -374,7 +380,7 @@
         </section>
 
         {{-- ══════════ 4. SEGURO ══════════ --}}
-        <section class="flow-card insurance-card">
+        <section class="flow-card insurance-card highlight-card">
             <div class="insurance-head">
                 <div class="insurance-copy">
                     <div class="flow-title">
@@ -403,7 +409,7 @@
             $hasQuoteSelection = ! empty($selectedCarrier) && ! empty($selectedService);
             $selectedPriceFormatted = is_numeric($selectedPrice) ? number_format((float) $selectedPrice, 2) : null;
         @endphp
-        <section class="flow-card service-card" id="serviceCard">
+        <section class="flow-card service-card highlight-card" id="serviceCard">
             <div class="flow-head">
                 <div class="flow-title">
                     <span class="flow-icon"><i class="fa-solid fa-truck-fast"></i></span>
@@ -538,6 +544,32 @@
     .contact-box input[type="text"]::placeholder, .contact-box input[type="email"]::placeholder { font-weight: 400; }
     .contact-box .phone-field { border-color: #c4b5fd; background: #fff; }
     .contact-box .phone-prefix { background: #ede9fe; color: #4c1d95; border-right-color: #ddd6fe; }
+    .contact-box.addr-box { margin-top: 0; margin-bottom: 14px; }
+
+    /* Mismo estilo resaltado para Paquete, SOS Protección y Paquetería */
+    .flow-card.highlight-card {
+        background: linear-gradient(135deg, #f5f3ff 0%, #fafbff 100%);
+        border: 1px solid #ddd6fe; border-left: 4px solid #7c3aed;
+        box-shadow: 0 4px 14px rgba(124, 58, 237, .08);
+    }
+    .flow-card.highlight-card .flow-head,
+    .flow-card.highlight-card .insurance-head {
+        padding-bottom: 10px; border-bottom: 1px dashed #ddd6fe;
+    }
+    .flow-card.highlight-card .flow-title h2 { color: #4c1d95; }
+    .flow-card.highlight-card .flow-icon { background: #ede9fe; color: #5b21b6; }
+    .flow-card.highlight-card label { color: #4c1d95; font-weight: 800; }
+    .flow-card.highlight-card input[type="text"],
+    .flow-card.highlight-card input[type="number"],
+    .flow-card.highlight-card input[type="email"],
+    .flow-card.highlight-card select {
+        border-color: #c4b5fd; background: #fff; font-weight: 600;
+    }
+    .flow-card.highlight-card .pkg-type-options { background: #ede9fe; }
+    .flow-card.highlight-card .pkg-type-opt input:checked + span { color: #4c1d95; }
+    .flow-card.highlight-card .selected-service { border-color: #c4b5fd; background: #fff; }
+    .flow-card.highlight-card .money-field { border-color: #c4b5fd; }
+    .flow-card.highlight-card .money-field > span:first-child { background: #ede9fe; color: #4c1d95; }
 
     /* ── Búsqueda de código postal ── */
     .cp-status { display: flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; }
