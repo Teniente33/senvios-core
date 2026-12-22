@@ -13,6 +13,7 @@ use App\Http\Controllers\PostalCodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SatClaveProdServController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\StatsController;
 use App\Http\Controllers\ShipmentDocumentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
@@ -73,37 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return view('dashboard', compact('stats', 'recentShipments', 'announcements'));
     })->name('dashboard');
 
-    Route::get('/estadisticas', function () {
-        $user = request()->user();
-        $isAdmin = $user->hasRole('super_admin');
-
-        $shipments = fn () => $isAdmin
-            ? Shipment::query()
-            : Shipment::where('user_id', $user->id);
-
-        $incidents = fn () => $isAdmin
-            ? Incident::query()
-            : Incident::where('user_id', $user->id);
-
-        $pickups = fn () => $isAdmin
-            ? Pickup::query()
-            : Pickup::where('user_id', $user->id);
-
-        $stats = [
-            'shipments' => $shipments()->count(),
-            'pending' => $shipments()->whereIn('status', ['pending', 'draft'])->count(),
-            'in_transit' => $shipments()->where('status', 'in_transit')->count(),
-            'delivered' => $shipments()->where('status', 'delivered')->count(),
-            'quotes' => $isAdmin ? Quote::count() : Quote::where('user_id', $user->id)->count(),
-            'pickups' => $pickups()->count(),
-            'incidents' => $incidents()->whereIn('status', ['open', 'in_progress'])->count(),
-            'spent' => (float) $shipments()->sum('service_price'),
-            'avg' => (float) $shipments()->avg('service_price'),
-            'declared' => (float) $shipments()->sum('declared_value'),
-        ];
-
-        return view('stats.index', compact('stats'));
-    })->name('stats.index');
+    Route::get('/estadisticas', [StatsController::class, 'index'])->name('stats.index');
 
 });
 

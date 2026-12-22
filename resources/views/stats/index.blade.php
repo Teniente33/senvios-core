@@ -70,6 +70,44 @@
                 <strong>${{ number_format($stats['declared'], 2) }}</strong>
             </div>
         </div>
+
+        <div class="charts-toolbar">
+            <div>
+                <h2 class="charts-title">Gráficas de operación</h2>
+                <p class="charts-sub">Elige el periodo que quieres ver en el eje horizontal.</p>
+            </div>
+            <div class="range-tabs" role="tablist" aria-label="Periodo de las gráficas">
+                @foreach ($ranges as $key => $label)
+                    <a href="{{ route('stats.index', ['range' => $key]) }}" class="range-tab {{ $range === $key ? 'active' : '' }}" role="tab" aria-selected="{{ $range === $key ? 'true' : 'false' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card wide">
+                <h3>Ganancias por envíos (MXN)</h3>
+                <p>Suma del precio de servicio de los envíos creados en cada periodo.</p>
+                <div class="chart-wrap"><canvas id="gananciasChart" aria-label="Gráfica de ganancias por envíos"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Envíos creados y entregados</h3>
+                <p>Envíos creados en el periodo y cuántos ya se entregaron.</p>
+                <div class="chart-wrap"><canvas id="enviosChart" aria-label="Gráfica de envíos creados y entregados"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Envíos por estado</h3>
+                <p>Distribución de los envíos del periodo.</p>
+                <div class="chart-wrap" id="statusChartWrap"><canvas id="statusChart" aria-label="Gráfica de envíos por estado"></canvas></div>
+            </div>
+
+            <div class="chart-card wide">
+                <h3>Recolecciones y cotizaciones</h3>
+                <p>Recolecciones programadas y cotizaciones generadas en cada periodo.</p>
+                <div class="chart-wrap"><canvas id="actividadChart" aria-label="Gráfica de recolecciones y cotizaciones"></canvas></div>
+            </div>
+        </div>
     </div>
 
 @endsection
@@ -118,10 +156,165 @@
         .stat-tile small { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 700; }
         .stat-tile strong { font-family: "Sora", system-ui, sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.1; }
 
+        .charts-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .charts-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
+        .charts-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+        .range-tabs { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 2px; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+        .range-tab {
+            display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 9px;
+            font-size: 12.5px; font-weight: 700; color: #475569; text-decoration: none;
+            transition: background .15s ease, color .15s ease;
+        }
+        .range-tab:hover { background: #f1f5f9; color: #0f172a; }
+        .range-tab.active { background: #123BFF; color: #fff; box-shadow: 0 4px 10px rgba(18,59,255,.25); }
+
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        .chart-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.06); min-width: 0;
+        }
+        .chart-card.wide { grid-column: 1 / -1; }
+        .chart-card h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); }
+        .chart-card p { margin: 4px 0 12px; color: var(--muted); font-size: 12.5px; }
+        .chart-wrap { position: relative; height: 280px; width: 100%; }
+        .chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 13px; }
+
+        @media (max-width: 900px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .chart-card.wide { grid-column: auto; }
+        }
         @media (max-width: 520px) {
             .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
             .stat-tile { padding: 14px; }
             .stat-tile strong { font-size: 19px; }
+            .chart-wrap { height: 220px; }
+            .range-tabs { width: 100%; overflow-x: auto; }
+            .range-tab { flex: 1 0 auto; justify-content: center; padding: 0 10px; }
         }
     </style>
+@endpush
+
+@push('scripts')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const data = @json($charts);
+            if (typeof Chart === 'undefined') return;
+
+            Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+            Chart.defaults.color = '#64748b';
+            Chart.defaults.font.size = 11;
+
+            const grid = { color: '#eef2ff' };
+            const ticks = { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 14 };
+            const tooltip = {
+                backgroundColor: '#0f172a', padding: 10, cornerRadius: 8, displayColors: true,
+                titleFont: { weight: '700' }, bodyFont: { weight: '500' }
+            };
+
+            new Chart(document.getElementById('gananciasChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Ganancias (MXN)',
+                        data: data.ganancias,
+                        backgroundColor: 'rgba(18, 59, 255, .78)',
+                        hoverBackgroundColor: '#123BFF',
+                        borderRadius: 7,
+                        maxBarThickness: 34
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: Object.assign({}, tooltip, {
+                            callbacks: { label: function (c) { return ' $' + Number(c.parsed.y).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MXN'; } }
+                        })
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: ticks },
+                        y: { beginAtZero: true, grid: grid, ticks: { callback: function (v) { return '$' + Number(v).toLocaleString('es-MX'); } } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('enviosChart'), {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Creados', data: data.envios,
+                            borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,.12)',
+                            fill: true, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5
+                        },
+                        {
+                            label: 'Entregados', data: data.entregados,
+                            borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.08)',
+                            fill: false, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14 } }, tooltip: tooltip },
+                    scales: {
+                        x: { grid: { display: false }, ticks: ticks },
+                        y: { beginAtZero: true, grid: grid, ticks: { precision: 0 } }
+                    }
+                }
+            });
+
+            if (data.statusData && data.statusData.length) {
+                new Chart(document.getElementById('statusChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.statusLabels,
+                        datasets: [{ data: data.statusData, backgroundColor: data.statusColors, borderWidth: 0, hoverOffset: 6 }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '68%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 12 } },
+                            tooltip: tooltip
+                        }
+                    }
+                });
+            } else {
+                const wrap = document.getElementById('statusChartWrap');
+                if (wrap) wrap.innerHTML = '<div class="chart-empty">Sin datos en este periodo.</div>';
+            }
+
+            new Chart(document.getElementById('actividadChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Recolecciones', data: data.recolecciones,
+                            backgroundColor: 'rgba(245,158,11,.78)', hoverBackgroundColor: '#f59e0b',
+                            borderRadius: 6, maxBarThickness: 24, order: 2
+                        },
+                        {
+                            label: 'Cotizaciones', data: data.cotizaciones,
+                            type: 'line', borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.10)',
+                            fill: false, tension: .35, borderWidth: 2.5, pointRadius: 2.5, pointHoverRadius: 5, order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14 } }, tooltip: tooltip },
+                    scales: {
+                        x: { grid: { display: false }, ticks: ticks },
+                        y: { beginAtZero: true, grid: grid, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        });
+    </script>
 @endpush
