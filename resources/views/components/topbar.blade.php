@@ -120,6 +120,10 @@
 
 {{-- Footer móvil: accesos directos --}}
 <nav class="mobile-footer" aria-label="Accesos directos">
+    <button type="button" class="mf-sidebar-btn" id="mobileSidebarBtn" onclick="toggleSidebar()"
+            aria-controls="senviosSidebar" aria-label="Abrir menú" title="Abrir menú">
+        <i aria-hidden="true" class="fa-solid fa-chevron-up"></i>
+    </button>
     <div class="mf-links">
         @foreach ($quickLinks as $link)
             <a href="{{ route($link['route']) }}" class="mf-link {{ $link['active'] ? 'active' : '' }}">
@@ -413,6 +417,27 @@
         border-top: 1px solid rgba(255, 255, 255, .16);
         box-shadow: 0 -10px 32px rgba(30, 27, 75, .28);
     }
+    .mf-sidebar-btn {
+        position: absolute;
+        left: 50%;
+        top: -42px;
+        transform: translateX(-50%);
+        width: 58px;
+        height: 42px;
+        border-radius: 16px 16px 0 0;
+        border: 1px solid rgba(255, 255, 255, .35);
+        border-bottom: none;
+        background: linear-gradient(160deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
+        color: #ffffff;
+        font-size: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 -8px 20px rgba(37, 99, 235, .30);
+        z-index: 1;
+    }
+    .mf-sidebar-btn:active { transform: translateX(-50%) translateY(2px); }
     .mf-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .mf-link {
         display: flex;
