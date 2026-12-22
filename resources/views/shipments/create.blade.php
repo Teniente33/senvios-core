@@ -113,6 +113,7 @@
                 </div>
 
                 <div class="contact-box">
+                <div class="contact-box-title"><i class="fa-solid fa-address-card" aria-hidden="true"></i> Datos de contacto del remitente</div>
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
@@ -217,6 +218,7 @@
                 </div>
 
                 <div class="contact-box">
+                <div class="contact-box-title"><i class="fa-solid fa-address-card" aria-hidden="true"></i> Datos de contacto del destinatario</div>
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
@@ -515,7 +517,27 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .grid-2 .full { grid-column: span 2; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
-    .contact-box { background: #fafbfe; border: 1px solid #eef0f6; border-radius: 12px; padding: 14px; margin-top: 14px; }
+    .contact-box {
+        background: linear-gradient(135deg, #f5f3ff 0%, #fafbff 100%);
+        border: 1px solid #ddd6fe; border-left: 4px solid #7c3aed;
+        border-radius: 12px; padding: 14px; margin-top: 14px;
+        box-shadow: 0 4px 14px rgba(124, 58, 237, .08);
+    }
+    .contact-box-title {
+        display: flex; align-items: center; gap: 7px;
+        margin: -2px 0 10px; padding-bottom: 8px;
+        border-bottom: 1px dashed #ddd6fe;
+        font-size: 12px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase;
+        color: #5b21b6;
+    }
+    .contact-box-title i { font-size: 13px; color: #7c3aed; }
+    .contact-box label { color: #4c1d95; font-weight: 800; }
+    .contact-box input[type="text"], .contact-box input[type="email"] {
+        border-color: #c4b5fd; background: #fff; font-weight: 600; color: #0f172a;
+    }
+    .contact-box input[type="text"]::placeholder, .contact-box input[type="email"]::placeholder { font-weight: 400; }
+    .contact-box .phone-field { border-color: #c4b5fd; background: #fff; }
+    .contact-box .phone-prefix { background: #ede9fe; color: #4c1d95; border-right-color: #ddd6fe; }
 
     /* ── Búsqueda de código postal ── */
     .cp-status { display: flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #64748b; line-height: 1.3; }

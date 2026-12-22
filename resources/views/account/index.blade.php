@@ -86,12 +86,33 @@
                 @foreach ($addresses as $addr)
                     <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
                         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
-                            <div style="min-width:0;">
-                                <strong>{{ $addr->name ?: 'Dirección' }}</strong>
+                            <div style="min-width:0;flex:1;">
+                                <strong style="font-size:15px;color:#0f172a;">{{ $addr->name ?: 'Dirección' }}</strong>
                                 <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
                                 <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
-                                <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}@if ($addr->phone) · {{ $addr->phone }}@endif</div>
-                                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">{{ collect([$addr->company, $addr->rfc ? 'RFC '.$addr->rfc : null, $addr->email])->filter()->implode(' · ') }}</div>
+                                <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}</div>
+                                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f3ff;border:1px solid #ddd6fe;">
+                                    <div style="min-width:0;">
+                                        <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">Nombre completo</span>
+                                        <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->name ?: '—' }}</span>
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">Teléfono</span>
+                                        <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->phone ?: '—' }}</span>
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">Correo electrónico</span>
+                                        <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->email ?: '—' }}</span>
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">Empresa</span>
+                                        <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->company ?: '—' }}</span>
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">RFC</span>
+                                        <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->rfc ?: '—' }}</span>
+                                    </div>
+                                </div>
                             </div>
                             <div style="display:flex;gap:8px;flex-shrink:0;">
                                 <button type="button" class="btn-light" onclick="toggleEditAddress({{ $addr->id }})">Editar</button>
