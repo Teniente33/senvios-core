@@ -120,11 +120,12 @@
 
 {{-- Footer móvil: accesos directos --}}
 <nav class="mobile-footer" aria-label="Accesos directos">
-    <button type="button" class="mf-sidebar-btn" id="mobileSidebarBtn" onclick="toggleSidebar()"
-            aria-controls="senviosSidebar" aria-label="Abrir menú" title="Abrir menú">
-        <i aria-hidden="true" class="fa-solid fa-chevron-up"></i>
-    </button>
     <div class="mf-links">
+        <button type="button" class="mf-sidebar-btn" id="mobileSidebarBtn" onclick="toggleSidebar()"
+                aria-controls="senviosSidebar" aria-label="Abrir menú" title="Abrir menú">
+            <i aria-hidden="true" class="fa-solid fa-angles-left"></i>
+            <span>Menú</span>
+        </button>
         @foreach ($quickLinks as $link)
             <a href="{{ route($link['route']) }}" class="mf-link {{ $link['active'] ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid {{ $link['icon'] }}"></i>
@@ -417,39 +418,43 @@
         border-top: 1px solid rgba(255, 255, 255, .16);
         box-shadow: 0 -10px 32px rgba(30, 27, 75, .28);
     }
+    .mf-links { display: grid; grid-template-columns: 54px repeat(4, 1fr); gap: 5px; align-items: stretch; }
     .mf-sidebar-btn {
-        position: absolute;
-        left: 50%;
-        top: -42px;
-        transform: translateX(-50%);
-        width: 58px;
-        height: 42px;
-        border-radius: 16px 16px 0 0;
-        border: 1px solid rgba(255, 255, 255, .35);
-        border-bottom: none;
-        background: linear-gradient(160deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
-        color: #ffffff;
-        font-size: 16px;
-        display: inline-flex;
+        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 4px;
+        min-width: 54px;
+        padding: 7px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .28);
+        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 -8px 20px rgba(37, 99, 235, .30);
-        z-index: 1;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, .30);
     }
-    .mf-sidebar-btn:active { transform: translateX(-50%) translateY(2px); }
-    .mf-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mf-sidebar-btn i { font-size: 15px; animation: mfNudgeLeft 1.5s ease-in-out infinite; }
+    .mf-sidebar-btn:active { transform: translateY(1px); }
+    @keyframes mfNudgeLeft {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(-3px); }
+    }
     .mf-link {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        padding: 7px 4px;
+        padding: 7px 2px;
         border-radius: 12px;
         color: #c7d2fe;
         text-decoration: none;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
+        white-space: nowrap;
         transition: background-color .15s ease, color .15s ease;
     }
     .mf-link i { font-size: 15px; }
