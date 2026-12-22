@@ -157,7 +157,7 @@
                             </button>
                             <form method="POST" action="{{ route('admin.carriers.toggle', $account) }}">
                                 @csrf
-                                <button type="submit" class="btn-mini secondary">
+                                <button type="submit" class="btn-mini {{ $account->is_active ? 'warn' : 'success' }}">
                                     <i class="fa-solid fa-power-off" aria-hidden="true"></i> {{ $account->is_active ? 'Desactivar' : 'Activar' }}
                                 </button>
                             </form>
@@ -230,15 +230,17 @@
         .btn-mini:hover { filter: brightness(1.06); box-shadow: 0 4px 12px rgba(79, 70, 229, .25); }
         .btn-mini:active { transform: translateY(1px); }
         .btn-mini:focus-visible, .btn-add-carrier:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, .35); }
-        .btn-mini.primary { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); }
-        .btn-mini.edit { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
-        .btn-mini.edit:hover { background: #ddd6fe; box-shadow: 0 4px 12px rgba(124, 58, 237, .18); }
-        .btn-mini.secondary { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
-        .btn-mini.secondary:hover { background: #eef2f7; box-shadow: 0 4px 12px rgba(51, 65, 85, .12); }
-        .btn-mini.ghost { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
-        .btn-mini.ghost:hover { background: #e2e8f0; box-shadow: none; }
-        .btn-mini.danger { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); }
-        .btn-mini.danger:hover { box-shadow: 0 4px 12px rgba(225, 29, 72, .3); }
+        .admin-page .btn-mini.primary { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important; color: #fff !important; border: none !important; }
+        .admin-page .btn-mini.edit { background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important; box-shadow: none !important; }
+        .admin-page .btn-mini.edit:hover { background: #dbeafe !important; box-shadow: 0 4px 12px rgba(37, 99, 235, .18) !important; }
+        .admin-page .btn-mini.warn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(217, 119, 6, .25) !important; }
+        .admin-page .btn-mini.warn:hover { box-shadow: 0 8px 20px rgba(217, 119, 6, .35) !important; }
+        .admin-page .btn-mini.success { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(5, 150, 105, .25) !important; }
+        .admin-page .btn-mini.success:hover { box-shadow: 0 8px 20px rgba(5, 150, 105, .35) !important; }
+        .admin-page .btn-mini.ghost { background: #f1f5f9 !important; color: #334155 !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+        .admin-page .btn-mini.ghost:hover { background: #e2e8f0 !important; box-shadow: none !important; }
+        .admin-page .btn-mini.danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; color: #fff !important; border: none !important; box-shadow: 0 4px 14px rgba(220, 38, 38, .25) !important; }
+        .admin-page .btn-mini.danger:hover { box-shadow: 0 8px 20px rgba(220, 38, 38, .35) !important; }
         .pad { padding: 16px; color: #64748b; }
         @media (max-width: 900px) { .carrier-form { grid-template-columns: 1fr; } .carrier-form-actions { flex-wrap: wrap; } }
     </style>

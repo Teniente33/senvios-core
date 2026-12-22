@@ -777,6 +777,34 @@
 </script>
 
 <script>
+(function () {
+    var nav = document.querySelector('.senvios-sidebar .sb-nav');
+    if (!nav) return;
+    var KEY = 'senvios-sidebar-scroll';
+
+    function save() {
+        try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {}
+    }
+
+    function restore() {
+        try {
+            var saved = sessionStorage.getItem(KEY);
+            if (saved !== null) nav.scrollTop = parseInt(saved, 10) || 0;
+        } catch (e) {}
+    }
+
+    restore();
+    window.addEventListener('load', restore);
+    window.addEventListener('pagehide', save);
+    nav.addEventListener('scroll', save, { passive: true });
+    nav.addEventListener('click', function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (link) save();
+    });
+})();
+</script>
+
+<script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.sb-group-toggle').forEach(function (btn) {
         btn.addEventListener('click', function () {
