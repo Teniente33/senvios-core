@@ -498,9 +498,16 @@
         .tc-zone { display: none; }
     }
 
+    @media (max-width: 600px) {
+        .top-clock > i { display: none; }
+        .top-clock { padding: 6px 8px; }
+        .credits-pill { padding: 6px 8px; gap: 5px; }
+        .credits-pill > i { display: none; }
+        .credits-amount { font-size: 12.5px; max-width: 98px; overflow: hidden; text-overflow: ellipsis; }
+    }
+
     @media (max-width: 480px) {
         .top-divider { display: none; }
-        .top-clock > i { display: none; }
         .user-panel { position: fixed; top: 72px; left: 12px; right: 12px; width: auto; max-width: none; transform-origin: top center; }
     }
 

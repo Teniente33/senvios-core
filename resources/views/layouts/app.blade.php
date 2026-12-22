@@ -111,14 +111,14 @@
         .app-main {
             flex: 1;
             min-width: 0;
+            width: 100%;
             margin-left: var(--sidebar-w);
             display: flex;
             flex-direction: column;
-            transition: margin-left .22s ease;
         }
 
         @media (min-width: 993px) {
-            body.sidebar-collapsed .app-main { margin-left: 0; }
+            body.sidebar-collapsed .app-main { margin-left: 0 !important; }
         }
 
         .app-content {
@@ -138,7 +138,7 @@
         }
 
         @media (max-width: 992px) {
-            .app-main { margin-left: 0; }
+            .app-main { margin-left: 0 !important; }
             .app-content { padding: 18px 16px 32px; }
             body.sidebar-open .sidebar-backdrop { display: block; }
         }
