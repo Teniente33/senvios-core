@@ -208,6 +208,10 @@
     </nav>
 
     <div class="sb-footer">
+        <button type="button" class="sb-pin" id="sidebarPinBtn" onclick="toggleSidebarDesktop()"
+                title="Ocultar menú (dejar iconos)" aria-label="Ocultar menú (dejar iconos)" aria-controls="senviosSidebar" aria-expanded="true">
+            <i aria-hidden="true" class="fa-solid fa-angles-left"></i>
+        </button>
         <form method="POST" action="{{ route('logout') }}" class="sb-logout-form" id="sbLogoutForm">
             @csrf
             <button type="submit" class="sb-logout" aria-label="Cerrar Sesión">
@@ -249,15 +253,64 @@
         border-radius: 24px;
         box-shadow: 0 20px 50px rgba(37, 99, 235, .30), inset 0 1px 0 rgba(255, 255, 255, .22);
         z-index: 60;
-        transition: transform .22s ease, box-shadow .22s ease;
+        transition: width .22s ease, transform .22s ease, box-shadow .22s ease;
         overflow: hidden;
     }
 
+    /* Escritorio: menú colapsado en riel de iconos */
     @media (min-width: 993px) {
         body.sidebar-collapsed .senvios-sidebar {
-            transform: translateX(-120%);
-            box-shadow: none;
+            width: 72px;
+            border-radius: 22px;
         }
+        body.sidebar-collapsed .sb-nav { scrollbar-width: none; }
+        body.sidebar-collapsed .sb-nav::-webkit-scrollbar { display: none; }
+        body.sidebar-collapsed .sb-brand { padding: 16px 0 8px; justify-content: center; gap: 0; }
+        body.sidebar-collapsed .sb-brand-link { flex: 0 0 auto; justify-content: center; gap: 0; }
+        body.sidebar-collapsed .sb-brand-text,
+        body.sidebar-collapsed .sb-user-info,
+        body.sidebar-collapsed .sb-role,
+        body.sidebar-collapsed .sb-group-title > span,
+        body.sidebar-collapsed .sb-group-toggle > span,
+        body.sidebar-collapsed .sb-group-sub,
+        body.sidebar-collapsed .sb-group-chevron,
+        body.sidebar-collapsed .sb-link > span,
+        body.sidebar-collapsed .sb-link::after,
+        body.sidebar-collapsed .sb-logout { display: none !important; }
+        body.sidebar-collapsed .sb-user { padding: 4px 0 10px; justify-content: center; gap: 0; }
+        body.sidebar-collapsed .sb-avatar { width: 38px; height: 38px; font-size: 14px; }
+        body.sidebar-collapsed .sb-nav { padding: 6px 8px 10px; }
+        body.sidebar-collapsed .sb-group-title,
+        body.sidebar-collapsed .sb-group-toggle { justify-content: center; padding: 8px 0; pointer-events: none; }
+        body.sidebar-collapsed .sb-group-body.is-collapsed { display: block; }
+        body.sidebar-collapsed .sb-panel { padding: 5px 4px; border-radius: 14px; align-items: center; }
+        body.sidebar-collapsed .sb-link { justify-content: center; gap: 0; padding: 11px 0; width: 100%; }
+        body.sidebar-collapsed .sb-link i { width: auto; font-size: 15px; }
+        body.sidebar-collapsed .sb-footer { align-items: center; padding: 4px 8px 10px; }
+    }
+
+    .sb-pin {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 38px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, .20);
+        background: rgba(255, 255, 255, .12);
+        color: #ffffff;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color .15s ease, width .22s ease;
+    }
+    .sb-pin:hover { background: rgba(255, 255, 255, .24); }
+    .sb-pin:focus-visible { outline: 3px solid rgba(196, 181, 253, .55); outline-offset: 2px; }
+    .sb-pin i { transition: transform .22s ease; }
+    body.sidebar-collapsed .sb-pin { width: 40px; padding: 0; }
+    body.sidebar-collapsed .sb-pin i { transform: rotate(180deg); }
+    @media (max-width: 992px) {
+        .sb-pin { display: none; }
     }
 
     .sb-brand {
@@ -855,6 +908,10 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.senvios-sidebar .sb-link, .senvios-sidebar .sb-group-title').forEach(function (el) {
+        var text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text && !el.getAttribute('title')) el.setAttribute('title', text);
+    });
     document.querySelectorAll('.sb-group-toggle').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var body = btn.nextElementSibling;

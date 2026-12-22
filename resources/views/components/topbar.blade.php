@@ -418,10 +418,6 @@
     .tqn-link.active { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); border-color: transparent; color: #fff; }
     .tqn-link.active i { color: #fff; }
 
-    @media (min-width: 993px) {
-        body.sidebar-collapsed .top-quick-nav { display: flex; }
-    }
-
     /* ── Footer móvil ─────────────────────────────────── */
     .mobile-footer {
         display: none;

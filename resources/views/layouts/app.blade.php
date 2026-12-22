@@ -62,7 +62,7 @@
             --text: #0f172a;
 
             --sidebar-w: 248px;
-            --sidebar-rail: 76px;
+            --sidebar-rail: 84px;
         }
 
         * { box-sizing: border-box; }
@@ -118,7 +118,7 @@
         }
 
         @media (min-width: 993px) {
-            body.sidebar-collapsed .app-main { margin-left: 0 !important; }
+            body.sidebar-collapsed .app-main { margin-left: var(--sidebar-rail) !important; }
         }
 
         .app-content {
@@ -417,7 +417,8 @@
 
 <script>
     try {
-        if (localStorage.getItem('senvios-sidebar-collapsed') === '1') {
+        // En escritorio el menú inicia como riel de iconos; solo se fija abierto si el usuario lo elige.
+        if (localStorage.getItem('senvios-sidebar-collapsed') !== '0') {
             document.body.classList.add('sidebar-collapsed');
         }
     } catch (e) {}
@@ -447,42 +448,36 @@
 
 <script>
 (function () {
-    var sidebar = document.getElementById('senviosSidebar');
-    var hideTimer = null;
-
     function isDesktop() { return window.innerWidth > 992; }
     function isCollapsed() { return document.body.classList.contains('sidebar-collapsed'); }
+
+    function updatePinButton() {
+        var btn = document.getElementById('sidebarPinBtn');
+        if (!btn) return;
+        var collapsed = isCollapsed();
+        var label = collapsed ? 'Fijar menú abierto' : 'Ocultar menú (dejar iconos)';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+    }
 
     function setCollapsed(collapsed) {
         document.body.classList.toggle('sidebar-collapsed', collapsed);
         try { localStorage.setItem('senvios-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        updatePinButton();
         if (window.updateSidebarToggle) window.updateSidebarToggle();
     }
 
-    function scheduleHide() {
-        if (!isDesktop() || isCollapsed()) return;
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(function () { setCollapsed(true); }, 1800);
-    }
-
-    if (sidebar) {
-        sidebar.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
-        sidebar.addEventListener('mouseleave', function () { scheduleHide(); });
-    }
-
-    document.addEventListener('mousemove', function (e) {
+    window.toggleSidebarDesktop = function () {
         if (!isDesktop()) return;
-        if (sidebar && sidebar.contains(e.target)) { clearTimeout(hideTimer); return; }
-        if (e.clientX <= 14 && isCollapsed()) {
-            clearTimeout(hideTimer);
-            setCollapsed(false);
-            return;
-        }
-        scheduleHide();
-    });
+        setCollapsed(!isCollapsed());
+    };
+
+    updatePinButton();
 
     window.addEventListener('resize', function () {
-        if (isCollapsed()) clearTimeout(hideTimer);
+        if (isDesktop()) document.body.classList.remove('sidebar-open');
+        updatePinButton();
     });
 })();
 </script>
