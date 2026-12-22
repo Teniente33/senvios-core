@@ -156,7 +156,13 @@
         .stat-tile small { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 700; }
         .stat-tile strong { font-family: "Sora", system-ui, sans-serif; font-size: 24px; font-weight: 800; color: var(--ink); line-height: 1.1; }
 
-        .charts-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .charts-toolbar {
+            display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            position: sticky; top: calc(68px + env(safe-area-inset-top, 0px)); z-index: 30;
+            background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, .07);
+        }
         .charts-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
         .charts-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
         .range-tabs { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 2px; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
@@ -190,6 +196,8 @@
             .stat-tile { padding: 14px; }
             .stat-tile strong { font-size: 19px; }
             .chart-wrap { height: 220px; }
+            .charts-toolbar { padding: 10px 12px; gap: 8px; }
+            .charts-sub { display: none; }
             .range-tabs { width: 100%; overflow-x: auto; }
             .range-tab { flex: 1 0 auto; justify-content: center; padding: 0 10px; }
         }
