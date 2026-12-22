@@ -84,14 +84,14 @@
         @else
             <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
                 @foreach ($addresses as $addr)
-                    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
-                        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
-                            <div style="min-width:0;flex:1;">
+                    <div class="acct-address">
+                        <div class="acct-address-head">
+                            <div class="acct-address-main">
                                 <strong style="font-size:15px;color:#0f172a;">{{ $addr->name ?: 'Dirección' }}</strong>
                                 <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
                                 <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
                                 <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}</div>
-                                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f3ff;border:1px solid #ddd6fe;">
+                                <div class="acct-contact-grid">
                                     <div style="min-width:0;">
                                         <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c3aed;">Nombre completo</span>
                                         <span style="display:block;font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">{{ $addr->name ?: '—' }}</span>
@@ -114,9 +114,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div style="display:flex;gap:8px;flex-shrink:0;">
+                            <div class="acct-address-actions">
                                 <button type="button" class="btn-light" onclick="toggleEditAddress({{ $addr->id }})">Editar</button>
-                                <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');">
+                                <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');" class="acct-delete-form">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-light" style="color:#dc2626;">Eliminar</button>
@@ -171,6 +171,36 @@
 </div>
 @include('partials.postal-lookup')
 @include('wallet.partials.styles')
+@push('styles')
+<style>
+    .acct-address { border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; background:#fff; }
+    .acct-address-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .acct-address-main { min-width:0; flex:1; }
+    .acct-address-actions { display:flex; gap:8px; flex-shrink:0; }
+    .acct-contact-grid {
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:6px 14px;
+        margin-top:10px;
+        padding:10px 12px;
+        border-radius:10px;
+        background:#f5f3ff;
+        border:1px solid #ddd6fe;
+    }
+    @media (max-width: 640px) {
+        .acct-address { padding:14px; }
+        .acct-address-head { flex-direction:column; gap:12px; }
+        .acct-address-main { width:100%; }
+        .acct-address-actions { width:100%; }
+        .acct-address-actions > button,
+        .acct-address-actions .acct-delete-form { flex:1 1 0; }
+        .acct-address-actions .btn-light { width:100%; }
+        .acct-contact-grid { grid-template-columns:1fr; gap:10px; padding:12px; }
+        .acct-contact-grid > div + div { border-top:1px solid #ede9fe; padding-top:8px; }
+        .acct-address .btn-primary, .acct-address .btn-light { min-height:42px; }
+    }
+</style>
+@endpush
 <script>
 function toggleAddressForm(show) {
     const form = document.getElementById('accountAddressForm');

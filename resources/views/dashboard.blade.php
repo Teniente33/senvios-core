@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', 'Inicio · Senvios')
-@section('topbar_title', 'Panel de control')
 
 @section('content')
 

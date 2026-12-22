@@ -9,8 +9,9 @@
     $rawTitle = trim($__env->yieldContent('topbar_title'));
     if ($rawTitle === '') {
         $pageTitle = trim($__env->yieldContent('title'));
-        $rawTitle = $pageTitle !== '' ? trim(explode('·', $pageTitle)[0]) : 'Panel de control';
+        $rawTitle = $pageTitle !== '' ? trim(explode('·', $pageTitle)[0]) : '';
     }
+    if ($rawTitle === 'Panel de control') $rawTitle = '';
 
     $quickLinks = [
         ['route' => 'dashboard', 'label' => 'Inicio', 'icon' => 'fa-house', 'active' => request()->routeIs('dashboard')],
@@ -24,11 +25,9 @@
 
     <div class="top-row">
         <div class="top-left">
-            <button type="button" class="top-menu-btn" id="mobileMenuBtn" aria-controls="senviosSidebar" aria-expanded="false"
-                    title="Menú" aria-label="Abrir menú" onclick="toggleSidebar()">
-                <i aria-hidden="true" class="fa-solid fa-bars"></i>
-            </button>
-            <span class="topbar-title">{{ $rawTitle }}</span>
+            @if ($rawTitle !== '')
+                <span class="topbar-title">{{ $rawTitle }}</span>
+            @endif
         </div>
 
         <div class="top-right">
@@ -161,24 +160,6 @@
         gap: 10px;
         min-width: 0;
     }
-
-    .top-menu-btn {
-        display: none;
-        width: 40px;
-        height: 40px;
-        border: none;
-        background: transparent;
-        color: #0f172a;
-        border-radius: 12px;
-        cursor: pointer;
-        font-size: 18px;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        transition: background-color .15s ease, color .15s ease;
-    }
-    .top-menu-btn:hover { background: #f1f5f9; color: #2563eb; }
-    @media (max-width: 992px) { .top-menu-btn { display: inline-flex; } }
 
     .topbar-title {
         font-family: "Sora", system-ui, sans-serif;
@@ -489,12 +470,12 @@
 
 <script>
     function updateSidebarToggle() {
-        var btn = document.getElementById('mobileMenuBtn');
+        var btn = document.getElementById('mobileSidebarBtn');
         if (!btn) return;
         var open = window.innerWidth <= 992 && document.body.classList.contains('sidebar-open');
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-        btn.setAttribute('title', open ? 'Cerrar menú' : 'Menú');
+        btn.setAttribute('title', open ? 'Cerrar menú' : 'Abrir menú');
     }
 
     function toggleSidebar() {
