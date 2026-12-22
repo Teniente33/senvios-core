@@ -44,6 +44,7 @@
                             <option value="{{ $key }}" @selected(! old('edit_id') && old('carrier') === $key)>{{ $carrier['label'] }}</option>
                         @endforeach
                     </select>
+                    <div class="carrier-logo-preview" id="carrierLogoPreview" hidden></div>
                 </div>
                 <div>
                     <label for="name">Código (nombre o alias para identificar)</label>
@@ -54,7 +55,7 @@
                     <input type="password" id="api_key" name="api_key" maxlength="2000" value="{{ old('api_key') }}" placeholder="API key de la cuenta" autocomplete="off" @if($errors->has('api_key')) aria-invalid="true" aria-describedby="api_key-error" @endif>
                 </div>
                 <div class="carrier-form-actions">
-                    <button type="submit" class="btn-mini">Guardar carrier</button>
+                    <button type="submit" class="btn-mini primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar carrier</button>
                     <button type="button" class="btn-mini ghost" onclick="toggleCarrierForm(false)">Cancelar</button>
                 </div>
                 <p class="auth-note" id="carrierAuthNote" hidden></p>
@@ -76,6 +77,7 @@
                             <option value="{{ $key }}" @selected(old('edit_id') && old('carrier') === $key)>{{ $carrier['label'] }}</option>
                         @endforeach
                     </select>
+                    <div class="carrier-logo-preview" id="editCarrierLogoPreview" hidden></div>
                 </div>
                 <div>
                     <label for="edit_name">Código (nombre o alias para identificar)</label>
@@ -86,7 +88,7 @@
                     <input type="password" id="edit_api_key" name="api_key" maxlength="2000" value="" placeholder="Dejar vacío para conservar la actual" autocomplete="off">
                 </div>
                 <div class="carrier-form-actions">
-                    <button type="submit" class="btn-mini">Guardar cambios</button>
+                    <button type="submit" class="btn-mini primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios</button>
                     <button type="button" class="btn-mini ghost" onclick="closeEditCarrier()">Cancelar</button>
                 </div>
                 <p class="auth-note" id="editCarrierAuthNote" hidden></p>
@@ -101,7 +103,14 @@
                 <div class="info-pills">
                     @foreach ($carriers as $key => $carrier)
                         @if (in_array($key, $securityVerification, true))
-                            <span class="info-pill">{{ $carrier['label'] }}</span>
+                            <span class="info-pill">
+                                @if (! empty($logoFiles[$key]))
+                                    <img src="{{ asset('images/carriers/'.$logoFiles[$key]) }}" alt="" loading="lazy">
+                                @else
+                                    <span class="pill-initials">{{ mb_strtoupper(mb_substr($carrier['label'], 0, 2)) }}</span>
+                                @endif
+                                {{ $carrier['label'] }}
+                            </span>
                         @endif
                     @endforeach
                 </div>
@@ -125,25 +134,40 @@
                 @forelse ($accounts as $account)
                     <tr>
                         <td><strong>{{ $account->name }}</strong></td>
-                        <td>{{ $account->carrierLabel() }}</td>
+                        <td>
+                            <div class="carrier-cell">
+                                @if ($account->logoUrl())
+                                    <span class="carrier-logo"><img src="{{ $account->logoUrl() }}" alt="{{ $account->carrierLabel() }}" loading="lazy"></span>
+                                @else
+                                    <span class="carrier-logo carrier-logo-text">{{ mb_strtoupper(mb_substr($account->carrierLabel(), 0, 2)) }}</span>
+                                @endif
+                                <span>{{ $account->carrierLabel() }}</span>
+                            </div>
+                        </td>
                         <td class="mono">{{ $account->apiKeyHint() }}</td>
                         <td><span class="pill {{ $account->is_active ? 'paid' : 'cancelled' }}">{{ $account->is_active ? 'Activa' : 'Inactiva' }}</span></td>
                         <td>{{ $account->created_at?->format('d/m/Y H:i') }}</td>
                         <td class="actions">
-                            <button type="button" class="btn-mini ghost"
+                            <button type="button" class="btn-mini edit"
                                     data-id="{{ $account->id }}"
                                     data-name="{{ $account->name }}"
                                     data-carrier="{{ $account->carrier }}"
-                                    onclick="openEditCarrier(this)">Editar</button>
+                                    onclick="openEditCarrier(this)">
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i> Editar
+                            </button>
                             <form method="POST" action="{{ route('admin.carriers.toggle', $account) }}">
                                 @csrf
-                                <button type="submit" class="btn-mini">{{ $account->is_active ? 'Desactivar' : 'Activar' }}</button>
+                                <button type="submit" class="btn-mini secondary">
+                                    <i class="fa-solid fa-power-off" aria-hidden="true"></i> {{ $account->is_active ? 'Desactivar' : 'Activar' }}
+                                </button>
                             </form>
                             <form method="POST" action="{{ route('admin.carriers.destroy', $account) }}"
                                   onsubmit="return confirm('¿Eliminar la cuenta {{ $account->name }}?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn-mini danger">Eliminar</button>
+                                <button type="submit" class="btn-mini danger">
+                                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
+                                </button>
                             </form>
                         </td>
                     </tr>
@@ -169,31 +193,52 @@
         .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 22px; margin-bottom: 18px; }
         .card .section-title { margin-top: 0; }
         .muted { color: #64748b; font-size: 14px; }
-        .btn-add-carrier { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #fff; border: none; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; font-size: 14px; box-shadow: 0 8px 18px rgba(124, 58, 237, .25); }
-        .btn-add-carrier:hover { filter: brightness(1.05); }
+        .btn-add-carrier { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%); color: #fff; border: none; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; font-size: 14px; box-shadow: 0 8px 18px rgba(79, 70, 229, .28); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+        .btn-add-carrier:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79, 70, 229, .35); }
+        .btn-add-carrier:active { transform: translateY(0); }
         .carrier-form { display: grid; grid-template-columns: 1.2fr 1.4fr 1.6fr auto; gap: 14px; align-items: end; margin-top: 12px; }
         .carrier-form-actions { display: flex; gap: 8px; align-items: center; }
         .auth-note { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border-radius: 12px; background: #f5f3ff; border: 1px solid #ede9fe; color: #4c1d95; font-size: 13px; line-height: 1.5; }
         label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 13px; color: #334155; }
         input, select { width: 100%; height: 46px; border-radius: 12px; border: 1px solid #e2e8f0; padding: 0 14px; background: #fff; font: inherit; }
+        input:focus, select:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+        .carrier-logo-preview { margin-top: 8px; display: flex; align-items: center; min-height: 34px; }
+        .carrier-logo-preview[hidden] { display: none; }
+        .carrier-logo-preview img { max-height: 30px; max-width: 110px; object-fit: contain; }
         .info-card { display: flex; gap: 14px; align-items: flex-start; background: #faf9ff; border-color: #ede9fe; }
         .info-icon { width: 42px; height: 42px; border-radius: 12px; background: #ede9fe; color: #6d28d9; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
         .info-card h3 { margin: 0 0 4px; font-size: 15px; color: #1e1b4b; }
         .info-card p { margin: 0 0 10px; font-size: 13px; color: #64748b; }
         .info-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-        .info-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 12px; font-weight: 700; }
+        .info-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 12px; font-weight: 700; }
+        .info-pill img { height: 20px; max-width: 56px; object-fit: contain; background: #fff; border-radius: 999px; padding: 2px 5px; }
+        .pill-initials { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: #6d28d9; color: #fff; font-size: 10px; font-weight: 800; }
+        .carrier-cell { display: flex; align-items: center; gap: 10px; }
+        .carrier-logo { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 34px; padding: 4px 6px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0; }
+        .carrier-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .carrier-logo.carrier-logo-text { width: 34px; background: #4f46e5; border-color: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .5px; }
         .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 10px; overflow-x: auto; }
         .wallet-table { width: 100%; border-collapse: collapse; }
         .wallet-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 12px; }
         .wallet-table td { padding: 12px; border-top: 1px solid #eef2ff; font-size: 14px; vertical-align: middle; }
-        .actions { display: flex; gap: 8px; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .mono { font-family: ui-monospace, monospace; }
         .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f5f3ff; color: #6d28d9; }
         .pill.paid { background: #ecfdf5; color: #059669; }
         .pill.cancelled { background: #fff1f2; color: #9f1239; }
-        .btn-mini { background: #1e1b4b; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; white-space: nowrap; }
-        .btn-mini.ghost { background: #f1f5f9; color: #334155; }
-        .btn-mini.danger { background: #9f1239; }
+        .btn-mini { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%); color: #fff; border: 1px solid transparent; border-radius: 9px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; white-space: nowrap; transition: background .12s ease, box-shadow .12s ease, transform .12s ease; }
+        .btn-mini:hover { filter: brightness(1.06); box-shadow: 0 4px 12px rgba(79, 70, 229, .25); }
+        .btn-mini:active { transform: translateY(1px); }
+        .btn-mini:focus-visible, .btn-add-carrier:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(139, 92, 246, .35); }
+        .btn-mini.primary { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); }
+        .btn-mini.edit { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+        .btn-mini.edit:hover { background: #ddd6fe; box-shadow: 0 4px 12px rgba(124, 58, 237, .18); }
+        .btn-mini.secondary { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+        .btn-mini.secondary:hover { background: #eef2f7; box-shadow: 0 4px 12px rgba(51, 65, 85, .12); }
+        .btn-mini.ghost { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+        .btn-mini.ghost:hover { background: #e2e8f0; box-shadow: none; }
+        .btn-mini.danger { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); }
+        .btn-mini.danger:hover { box-shadow: 0 4px 12px rgba(225, 29, 72, .3); }
         .pad { padding: 16px; color: #64748b; }
         @media (max-width: 900px) { .carrier-form { grid-template-columns: 1fr; } .carrier-form-actions { flex-wrap: wrap; } }
     </style>
@@ -204,6 +249,26 @@
         var CARRIER_AUTH_NOTES = @json($authNotes);
         var CARRIER_DEFAULT_NOTE = 'Consulta con tu ejecutivo los datos de acceso de esta paquetería.';
         var CARRIER_BASE_URL = @json(url('admin/carriers'));
+        var CARRIER_LOGO_BASE = @json(asset('images/carriers'));
+        var CARRIER_LOGO_FILES = @json($logoFiles);
+
+        function renderCarrierLogoPreview(el, carrier) {
+            if (!el) return;
+            el.innerHTML = '';
+            if (!carrier) { el.hidden = true; return; }
+            var file = CARRIER_LOGO_FILES[carrier];
+            if (file) {
+                var img = document.createElement('img');
+                img.src = CARRIER_LOGO_BASE + '/' + file;
+                img.alt = carrier;
+                img.onerror = function () { el.hidden = true; };
+                el.appendChild(img);
+            } else {
+                el.hidden = true;
+                return;
+            }
+            el.hidden = false;
+        }
 
         function toggleCarrierForm(show) {
             var card = document.getElementById('carrierFormCard');
@@ -223,6 +288,7 @@
             var text = CARRIER_AUTH_NOTES[sel.value] || (sel.value ? CARRIER_DEFAULT_NOTE : '');
             note.hidden = !text;
             note.textContent = text;
+            renderCarrierLogoPreview(document.getElementById('carrierLogoPreview'), sel.value);
         }
 
         function updateEditAuthNote() {
@@ -232,6 +298,7 @@
             var text = CARRIER_AUTH_NOTES[sel.value] || (sel.value ? CARRIER_DEFAULT_NOTE : '');
             note.hidden = !text;
             note.textContent = text;
+            renderCarrierLogoPreview(document.getElementById('editCarrierLogoPreview'), sel.value);
         }
 
         function openEditCarrier(btn) {

@@ -59,6 +59,44 @@ class CarrierAccount extends Model
         'carssa' => 'Carssa: credenciales de la cuenta. Requiere verificación de seguridad (celular + INE o pasaporte).',
     ];
 
+    /** Archivo de logo por paquetería (en public/images/carriers). */
+    public const LOGO_FILES = [
+        'senvios' => 'senvios.svg',
+        'dhl' => 'dhl.svg',
+        'fedex' => 'fedex.svg',
+        'ups' => 'ups.svg',
+        'estafeta' => 'estafeta.svg',
+        'paquete_express' => 'paquetexpress.png',
+        '99minutos' => '99minutos.svg',
+        'sandex' => 'sandex.svg',
+        'punto_post' => 'puntopost.webp',
+        'tres_guerras' => 'tresguerras.png',
+        'lalamove' => 'lalamove.png',
+        'pullman' => 'pullman.png',
+        'afimex' => 'afimex.webp',
+        'coordi' => 'coordi.webp',
+        'estrella_blanca' => 'estrella-blanca.svg',
+        'yaslan' => 'yaslan.svg',
+        'ampm' => 'ampm.svg',
+    ];
+
+    public static function logoFileFor(string $carrier): ?string
+    {
+        return self::LOGO_FILES[$carrier] ?? null;
+    }
+
+    public static function logoUrlFor(string $carrier): ?string
+    {
+        $file = self::logoFileFor($carrier);
+
+        return $file ? asset('images/carriers/'.$file) : null;
+    }
+
+    public function logoUrl(): ?string
+    {
+        return self::logoUrlFor($this->carrier);
+    }
+
     public function requiresSecurityVerification(): bool
     {
         return in_array($this->carrier, self::SECURITY_VERIFICATION, true);

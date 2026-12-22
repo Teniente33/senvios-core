@@ -17,6 +17,7 @@ class AdminCarrierController extends Controller
             'carriers' => CarrierAccount::CARRIERS,
             'securityVerification' => CarrierAccount::SECURITY_VERIFICATION,
             'authNotes' => CarrierAccount::AUTH_NOTES,
+            'logoFiles' => CarrierAccount::LOGO_FILES,
         ]);
     }
 
