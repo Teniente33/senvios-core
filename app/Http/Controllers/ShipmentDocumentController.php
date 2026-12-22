@@ -28,6 +28,7 @@ class ShipmentDocumentController extends Controller
     {
         $user = $request->user();
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+        abort_unless($shipment->requiresCartaPorte(), 404);
 
         $pdf = Pdf::loadView('shipments.documents.carta-porte', [
             'shipment' => $shipment,

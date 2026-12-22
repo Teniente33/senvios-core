@@ -303,7 +303,7 @@ class ShipmentController extends Controller
 
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
 
-        $shipment->load('events');
+        $shipment->load('events', 'quote');
 
         return view('shipments.show', compact('shipment'));
     }

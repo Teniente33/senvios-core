@@ -84,6 +84,46 @@ class Shipment extends Model
         return $this->belongsTo(Quote::class);
     }
 
+    /**
+     * Indica si el envío requiere carta porte:
+     * transporte terrestre con Senvios o Pullman.
+     */
+    public function requiresCartaPorte(): bool
+    {
+        $service = (string) ($this->service_name ?? '');
+        $lower = mb_strtolower($service);
+
+        $carrierOk = str_contains($lower, 'senvios') || str_contains($lower, 'pullman');
+        if (! $carrierOk) {
+            return false;
+        }
+
+        $mode = null;
+        if ($this->quote) {
+            $carrier = null;
+            $serviceName = null;
+            if (preg_match('/^(.*?)\s*-\s*(.*)$/', $service, $matches)) {
+                $carrier = trim($matches[1]);
+                $serviceName = trim($matches[2]);
+            }
+
+            foreach (($this->quote->carrier_response ?? []) as $option) {
+                if ($carrier !== null && $serviceName !== null
+                    && ($option['carrier'] ?? null) === $carrier
+                    && ($option['service'] ?? null) === $serviceName) {
+                    $mode = $option['mode'] ?? null;
+                    break;
+                }
+            }
+        }
+
+        if ($mode === null) {
+            $mode = str_contains($lower, 'terrestre') ? 'Terrestre' : null;
+        }
+
+        return strcasecmp((string) $mode, 'Terrestre') === 0;
+    }
+
     public function incidents(): HasMany
     {
         return $this->hasMany(Incident::class);

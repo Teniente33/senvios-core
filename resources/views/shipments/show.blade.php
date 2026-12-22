@@ -182,9 +182,11 @@
                         <a href="{{ route('shipments.commercial-invoice', $shipment) }}" class="btn-secondary" target="_blank">
                             <i class="fa-solid fa-file-invoice"></i> Factura comercial (PDF)
                         </a>
-                        <a href="{{ route('shipments.carta-porte', $shipment) }}" class="btn-secondary" target="_blank">
-                            <i class="fa-solid fa-truck"></i> Carta porte (PDF)
-                        </a>
+                        @if ($shipment->requiresCartaPorte())
+                            <a href="{{ route('shipments.carta-porte', $shipment) }}" class="btn-secondary" target="_blank">
+                                <i class="fa-solid fa-truck"></i> Carta porte (PDF)
+                            </a>
+                        @endif
                     </div>
                 </div>
 
