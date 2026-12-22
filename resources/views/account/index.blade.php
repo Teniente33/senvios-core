@@ -62,9 +62,23 @@
     <div class="card" id="mis-direcciones" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <h2 class="section-title" style="margin:0;"><i class="fa-solid fa-location-dot" style="color:#7c3aed;margin-right:8px;"></i>Mis direcciones</h2>
-            <a href="{{ route('shipments.create') }}" class="btn-light">Agregar dirección</a>
+            <button type="button" class="btn-light" onclick="toggleAddressForm()">Agregar dirección</button>
         </div>
-        <p class="muted" style="margin:6px 0 0;">Aquí se guardan las direcciones que creas al hacer un envío.</p>
+        <p class="muted" style="margin:6px 0 0;">Guarda tus direcciones con nombre de cliente, empresa, RFC, correo y teléfono. Cualquier dirección se puede usar como origen (remitente) o destino (destinatario).</p>
+
+        <form id="accountAddressForm" method="POST" action="{{ route('account.addresses.store') }}" style="display:none;margin-top:14px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+            @csrf
+            <label for="acct_type">Tipo</label>
+            <select name="type" id="acct_type">
+                <option value="sender" @selected(old('type') === 'sender')>Remitente</option>
+                <option value="receiver" @selected(old('type', 'receiver') === 'receiver')>Destinatario</option>
+            </select>
+            @include('partials.address-form-fields', ['prefix' => 'acct'])
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button type="submit" class="btn-primary">Guardar dirección</button>
+                <button type="button" class="btn-light" onclick="toggleAddressForm(false)">Cancelar</button>
+            </div>
+        </form>
         @if ($addresses->isEmpty())
             <p class="muted" style="margin:12px 0 0;">Aún no tienes direcciones guardadas.</p>
         @else
@@ -76,6 +90,7 @@
                             <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;background:#eef2ff;color:#4338ca;">{{ $addr->type === 'sender' ? 'Remitente' : 'Destinatario' }}</span>
                             <div style="font-size:13px;color:#475569;margin-top:3px;">{{ $addr->address }} {{ $addr->interior ? 'Int. '.$addr->interior : '' }}</div>
                             <div style="font-size:12.5px;color:#64748b;">{{ collect([$addr->colony, $addr->city, $addr->state, $addr->postal_code])->filter()->implode(', ') }}@if ($addr->phone) · {{ $addr->phone }}@endif</div>
+                            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">{{ collect([$addr->company, $addr->rfc ? 'RFC '.$addr->rfc : null, $addr->email])->filter()->implode(' · ') }}</div>
                         </div>
                         <form method="POST" action="{{ route('account.addresses.destroy', $addr) }}" onsubmit="return confirm('¿Eliminar esta dirección?');">
                             @csrf
@@ -113,5 +128,24 @@
         </form>
     </div>
 </div>
+@include('partials.postal-lookup')
 @include('wallet.partials.styles')
+<script>
+function toggleAddressForm(show) {
+    const form = document.getElementById('accountAddressForm');
+    if (!form) return;
+    const visible = typeof show === 'boolean' ? show : form.style.display === 'none';
+    form.style.display = visible ? 'block' : 'none';
+    if (visible) {
+        const first = document.getElementById('acct_name');
+        if (first) first.focus();
+    }
+}
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.initSenviosPostalLookup) {
+        window.initSenviosPostalLookup('acct', '{{ route('api.postal-code', [], false) }}');
+    }
+    @if ($errors->any()) toggleAddressForm(true); @endif
+});
+</script>
 @endsection

@@ -466,17 +466,7 @@
             <div class="addr-modal-list" id="addressModalList"></div>
             <form id="addressNewForm" class="addr-new-form" hidden>
                 <input type="hidden" name="type" id="addressNewType" value="sender">
-                <div class="addr-form-grid">
-                    <div class="full"><label for="an_name">Nombre o alias*</label><input type="text" name="name" id="an_name" required></div>
-                    <div class="full"><label for="an_address">Calle y número*</label><input type="text" name="address" id="an_address" required></div>
-                    <div><label for="an_interior">Número interior</label><input type="text" name="interior" id="an_interior"></div>
-                    <div><label for="an_phone">Teléfono</label><input type="text" name="phone" id="an_phone"></div>
-                    <div><label for="an_postal_code">Código postal*</label><input type="text" name="postal_code" id="an_postal_code" maxlength="10" inputmode="numeric" required></div>
-                    <div><label for="an_colony">Colonia*</label><input type="text" name="colony" id="an_colony" required></div>
-                    <div><label for="an_city">Ciudad*</label><input type="text" name="city" id="an_city" required></div>
-                    <div><label for="an_state">Estado*</label><input type="text" name="state" id="an_state" required></div>
-                    <div class="full"><label for="an_references">Referencias</label><input type="text" name="references" id="an_references"></div>
-                </div>
+                @include('partials.address-form-fields', ['prefix' => 'an'])
                 <div class="addr-form-error" id="addressNewError" hidden></div>
                 <div class="addr-form-actions">
                     <button type="button" class="addr-cancel" onclick="cancelNewAddress()">Cancelar</button>
@@ -839,6 +829,7 @@ function newAddressFromModal() {
     form.reset();
     const err = document.getElementById('addressNewError');
     if (err) { err.hidden = true; err.textContent = ''; }
+    resetCpUi('an');
     if (list) list.hidden = true;
     if (foot) foot.hidden = true;
     form.hidden = false;
@@ -1506,6 +1497,7 @@ document.addEventListener('DOMContentLoaded', function () {
     applyShipmentType();
     initPostalLookup('sender');
     initPostalLookup('receiver');
+    initPostalLookup('an');
     initHsSearch();
     initSatSearch();
 
@@ -1543,8 +1535,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                     throw new Error(message);
                 }
-                SAVED_ADDRESSES[prefix] = SAVED_ADDRESSES[prefix] || [];
-                SAVED_ADDRESSES[prefix].unshift(payload.address);
+                ['sender', 'receiver'].forEach(function (key) {
+                    SAVED_ADDRESSES[key] = SAVED_ADDRESSES[key] || [];
+                    SAVED_ADDRESSES[key].unshift(payload.address);
+                });
                 newAddressForm.hidden = true;
                 newAddressForm.reset();
                 closeAddressModal();

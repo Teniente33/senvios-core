@@ -152,8 +152,9 @@ class ShipmentController extends Controller
         $addresses = UserAddress::where('user_id', $user->id)->latest()->get();
         $packages = UserPackage::where('user_id', $user->id)->latest()->get();
 
-        $senderAddresses = $addresses->where('type', 'sender')->values();
-        $receiverAddresses = $addresses->where('type', 'receiver')->values();
+        // Cualquier dirección guardada se puede usar como origen o destino.
+        $senderAddresses = $addresses->sortBy(fn ($a) => $a->type === 'sender' ? 0 : 1)->values();
+        $receiverAddresses = $addresses->sortBy(fn ($a) => $a->type === 'receiver' ? 0 : 1)->values();
 
         $quoteNumber = (string) old('quote_number', $request->query('quote', ''));
         $quote = $quoteNumber !== ''
