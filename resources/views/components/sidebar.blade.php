@@ -19,16 +19,16 @@
         </button>
     </div>
 
-    <nav class="sb-nav">
-
-        <div class="sb-user">
-            <div class="sb-avatar">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</div>
-            <div class="sb-user-info">
-                <strong>{{ $user->name ?? 'Admin' }}</strong>
-                <small>{{ $user->email ?? 'admin@senvios.com' }}</small>
-            </div>
-            <span class="sb-role">{{ $roleLabel }}</span>
+    <div class="sb-user">
+        <div class="sb-avatar">{{ strtoupper(substr($user->name ?? 'A', 0, 1)) }}</div>
+        <div class="sb-user-info">
+            <strong>{{ $user->name ?? 'Admin' }}</strong>
+            <small>{{ $user->email ?? 'admin@senvios.com' }}</small>
         </div>
+        <span class="sb-role">{{ $roleLabel }}</span>
+    </div>
+
+    <nav class="sb-nav">
 
         <div class="sb-panel sb-panel-single">
             <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -373,9 +373,13 @@
         display: flex;
         align-items: center;
         gap: 11px;
-        padding: 4px 8px 14px;
+        padding: 6px 16px 12px;
         border-top: none;
         min-height: 0;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+        background: transparent;
     }
 
     .sb-avatar {
