@@ -158,9 +158,10 @@
 
         .charts-toolbar {
             display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-            position: sticky; top: calc(68px + env(safe-area-inset-top, 0px)); z-index: 30;
-            background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
-            border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
+            position: sticky; top: var(--stats-sticky-top, 68px); z-index: 30;
+            width: 100%; max-width: 100%; min-width: 0;
+            background: #fff; backdrop-filter: blur(10px);
+            border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
             box-shadow: 0 6px 16px rgba(15, 23, 42, .07);
         }
         .charts-title { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; }
@@ -196,9 +197,10 @@
             .stat-tile { padding: 14px; }
             .stat-tile strong { font-size: 19px; }
             .chart-wrap { height: 220px; }
-            .charts-toolbar { padding: 10px 12px; gap: 8px; }
+            .charts-toolbar { padding: 12px; gap: 10px; }
             .charts-sub { display: none; }
-            .range-tabs { width: 100%; overflow-x: auto; }
+            .charts-toolbar > div { min-width: 0; max-width: 100%; }
+            .range-tabs { width: 100%; max-width: 100%; overflow-x: auto; }
             .range-tab { flex: 1 0 auto; justify-content: center; padding: 0 10px; }
         }
     </style>
@@ -209,6 +211,22 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const data = @json($charts);
+
+            // La barra fija se coloca justo debajo de la barra superior, sin taparse.
+            (function () {
+                const toolbar = document.querySelector('.charts-toolbar');
+                const topbar = document.querySelector('.topbar-senvios');
+                if (!toolbar || !topbar) return;
+                function syncStickyTop() {
+                    const h = Math.ceil(topbar.getBoundingClientRect().height);
+                    document.documentElement.style.setProperty('--stats-sticky-top', h + 'px');
+                }
+                syncStickyTop();
+                window.addEventListener('resize', syncStickyTop);
+                if (window.ResizeObserver) new ResizeObserver(syncStickyTop).observe(topbar);
+                else window.addEventListener('scroll', syncStickyTop, { passive: true });
+            })();
+
             if (typeof Chart === 'undefined') return;
 
             Chart.defaults.font.family = "Inter, system-ui, sans-serif";
