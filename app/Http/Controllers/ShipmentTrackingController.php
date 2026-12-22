@@ -10,21 +10,7 @@ class ShipmentTrackingController extends Controller
 {
     public function index()
     {
-        $user = request()->user();
-        $shipments = Shipment::query();
-        if ($user && ! $user->hasRole('super_admin')) {
-            $shipments->where('user_id', $user->id);
-        }
-        $mapShipments = $shipments->latest()->limit(30)->get()->map(fn ($s) => [
-            'tracking_number' => $s->tracking_number,
-            'status' => $s->status,
-            'status_label' => \App\Support\LogisticsStatus::label($s->status),
-            'sender_state' => $s->sender_state,
-            'receiver_state' => $s->receiver_state,
-            'service_name' => $s->service_name,
-        ])->values();
-
-        return view('tracking.index', compact('mapShipments'));
+        return view('tracking.index');
     }
 
     public function search(Request $request)
