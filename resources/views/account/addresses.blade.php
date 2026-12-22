@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('content')
-<div class="wallet-page" style="max-width:820px;margin:0 auto;">
+<div class="wallet-page acct-page" style="max-width:880px;margin:0 auto;">
     <div class="page-head">
         <div>
             <h1 class="ph-title">Cuenta</h1>
@@ -13,13 +13,15 @@
     @if (session('status')) <div class="flash-ok">{{ session('status') }}</div> @endif
     @if ($errors->any()) <div class="alert-error"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div> @endif
 
-    <!-- Mis direcciones -->
     <div class="card" id="mis-direcciones">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <h2 class="section-title" style="margin:0;"><i class="fa-solid fa-location-dot" style="color:#7c3aed;margin-right:8px;"></i>Mis direcciones</h2>
-            <button type="button" class="btn-light" onclick="toggleAddressForm()">Agregar dirección</button>
+        <div class="acct-head">
+            <span class="acct-head-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+            <div style="flex:1;min-width:0;">
+                <h2>Mis direcciones</h2>
+                <p>Guarda tus direcciones con nombre de cliente, empresa, RFC, correo y teléfono. Cualquier dirección se puede usar como origen (remitente) o destino (destinatario).</p>
+            </div>
+            <button type="button" class="btn-light" style="flex-shrink:0;" onclick="toggleAddressForm()">Agregar dirección</button>
         </div>
-        <p class="muted" style="margin:6px 0 0;">Guarda tus direcciones con nombre de cliente, empresa, RFC, correo y teléfono. Cualquier dirección se puede usar como origen (remitente) o destino (destinatario).</p>
 
         <form id="accountAddressForm" method="POST" action="{{ route('account.addresses.store') }}" style="display:none;margin-top:14px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
             @csrf
@@ -101,9 +103,10 @@
 </div>
 @include('partials.postal-lookup')
 @include('wallet.partials.styles')
+@include('account._styles')
 @push('styles')
 <style>
-    .acct-address-list { display:flex; flex-direction:column; margin-top:12px; border-top:1px solid #e2e8f0; }
+    .acct-address-list { display:flex; flex-direction:column; margin-top:4px; }
     .acct-address { border:0; border-radius:0; padding:14px 0; background:transparent; border-bottom:1px solid #e2e8f0; }
     .acct-address:last-child { border-bottom:0; padding-bottom:2px; }
     .acct-address-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
