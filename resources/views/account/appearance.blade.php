@@ -34,23 +34,13 @@
             @php $selected = old('skin', $user->skin ?? 'inherit'); @endphp
 
             <div class="skin-options">
-                @if ($company !== '')
-                    <label class="skin-option {{ $selected === 'inherit' ? 'selected' : '' }}">
-                        <input type="radio" name="skin" value="inherit" @checked($selected === 'inherit')>
-                        <span class="skin-option-body">
-                            <strong>Heredar de mi organización ({{ $company }})</strong>
-                            <small>Usa la apariencia definida por el administrador para tu organización ({{ $organizationSkin ? ($skins[$organizationSkin] ?? $organizationSkin) : 'sin definir; se usa Senvios Classic' }}).</small>
-                        </span>
-                    </label>
-                @else
-                    <label class="skin-option {{ $selected === 'inherit' ? 'selected' : '' }}">
-                        <input type="radio" name="skin" value="inherit" @checked($selected === 'inherit')>
-                        <span class="skin-option-body">
-                            <strong>Predeterminada</strong>
-                            <small>Tu cuenta no tiene una empresa asignada. Se usa Senvios Classic.</small>
-                        </span>
-                    </label>
-                @endif
+                <label class="skin-option {{ $selected === 'inherit' ? 'selected' : '' }}">
+                <input type="radio" name="skin" value="inherit" @checked($selected === 'inherit')>
+                <span class="skin-option-body">
+                    <strong>Predeterminada</strong>
+                    <small>Se usa Senvios Classic.</small>
+                </span>
+            </label>
 
                 <label class="skin-option {{ $selected === 'classic' ? 'selected' : '' }}">
                     <input type="radio" name="skin" value="classic" @checked($selected === 'classic')>

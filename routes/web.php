@@ -198,8 +198,6 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
     Route::get('/admin/apariencia', [AdminAppearanceController::class, 'index'])
         ->name('admin.appearance.index');
-    Route::post('/admin/apariencia', [AdminAppearanceController::class, 'update'])
-        ->name('admin.appearance.update');
     Route::post('/admin/apariencia/usuario', [AdminAppearanceController::class, 'updateUser'])
         ->name('admin.appearance.user.update');
 
