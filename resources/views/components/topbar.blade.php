@@ -483,7 +483,7 @@
     @media (max-width: 768px) {
         .topbar-senvios { padding-left: 12px; padding-right: 12px; }
         .top-left, .top-right { gap: 6px; }
-        .topbar-title { font-size: 18px; }
+        .topbar-title { font-size: 18px; display: none; }
         .top-divider { height: 26px; }
         .top-square-btn { width: 38px; height: 38px; }
         .credits-pill { padding: 6px 10px; gap: 6px; }
