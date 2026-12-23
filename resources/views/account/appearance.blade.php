@@ -67,6 +67,14 @@
                         <small>Diseño corporativo y minimalista: blanco, azul marino y turquesa, tipografía Inter, tablas compactas e iconos Lucide.</small>
                     </span>
                 </label>
+
+                <label class="skin-option {{ $selected === 'corporativo' ? 'selected' : '' }}">
+                    <input type="radio" name="skin" value="corporativo" @checked($selected === 'corporativo')>
+                    <span class="skin-option-body">
+                        <strong>{{ $skins['corporativo'] }}</strong>
+                        <small>Diseño corporativo oscuro: azul marino profundo, acentos turquesa, tipografía Inter, tarjetas con borde y animaciones discretas.</small>
+                    </span>
+                </label>
             </div>
 
             <p class="acct-note">

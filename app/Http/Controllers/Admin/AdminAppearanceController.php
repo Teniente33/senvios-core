@@ -27,7 +27,7 @@ class AdminAppearanceController extends Controller
 
         $data = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'skin' => ['required', 'in:inherit,classic,business'],
+            'skin' => ['required', 'in:inherit,classic,business,corporativo'],
         ]);
 
         $user = User::findOrFail($data['user_id']);
@@ -42,7 +42,7 @@ class AdminAppearanceController extends Controller
 
         $data = $request->validate([
             'organization' => ['required', 'string', 'max:255'],
-            'skin' => ['required', 'in:classic,business'],
+            'skin' => ['required', 'in:classic,business,corporativo'],
         ]);
 
         $organization = trim($data['organization']);

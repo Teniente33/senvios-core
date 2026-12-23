@@ -20,6 +20,8 @@ class SkinService
 
     public const BUSINESS = 'business';
 
+    public const CORPORATIVO = 'corporativo';
+
     public function enabled(): bool
     {
         return (bool) config('senvios.features.business_skin', false);
@@ -31,6 +33,7 @@ class SkinService
         return [
             self::CLASSIC => 'Senvios Classic',
             self::BUSINESS => 'Senvios Business',
+            self::CORPORATIVO => 'Senvios Corporativo',
         ];
     }
 
@@ -40,7 +43,7 @@ class SkinService
             return self::CLASSIC;
         }
 
-        if (in_array($user->skin, [self::CLASSIC, self::BUSINESS], true)) {
+        if (in_array($user->skin, [self::CLASSIC, self::BUSINESS, self::CORPORATIVO], true)) {
             return $user->skin;
         }
 
@@ -50,7 +53,7 @@ class SkinService
                 ->where('organization', $organization)
                 ->value('skin');
 
-            if (in_array($organizationSkin, [self::CLASSIC, self::BUSINESS], true)) {
+            if (in_array($organizationSkin, [self::CLASSIC, self::BUSINESS, self::CORPORATIVO], true)) {
                 return $organizationSkin;
             }
         }
@@ -64,7 +67,7 @@ class SkinService
      */
     public function setUserPreference(User $user, ?string $preference): void
     {
-        $skin = in_array($preference, [self::CLASSIC, self::BUSINESS], true) ? $preference : null;
+        $skin = in_array($preference, [self::CLASSIC, self::BUSINESS, self::CORPORATIVO], true) ? $preference : null;
 
         $user->forceFill(['skin' => $skin])->save();
     }
@@ -80,7 +83,7 @@ class SkinService
     {
         return OrganizationSkin::updateOrCreate(
             ['organization' => $organization],
-            ['skin' => in_array($skin, [self::CLASSIC, self::BUSINESS], true) ? $skin : self::CLASSIC]
+            ['skin' => in_array($skin, [self::CLASSIC, self::BUSINESS, self::CORPORATIVO], true) ? $skin : self::CLASSIC]
         );
     }
 
