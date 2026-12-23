@@ -163,12 +163,6 @@
                     <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
-                @if ($businessSkinEnabled)
-                <a href="{{ route('admin.appearance.index') }}" class="sb-link {{ request()->routeIs('admin.appearance.*') ? 'active' : '' }}">
-                    <i aria-hidden="true" class="fa-solid fa-palette"></i>
-                    <span>Apariencia por organización</span>
-                </a>
-                @endif
                 </div>
             @endif
             </div>

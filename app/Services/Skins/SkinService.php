@@ -5,15 +5,14 @@ namespace App\Services\Skins;
 use App\Models\OrganizationSkin;
 use App\Models\User;
 
-/**
- * Resuelve el skin visual activo sin alterar rutas, permisos ni lógica de negocio.
- *
- * Prioridad:
- *  1. Feature Flag apagado => siempre "classic".
- *  2. Preferencia explícita del usuario (users.skin).
- *  3. Skin de la organización del usuario (users.company => organization_skins.skin).
- *  4. "classic" por defecto.
- */
+    /**
+     * Resuelve el skin visual activo sin alterar rutas, permisos ni lógica de negocio.
+     *
+     * Prioridad:
+     *  1. Feature Flag apagado => siempre "classic".
+     *  2. Preferencia explícita del usuario (users.skin).
+     *  3. "classic" por defecto.
+     */
 class SkinService
 {
     public const CLASSIC = 'classic';
@@ -47,23 +46,11 @@ class SkinService
             return $user->skin;
         }
 
-        $organization = trim((string) $user->company);
-        if ($organization !== '') {
-            $organizationSkin = OrganizationSkin::query()
-                ->where('organization', $organization)
-                ->value('skin');
-
-            if (in_array($organizationSkin, [self::CLASSIC, self::BUSINESS, self::CORPORATIVO], true)) {
-                return $organizationSkin;
-            }
-        }
-
         return self::CLASSIC;
     }
 
     /**
-     * Guarda la preferencia del usuario. Null o "inherit" borra la preferencia
-     * para heredar el skin de su organización.
+     * Guarda la preferencia del usuario. Null vuelve a "classic".
      */
     public function setUserPreference(User $user, ?string $preference): void
     {

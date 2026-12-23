@@ -12,13 +12,10 @@ class AppearanceController extends Controller
         abort_unless($skins->enabled(), 404);
 
         $user = $request->user();
-        $company = trim((string) $user->company);
-        $organizationSkin = $company !== '' ? $skins->organizationSkin($company) : null;
 
         return view('account.appearance', [
             'user' => $user,
-            'company' => $company,
-            'organizationSkin' => $organizationSkin,
+            'company' => trim((string) $user->company),
             'skins' => $skins->skins(),
             'resolvedSkin' => $skins->resolve($user),
         ]);
