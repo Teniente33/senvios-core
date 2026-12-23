@@ -100,7 +100,7 @@
                                         <div class="ctx-dropdown">
                                             <a href="{{ route('shipments.show', $shipment) }}">Ver detalles</a>
                                             <a href="{{ route('shipments.show', $shipment) }}">Consultar guía</a>
-                                            <a href="{{ route('shipments.commercial-invoice', $shipment) }}">Descargar comprobante</a>
+                                            <a href="{{ route('shipments.commercial-invoice', ['shipment' => $shipment, 'download' => 1]) }}">Descargar comprobante</a>
                                             <a href="{{ route('incidents.index') }}">Consultar incidencias</a>
                                         </div>
                                     </div>

@@ -179,16 +179,16 @@
                 <div class="card">
                     <h3>Documentos</h3>
                     <div style="display:flex; flex-direction:column; gap:8px;">
-                        <a href="{{ route('shipments.commercial-invoice', $shipment) }}" class="btn-secondary" target="_blank">
+                        <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.commercial-invoice', $shipment) }}" data-doc-title="Factura comercial">
                             <i class="fa-solid fa-file-invoice"></i> Factura comercial (PDF)
-                        </a>
+                        </button>
                         @if ($shipment->requiresCartaPorte())
-                            <a href="{{ route('shipments.guia', $shipment) }}" class="btn-secondary" target="_blank">
+                            <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
                                 <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)
-                            </a>
-                            <a href="{{ route('shipments.carta-porte', $shipment) }}" class="btn-secondary" target="_blank">
+                            </button>
+                            <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.carta-porte', $shipment) }}" data-doc-title="Carta porte">
                                 <i class="fa-solid fa-truck"></i> Carta porte (PDF)
-                            </a>
+                            </button>
                         @endif
                     </div>
                 </div>
@@ -196,6 +196,34 @@
             </div>
         </div>
 
+    </div>
+
+    {{-- Modal para visualizar documentos --}}
+    <div class="doc-modal" id="docModal" aria-hidden="true">
+        <div class="doc-modal-backdrop" data-doc-close></div>
+        <div class="doc-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="docModalTitle">
+            <div class="doc-modal-head">
+                <h3 id="docModalTitle">Documento</h3>
+                <button type="button" class="doc-modal-x" data-doc-close aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="doc-modal-body">
+                <iframe id="docModalFrame" title="Vista previa del documento"></iframe>
+            </div>
+            <div class="doc-modal-foot">
+                <button type="button" id="docModalPrint" class="doc-modal-btn primary">
+                    <i class="fa-solid fa-print"></i> Imprimir
+                </button>
+                <a id="docModalSave" href="#" class="doc-modal-btn">
+                    <i class="fa-solid fa-download"></i> Guardar PDF
+                </a>
+                <button type="button" id="docModalShare" class="doc-modal-btn" hidden>
+                    <i class="fa-solid fa-share-nodes"></i> Compartir
+                </button>
+                <button type="button" class="doc-modal-btn ghost" data-doc-close>Cerrar</button>
+            </div>
+        </div>
     </div>
 
 @endsection
@@ -235,6 +263,21 @@
         .card p { margin: 4px 0; }
         .big-code { font-size: 22px; font-weight: 800; color: #1e3a8a; font-family: monospace; letter-spacing: 1px; }
         .btn-secondary { display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0; color: #1e293b; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 13px; }
+        .doc-preview-btn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+        .doc-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+        .doc-modal.open { display: flex; }
+        .doc-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .6); backdrop-filter: blur(2px); }
+        .doc-modal-dialog { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(1100px, 100%); height: min(92vh, 900px); background: #fff; border-radius: 18px; box-shadow: 0 24px 64px rgba(15, 23, 42, .35); overflow: hidden; }
+        .doc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; }
+        .doc-modal-head h3 { margin: 0; font-size: 17px; color: #1e3a8a; }
+        .doc-modal-x { border: none; background: #f1f5f9; color: #475569; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 15px; }
+        .doc-modal-body { flex: 1; min-height: 0; background: #64748b; }
+        .doc-modal-body iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+        .doc-modal-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid #e2e8f0; background: #f8fafc; justify-content: flex-end; }
+        .doc-modal-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #1e293b; font-weight: 700; font-size: 13px; text-decoration: none; cursor: pointer; font-family: inherit; }
+        .doc-modal-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .doc-modal-btn.ghost { background: transparent; }
+        @media (max-width: 600px) { .doc-modal { padding: 0; } .doc-modal-dialog { width: 100%; height: 100vh; border-radius: 0; } }
         .timeline-group { margin-top: 10px; }
         .timeline-group h4 { margin: 10px 0 6px; color: #1e3a8a; font-size: 14px; }
         .event { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #eef2ff; }
@@ -248,4 +291,90 @@
         @media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; } }
         @media (max-width: 600px) { .page-title { font-size: 26px; } .progress-steps { flex-wrap: wrap; } }
     </style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    var modal = document.getElementById('docModal');
+    if (!modal) return;
+    var frame = document.getElementById('docModalFrame');
+    var title = document.getElementById('docModalTitle');
+    var save = document.getElementById('docModalSave');
+    var printBtn = document.getElementById('docModalPrint');
+    var shareBtn = document.getElementById('docModalShare');
+    var currentUrl = '';
+    var releaseFocus = null;
+
+    function downloadUrl(url) {
+        try {
+            var u = new URL(url, window.location.origin);
+            u.searchParams.set('download', '1');
+            return u.toString();
+        } catch (e) { return url; }
+    }
+
+    function openModal(url, docTitle) {
+        currentUrl = url;
+        title.textContent = docTitle;
+        frame.src = url;
+        save.href = downloadUrl(url);
+        if (shareBtn) shareBtn.hidden = !(navigator.share && navigator.canShare);
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if (window.trapFocus) releaseFocus = window.trapFocus(modal.querySelector('.doc-modal-dialog'));
+    }
+
+    function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        frame.src = 'about:blank';
+        document.body.style.overflow = '';
+        if (releaseFocus) { releaseFocus(); releaseFocus = null; }
+    }
+
+    document.querySelectorAll('.doc-preview-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            openModal(btn.dataset.docUrl, btn.dataset.docTitle);
+        });
+    });
+    modal.querySelectorAll('[data-doc-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    printBtn.addEventListener('click', function () {
+        try {
+            if (frame.contentWindow) {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+                return;
+            }
+        } catch (e) {}
+        window.open(currentUrl, '_blank', 'noopener');
+    });
+
+    if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+            if (!navigator.share) return;
+            var fileUrl = downloadUrl(currentUrl);
+            fetch(fileUrl, { credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error('pdf'); return r.blob(); })
+                .then(function (blob) {
+                    var name = (title.textContent || 'documento').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.pdf';
+                    var file = new File([blob], name, { type: 'application/pdf' });
+                    if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+                        window.location.href = fileUrl;
+                        return;
+                    }
+                    return navigator.share({ files: [file], title: title.textContent });
+                })
+                .catch(function () { window.location.href = fileUrl; });
+        });
+    }
+})();
+</script>
 @endpush

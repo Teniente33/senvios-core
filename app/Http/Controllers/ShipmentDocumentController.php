@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shipment;
+use App\Support\Code128;
 use App\Support\Pdf417;
+use App\Support\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -22,7 +24,7 @@ class ShipmentDocumentController extends Controller
             'company' => 'ZR Soluciones',
         ]);
 
-        return $pdf->download('factura_comercial_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+        return $this->respond($pdf, $request, 'factura_comercial_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
 
     public function cartaPorte(Request $request, Shipment $shipment)
@@ -36,7 +38,7 @@ class ShipmentDocumentController extends Controller
             'company' => 'ZR Soluciones',
         ]);
 
-        return $pdf->download('carta_porte_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+        return $this->respond($pdf, $request, 'carta_porte_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
 
     public function guia(Request $request, Shipment $shipment)
@@ -52,11 +54,23 @@ class ShipmentDocumentController extends Controller
             'shipment' => $shipment,
             'company' => 'ZR Soluciones',
             'barcode' => Pdf417::dataUri($code),
+            'barcode128' => Code128::dataUri($code),
+            'qr' => QrCode::dataUri($code),
             'logo' => is_file($logoPath)
                 ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents($logoPath))
                 : '',
         ])->setPaper([0, 0, 612, 396]);
 
-        return $pdf->download('guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+        return $this->respond($pdf, $request, 'guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+    }
+
+    /**
+     * Muestra el PDF en el navegador por defecto; con ?download=1 lo descarga.
+     */
+    private function respond($pdf, Request $request, string $filename)
+    {
+        return $request->boolean('download')
+            ? $pdf->download($filename)
+            : $pdf->stream($filename);
     }
 }

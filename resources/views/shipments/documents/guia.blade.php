@@ -11,8 +11,8 @@
         td, th { vertical-align: top; }
         .layout td { border: none; padding: 0; }
         .nob td { border: none; padding: 0; }
-        .grid td, .grid th { border: 0.75px solid #60a5fa; padding: 1.5px 4px; }
-        .concept td { padding: 1.5px 4px; }
+        .grid td, .grid th { border: 0.75px solid #60a5fa; padding: 1px 4px; }
+        .concept td { padding: 1px 4px; }
         .name { width: 100%; }
         .name td { padding: 0; border: none; }
         .frame { width: 100%; }
@@ -138,6 +138,9 @@
                     <div>{{ $company }}</div>
                     <div>Servicio: {{ $fmt($shipment->service_name) }}</div>
                     <div>Guía: <strong>{{ $tracking }}</strong></div>
+                    <div class="barcode-box" style="margin-top: 2px; padding: 1px 3px;">
+                        <img src="{{ $barcode128 }}" style="width: 100%; height: 13px; display: block;">
+                    </div>
                 </td>
                 <td style="width: 30%; padding: 0; vertical-align: top;">
                     <table class="nob">
@@ -281,14 +284,26 @@
         {{-- PIE: RASTREO / LEGAL / FIRMA --}}
         <table class="grid">
             <tr>
-                <td style="width: 28%; vertical-align: top;">
+                <td style="width: 34%; vertical-align: top;">
                     <div style="font-size: 9px; font-weight: bold; color: #1e3a8a; margin-bottom: 2px;">Rastrea tu envío</div>
-                    <div class="barcode-box">
-                        <img src="{{ $barcode }}" style="width: 100%; height: 42px;">
-                    </div>
-                    <div class="center bold" style="font-size: 7px; letter-spacing: 1px; margin-top: 2px;">{{ $tracking }}</div>
+                    <table class="layout" style="width: 100%;">
+                        <tr>
+                            <td style="width: 62%; vertical-align: middle;">
+                                <div class="barcode-box">
+                                    <img src="{{ $barcode }}" style="width: 100%; height: 40px;">
+                                </div>
+                                <div class="center bold" style="font-size: 6.5px; letter-spacing: 0.5px; margin-top: 2px;">{{ $tracking }}</div>
+                            </td>
+                            <td style="width: 38%; vertical-align: middle; padding-left: 3px; text-align: center;">
+                                <div class="barcode-box" style="padding: 2px; display: inline-block;">
+                                    <img src="{{ $qr }}" style="width: 42px; height: 42px; display: block;">
+                                </div>
+                                <div class="center bold" style="font-size: 5.5px; margin-top: 1px;">CÓDIGO QR</div>
+                            </td>
+                        </tr>
+                    </table>
                 </td>
-                <td style="width: 44%; vertical-align: top;">
+                <td style="width: 38%; vertical-align: top;">
                     <div class="center bold" style="font-size: 6.5px; margin-bottom: 2px;">RÉGIMEN SIMPLIFICADO</div>
                     <div class="legal">
                         VALOR EN MERCANCÍA RECIBIDA A MI ENTERA SATISFACCIÓN. ESTE PAGARÉ ES NEGOCIABLE CONFORME AL DERECHO MERCANTIL Y LA LEY GENERAL DE TÍTULOS Y OPERACIONES DE CRÉDITO EN SU ARTÍCULO 170 FRACCIÓN III, IV, V, VI, VII, VIII, X Y XI. EN CASO DE NO SER PAGADO A SU VENCIMIENTO CAUSARÁ UN INTERÉS DEL ____ % MENSUAL.
