@@ -1,5 +1,9 @@
+@php
+    $senviosSkin = app(\App\Services\Skins\SkinService::class)->resolve(auth()->user());
+    $senviosBusinessSkin = $senviosSkin === \App\Services\Skins\SkinService::BUSINESS;
+@endphp
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-skin="{{ $senviosSkin }}">
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -8,7 +12,7 @@
 
     {{-- PWA --}}
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#2563eb">
+    <meta name="theme-color" content="{{ $senviosBusinessSkin ? '#0f2742' : '#2563eb' }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -411,9 +415,13 @@
     </style>
 
     @stack('styles')
+
+    @if ($senviosBusinessSkin)
+        @include('partials.skin-business')
+    @endif
 </head>
 
-<body>
+<body class="{{ $senviosBusinessSkin ? 'skin-business' : '' }}">
 
 <script>
     try {

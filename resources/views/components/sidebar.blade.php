@@ -2,6 +2,7 @@
     $user = auth()->user();
     $isAdmin = $user?->hasRole('super_admin');
     $roleLabel = $isAdmin ? 'ADMIN' : strtoupper($user?->getRoleNames()->first() ?? 'CLIENTE');
+    $businessSkinEnabled = app(\App\Services\Skins\SkinService::class)->enabled();
 @endphp
 
 <aside class="senvios-sidebar" id="senviosSidebar" aria-label="Menú principal">
@@ -162,18 +163,24 @@
                     <i aria-hidden="true" class="fa-solid fa-money-bill-transfer"></i>
                     <span>Recargas y saldos</span>
                 </a>
+                @if ($businessSkinEnabled)
+                <a href="{{ route('admin.appearance.index') }}" class="sb-link {{ request()->routeIs('admin.appearance.*') ? 'active' : '' }}">
+                    <i aria-hidden="true" class="fa-solid fa-palette"></i>
+                    <span>Apariencia por organización</span>
+                </a>
+                @endif
                 </div>
             @endif
             </div>
         </div>
 
         <div class="sb-group">
-            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') ? 'true' : 'false' }}">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
-            <div class="sb-group-body {{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') ? '' : 'is-collapsed' }}">
+            <div class="sb-group-body {{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
             <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.index', 'account.profile.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-user"></i>
@@ -195,6 +202,12 @@
                 <i aria-hidden="true" class="fa-solid fa-print"></i>
                 <span>Impresión</span>
             </a>
+            @if ($businessSkinEnabled)
+            <a href="{{ route('account.appearance') }}" class="sb-link {{ request()->routeIs('account.appearance*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-palette"></i>
+                <span>Apariencia</span>
+            </a>
+            @endif
             @if ($isAdmin)
             <a href="{{ route('admin.carriers.index') }}" class="sb-link {{ request()->routeIs('admin.carriers.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-truck"></i>
