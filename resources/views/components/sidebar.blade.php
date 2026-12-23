@@ -107,7 +107,7 @@
         <div class="sb-group">
             <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.reports', 'stats.*', 'quotes.index', 'wallet.integrations', 'wallet.notices', 'admin.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-briefcase"></i>
-                <span>Administración</span>
+                <span>Gestión</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
             <div class="sb-group-body {{ request()->routeIs('wallet.reports', 'stats.*', 'quotes.index', 'wallet.integrations', 'wallet.notices', 'admin.*') ? '' : 'is-collapsed' }}">
@@ -140,7 +140,7 @@
             </div>
 
             @if ($isAdmin)
-                <div class="sb-group-sub">Admin</div>
+                <div class="sb-group-sub">Administrador</div>
                 <div class="sb-panel">
 
                 <a href="{{ route('admin.dashboard') }}" class="sb-link {{ request()->is('admin') ? 'active' : '' }}">
