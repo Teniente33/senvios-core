@@ -79,7 +79,7 @@
 
         <div class="sb-group">
             <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.index', 'wallet.extra-charges', 'wallet.billing*') ? 'true' : 'false' }}">
-                <i aria-hidden="true" class="fa-solid fa-wallet"></i>
+                <i aria-hidden="true" class="fa-solid fa-coins"></i>
                 <span>Finanzas</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
@@ -106,7 +106,7 @@
 
         <div class="sb-group">
             <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('wallet.reports', 'stats.*', 'quotes.index', 'wallet.integrations', 'wallet.notices', 'admin.*') ? 'true' : 'false' }}">
-                <i aria-hidden="true" class="fa-solid fa-chart-pie"></i>
+                <i aria-hidden="true" class="fa-solid fa-briefcase"></i>
                 <span>Administración</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
@@ -134,7 +134,7 @@
             </a>
 
             <a href="{{ route('wallet.notices') }}" class="sb-link {{ request()->routeIs('wallet.notices') ? 'active' : '' }}">
-                <i aria-hidden="true" class="fa-solid fa-bell"></i>
+                <i aria-hidden="true" class="fa-solid fa-circle-info"></i>
                 <span>Avisos</span>
             </a>
             </div>
@@ -184,7 +184,7 @@
                 <span>Seguridad</span>
             </a>
             <a href="{{ route('account.addresses.index') }}" class="sb-link {{ request()->routeIs('account.addresses.*') ? 'active' : '' }}">
-                <i aria-hidden="true" class="fa-solid fa-location-dot"></i>
+                <i aria-hidden="true" class="fa-solid fa-map-location-dot"></i>
                 <span>Mis direcciones</span>
             </a>
             <a href="{{ route('account.notifications.index') }}" class="sb-link {{ request()->routeIs('account.notifications.*') ? 'active' : '' }}">
@@ -197,7 +197,7 @@
             </a>
             @if ($isAdmin)
             <a href="{{ route('admin.carriers.index') }}" class="sb-link {{ request()->routeIs('admin.carriers.*') ? 'active' : '' }}">
-                <i aria-hidden="true" class="fa-solid fa-truck-fast"></i>
+                <i aria-hidden="true" class="fa-solid fa-truck"></i>
                 <span>Carriers</span>
             </a>
             @endif
