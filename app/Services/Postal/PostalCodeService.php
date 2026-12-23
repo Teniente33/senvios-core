@@ -14,6 +14,13 @@ class PostalCodeService
     protected array $intlCountries = ['US', 'CA', 'CO', 'GB', 'DE', 'FR', 'ES', 'IT', 'AU', 'NL', 'BR', 'AR', 'PT'];
 
     /**
+     * Vecindarios/conocidos por ZIP para países sin detalle de colonias en el proveedor.
+     */
+    protected array $usNeighborhoods = [
+        '84104' => ['Glendale', 'Poplar Grove', 'Gateway District'],
+    ];
+
+    /**
      * Catálogo mínimo de respaldo si la API externa no responde.
      */
     protected array $fallback = [
@@ -24,6 +31,7 @@ class PostalCodeService
         'MX:44100' => ['city' => 'Guadalajara', 'municipality' => 'Guadalajara', 'state' => 'Jalisco', 'colonies' => ['Centro', 'Mexicaltzingo', 'Analco', 'San Juan de Dios']],
         'US:77001' => ['city' => 'Houston', 'municipality' => 'Houston', 'state' => 'Texas', 'colonies' => []],
         'US:10001' => ['city' => 'New York', 'municipality' => 'New York', 'state' => 'New York', 'colonies' => []],
+        'US:84104' => ['city' => 'Salt Lake City', 'municipality' => 'Salt Lake City', 'state' => 'Utah', 'colonies' => ['Glendale', 'Poplar Grove', 'Gateway District']],
     ];
 
     /**
@@ -132,13 +140,15 @@ class PostalCodeService
         $city = trim((string) ($places[0]['place name'] ?? ''));
         $state = trim((string) ($places[0]['state'] ?? ''));
 
+        $colonies = $this->usNeighborhoods[$postalCode] ?? [];
+
         return [
             'postal_code' => $postalCode,
             'country' => strtoupper((string) ($response->json('country abbreviation') ?? $country)),
             'city' => $city,
             'municipality' => $city,
             'state' => $state,
-            'colonies' => [],
+            'colonies' => $colonies,
             'source' => 'zippopotam',
         ];
     }
