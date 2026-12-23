@@ -89,6 +89,49 @@
             </div>
         @endif
     </div>
+
+    <div class="table-card" style="margin-top:24px;">
+        <h2 class="section-title">Skin por usuario</h2>
+        <p class="muted">Asigna un skin directamente a cada cuenta. Si el usuario tiene "Heredar", tomará el skin de su organización.</p>
+        <div class="org-skin-table-wrap">
+            <table class="wallet-table org-skin-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Empresa</th>
+                        <th>Skin asignado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($users as $u)
+                        <tr>
+                            <td>
+                                <strong>{{ $u->name }}</strong><br>
+                                <small class="muted">{{ $u->email }}</small>
+                            </td>
+                            <td>{{ $u->company ?: '—' }}</td>
+                            <td>
+                                <form method="POST" action="{{ route('admin.appearance.user.update') }}" id="userSkinForm-{{ $u->id }}">
+                                    @csrf
+                                    <input type="hidden" name="user_id" value="{{ $u->id }}">
+                                    <select name="skin" aria-label="Skin para {{ $u->name }}">
+                                        <option value="inherit" @selected($u->skin === null)>Heredar</option>
+                                        @foreach ($skins as $key => $label)
+                                            <option value="{{ $key }}" @selected($u->skin === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="actions">
+                                <button type="submit" form="userSkinForm-{{ $u->id }}" class="btn-mini primary">Guardar</button>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 @include('wallet.partials.styles')
