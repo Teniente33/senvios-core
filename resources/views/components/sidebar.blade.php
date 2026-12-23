@@ -293,9 +293,8 @@
     /* Botón exterior: pequeña flecha doble sobre el borde derecho del menú */
     .sb-pin {
         position: fixed;
-        top: 50%;
+        bottom: 32px;
         left: calc(var(--sidebar-w, 248px) - 13px);
-        transform: translateY(-50%);
         z-index: 61;
         display: flex;
         align-items: center;
