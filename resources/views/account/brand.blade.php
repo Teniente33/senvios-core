@@ -26,6 +26,9 @@
 
         <div class="card" style="margin-bottom:16px;">
             <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-address-card" style="color:#2563eb;margin-right:8px;"></i>Información de contacto</h2>
+            <label style="margin-top:10px;display:block;">Dirección comercial</label>
+            <textarea name="address" rows="2" style="width:100%;border-radius:10px;border:1px solid #e2e8f0;padding:10px;" placeholder="Calle, número, colonia, C.P., ciudad, estado">{{ old('address', $brand->address) }}</textarea>
+            <small style="display:block;color:#64748b;margin-bottom:10px;">Se muestra en el ticket de venta.</small>
             <label>Email de tu empresa</label>
             <input type="email" name="contact_email" value="{{ old('contact_email',$brand- @if($errors->has('contact_email')) aria-invalid="true" aria-describedby="contact_email-error" @endif>contact_email) }}">
             <label style="margin-top:10px;display:block;">Celular</label>

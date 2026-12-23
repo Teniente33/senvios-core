@@ -98,6 +98,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('shipments.commercial-invoice');
     Route::get('/shipments/{shipment}/carta-porte', [ShipmentDocumentController::class, 'cartaPorte'])
         ->name('shipments.carta-porte');
+    Route::get('/shipments/{shipment}/ticket', [ShipmentDocumentController::class, 'ticket'])
+        ->name('shipments.ticket');
     Route::get('/shipments/{shipment}/guia', [ShipmentDocumentController::class, 'guia'])
         ->name('shipments.guia');
 

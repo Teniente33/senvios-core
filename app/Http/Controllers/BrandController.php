@@ -15,6 +15,7 @@ class BrandController extends Controller
     {
         $data = $request->validate([
             'company_name' => ['nullable','string','max:255'],
+            'address' => ['nullable','string','max:500'],
             'color' => ['nullable','string','max:16'],
             'contact_email' => ['nullable','email','max:255'],
             'phone' => ['nullable','string','max:40'],
@@ -35,6 +36,7 @@ class BrandController extends Controller
         $brand = $request->user()->brand ?: new Brand(['user_id' => $request->user()->id]);
         $brand->fill([
             'company_name' => $data['company_name'] ?? null,
+            'address' => $data['address'] ?? null,
             'color' => $data['color'] ?? null,
             'contact_email' => $data['contact_email'] ?? null,
             'phone' => $data['phone'] ?? null,

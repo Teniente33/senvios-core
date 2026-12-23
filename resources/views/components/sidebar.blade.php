@@ -169,13 +169,17 @@
         </div>
 
         <div class="sb-group">
-            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? 'true' : 'false' }}">
+            <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('brand.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? 'true' : 'false' }}">
                 <i aria-hidden="true" class="fa-solid fa-gear"></i>
                 <span>Configuración</span>
                 <i aria-hidden="true" class="fa-solid fa-chevron-down sb-group-chevron"></i>
             </button>
-            <div class="sb-group-body {{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? '' : 'is-collapsed' }}">
+            <div class="sb-group-body {{ request()->routeIs('account.*') || request()->routeIs('brand.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? '' : 'is-collapsed' }}">
             <div class="sb-panel">
+            <a href="{{ route('brand.index') }}" class="sb-link {{ request()->routeIs('brand.*') ? 'active' : '' }}">
+                <i aria-hidden="true" class="fa-solid fa-tag"></i>
+                <span>Mi marca</span>
+            </a>
             <a href="{{ route('account.index') }}" class="sb-link {{ request()->routeIs('account.index', 'account.profile.*') ? 'active' : '' }}">
                 <i aria-hidden="true" class="fa-solid fa-user"></i>
                 <span>Datos de perfil</span>

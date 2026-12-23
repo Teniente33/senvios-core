@@ -182,6 +182,9 @@
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.commercial-invoice', $shipment) }}" data-doc-title="Factura comercial">
                             <i class="fa-solid fa-file-invoice"></i> Factura comercial (PDF)
                         </button>
+                        <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.ticket', $shipment) }}" data-doc-title="Ticket de venta">
+                            <i class="fa-solid fa-receipt"></i> Ticket de venta (PDF)
+                        </button>
                         @if ($shipment->requiresCartaPorte())
                             <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
                                 <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)
