@@ -1,6 +1,7 @@
 @php
     $senviosSkin = app(\App\Services\Skins\SkinService::class)->resolve(auth()->user());
     $senviosBusinessSkin = $senviosSkin === \App\Services\Skins\SkinService::BUSINESS;
+    $senviosCorporativoSkin = $senviosSkin === \App\Services\Skins\SkinService::CORPORATIVO;
 @endphp
 <!DOCTYPE html>
 <html lang="es" data-skin="{{ $senviosSkin }}">
@@ -12,7 +13,7 @@
 
     {{-- PWA --}}
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="{{ $senviosBusinessSkin ? '#0f2742' : '#2563eb' }}">
+    <meta name="theme-color" content="{{ $senviosCorporativoSkin ? '#0a1f3d' : ($senviosBusinessSkin ? '#0f2742' : '#2563eb') }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -419,9 +420,12 @@
     @if ($senviosBusinessSkin)
         @include('partials.skin-business')
     @endif
+    @if ($senviosCorporativoSkin)
+        @include('partials.skin-corporativo')
+    @endif
 </head>
 
-<body class="{{ $senviosBusinessSkin ? 'skin-business' : '' }}">
+<body class="{{ $senviosBusinessSkin ? 'skin-business' : '' }}{{ $senviosCorporativoSkin ? ' skin-corporativo' : '' }}">
 
 <script>
     try {

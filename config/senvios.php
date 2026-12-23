@@ -17,6 +17,7 @@ return [
     'skins' => [
         'classic' => 'Senvios Classic',
         'business' => 'Senvios Business',
+        'corporativo' => 'Senvios Corporativo',
     ],
 
 ];

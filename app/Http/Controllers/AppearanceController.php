@@ -29,7 +29,7 @@ class AppearanceController extends Controller
         abort_unless($skins->enabled(), 404);
 
         $data = $request->validate([
-            'skin' => ['required', 'in:inherit,classic,business'],
+            'skin' => ['required', 'in:inherit,classic,business,corporativo'],
         ]);
 
         $skins->setUserPreference($request->user(), $data['skin'] === 'inherit' ? null : $data['skin']);

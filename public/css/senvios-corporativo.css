@@ -1,0 +1,141 @@
+/* Senvios Corporativo — capa visual */
+body.skin-corporativo {
+    --corp-navy: #0a1f3d;
+    --corp-navy-2: #0f2f5c;
+    --corp-teal: #14b8a6;
+    --corp-teal-2: #0d9488;
+    --corp-slate: #f1f5f9;
+    --corp-border: #cbd5e1;
+    --corp-text: #0f172a;
+    --corp-muted: #475569;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--corp-slate);
+    color: var(--corp-text);
+}
+
+body.skin-corporativo h1,
+body.skin-corporativo h2,
+body.skin-corporativo h3,
+body.skin-corporativo h4,
+body.skin-corporativo .page-title,
+body.skin-corporativo .dashboard-title,
+body.skin-corporativo .card-title,
+body.skin-corporativo .section-title,
+body.skin-corporativo .topbar-title,
+body.skin-corporativo .sb-brand-text {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--corp-navy);
+}
+
+body.skin-corporativo .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--corp-border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+body.skin-corporativo .sidebar {
+    background: var(--corp-navy);
+    color: #e2e8f0;
+}
+
+body.skin-corporativo .sidebar .sb-link {
+    color: #cbd5e1;
+    border-radius: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+body.skin-corporativo .sidebar .sb-link:hover,
+body.skin-corporativo .sidebar .sb-link.active {
+    background: rgba(20, 184, 166, 0.15);
+    color: #ffffff;
+}
+
+body.skin-corporativo .sidebar .sb-link i {
+    color: var(--corp-teal);
+}
+
+body.skin-corporativo .card {
+    background: #ffffff;
+    border: 1px solid var(--corp-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.skin-corporativo .btn-primary {
+    background: var(--corp-navy);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+body.skin-corporativo .btn-primary:hover {
+    background: var(--corp-navy-2);
+}
+
+body.skin-corporativo .btn-primary:active {
+    transform: translateY(1px);
+}
+
+body.skin-corporativo table {
+    border-collapse: collapse;
+}
+
+body.skin-corporativo table th {
+    background: var(--corp-slate);
+    color: var(--corp-navy);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--corp-border);
+}
+
+body.skin-corporativo table td {
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13.5px;
+}
+
+body.skin-corporativo .kpi-card {
+    border-left: 4px solid var(--corp-teal);
+}
+
+body.skin-corporativo .kpi-value {
+    color: var(--corp-navy);
+    font-weight: 800;
+}
+
+body.skin-corporativo a {
+    color: var(--corp-teal-2);
+}
+
+body.skin-corporativo a:hover {
+    color: var(--corp-navy);
+}
+
+body.skin-corporativo .flash-ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    border-radius: 10px;
+}
+
+body.skin-corporativo .alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 10px;
+}
+
+/* Discrete animations */
+body.skin-corporativo .card,
+body.skin-corporativo .kpi-card {
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+body.skin-corporativo .card:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
