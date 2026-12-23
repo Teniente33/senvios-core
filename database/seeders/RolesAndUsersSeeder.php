@@ -48,6 +48,22 @@ class RolesAndUsersSeeder extends Seeder
         $superAdmin->assignRole('super_admin');
 
         // =========================
+        // SUPER ADMIN (teniente3313)
+        // =========================
+
+        $superAdmin2 = User::firstOrCreate(
+            [
+                'email' => 'teniente3313@gmail.com'
+            ],
+            [
+                'name' => 'Super Admin',
+                'password' => bcrypt('password123')
+            ]
+        );
+
+        $superAdmin2->assignRole('super_admin');
+
+        // =========================
         // OPERADOR
         // =========================
 
