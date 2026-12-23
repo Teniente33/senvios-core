@@ -208,10 +208,6 @@
     </nav>
 
     <div class="sb-footer">
-        <button type="button" class="sb-pin" id="sidebarPinBtn" onclick="toggleSidebarDesktop()"
-                title="Ocultar menú (dejar iconos)" aria-label="Ocultar menú (dejar iconos)" aria-controls="senviosSidebar" aria-expanded="true">
-            <i aria-hidden="true" class="fa-solid fa-angles-left"></i>
-        </button>
         <form method="POST" action="{{ route('logout') }}" class="sb-logout-form" id="sbLogoutForm">
             @csrf
             <button type="submit" class="sb-logout" aria-label="Cerrar Sesión">
@@ -233,6 +229,11 @@
     </div>
 
 </aside>
+
+<button type="button" class="sb-pin" id="sidebarPinBtn" onclick="toggleSidebarDesktop()"
+        title="Ocultar menú (dejar iconos)" aria-label="Ocultar menú (dejar iconos)" aria-controls="senviosSidebar" aria-expanded="true">
+    <i aria-hidden="true" class="fa-solid fa-angles-left"></i>
+</button>
 
 <style>
     .senvios-sidebar {
@@ -289,25 +290,33 @@
         body.sidebar-collapsed .sb-footer { align-items: center; padding: 4px 8px 10px; }
     }
 
+    /* Botón exterior: pequeña flecha doble sobre el borde derecho del menú */
     .sb-pin {
+        position: fixed;
+        top: 50%;
+        left: calc(var(--sidebar-w, 248px) - 13px);
+        transform: translateY(-50%);
+        z-index: 61;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        height: 38px;
-        margin-bottom: 8px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, .20);
-        background: rgba(255, 255, 255, .12);
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, .35);
+        background: linear-gradient(135deg, #2563eb 0%, #7c3aed 60%, #6d28d9 100%);
         color: #ffffff;
         cursor: pointer;
-        font-size: 14px;
-        transition: background-color .15s ease, width .22s ease;
+        font-size: 9px;
+        line-height: 1;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, .30);
+        transition: left .22s ease, filter .15s ease, box-shadow .15s ease;
     }
-    .sb-pin:hover { background: rgba(255, 255, 255, .24); }
+    .sb-pin:hover { filter: brightness(1.1); box-shadow: 0 6px 16px rgba(37, 99, 235, .42); }
     .sb-pin:focus-visible { outline: 3px solid rgba(196, 181, 253, .55); outline-offset: 2px; }
     .sb-pin i { transition: transform .22s ease; }
-    body.sidebar-collapsed .sb-pin { width: 40px; padding: 0; }
+    body.sidebar-collapsed .sb-pin { left: calc(var(--sidebar-rail, 84px) - 13px); }
     body.sidebar-collapsed .sb-pin i { transform: rotate(180deg); }
     @media (max-width: 992px) {
         .sb-pin { display: none; }
