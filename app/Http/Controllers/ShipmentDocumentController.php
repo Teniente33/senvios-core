@@ -48,16 +48,21 @@ class ShipmentDocumentController extends Controller
         abort_unless($shipment->requiresCartaPorte(), 404);
 
         $code = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
-        $logoPath = public_path('images/senvios-logo.svg');
+        $isPullman = str_contains(mb_strtolower((string) $shipment->service_name), 'pullman');
+        $brand = $isPullman ? 'Pullman' : 'Senvios';
+        $logoPath = public_path($isPullman ? 'images/carriers/pullman-logo.jpg' : 'images/carriers/senvios-logo.jpg');
+        $logoMime = 'image/jpeg';
 
         $pdf = Pdf::loadView('shipments.documents.guia', [
             'shipment' => $shipment,
             'company' => 'ZR Soluciones',
+            'isPullman' => $isPullman,
+            'brand' => $brand,
             'barcode' => Pdf417::dataUri($code),
             'barcode128' => Code128::dataUri($code),
             'qr' => QrCode::dataUri($code),
             'logo' => is_file($logoPath)
-                ? 'data:image/svg+xml;base64,' . base64_encode(file_get_contents($logoPath))
+                ? 'data:' . $logoMime . ';base64,' . base64_encode(file_get_contents($logoPath))
                 : '',
         ])->setPaper([0, 0, 612, 396]);
 

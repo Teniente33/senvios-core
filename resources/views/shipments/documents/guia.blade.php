@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Guía de envío Senvios</title>
+    <title>Guía de envío {{ $brand }}</title>
     <style>
         @page { margin: 0; }
         * { box-sizing: border-box; }
@@ -32,6 +32,10 @@
         .barcode-box { border: 0.9px solid #1d4ed8; padding: 3px; text-align: center; }
         .legal { font-size: 5.8px; line-height: 7.6px; text-align: justify; }
         .sign { border-top: 0.8px solid #1e293b; text-align: center; padding-top: 2px; font-size: 6px; margin: 0 10px; }
+        .contrato-page { font-size: 5.6px; line-height: 6.9px; text-align: justify; }
+        .c-title { font-size: 8.5px; font-weight: bold; color: #1e3a8a; text-align: center; padding-bottom: 2px; border-bottom: 0.75px solid #60a5fa; }
+        .c-head { font-weight: bold; color: #1e3a8a; font-size: 6px; margin-top: 2px; }
+        .c-def, .c-decl, .c-clause { margin-top: 1.5px; }
     </style>
 </head>
 <body>
@@ -126,14 +130,14 @@
         {{-- ENCABEZADO --}}
         <table class="grid">
             <tr>
-                <td style="width: 13%; text-align: center; vertical-align: middle; padding: 3px;">
-                    <img src="{{ $logo }}" style="height: 56px;">
+                <td style="width: {{ $isPullman ? '19%' : '13%' }}; text-align: center; vertical-align: middle; padding: 3px;">
+                    <img src="{{ $logo }}" style="{{ $isPullman ? 'width: 100%; max-height: 34px;' : 'height: 56px;' }}">
                 </td>
-                <td style="width: 20%; vertical-align: middle;">
-                    <div style="font-size: 22px; font-weight: bold; color: #1e3a8a; line-height: 24px;">Senvios</div>
+                <td style="width: {{ $isPullman ? '18%' : '20%' }}; vertical-align: middle;">
+                    <div style="font-size: 22px; font-weight: bold; color: #1e3a8a; line-height: 24px;">{{ $brand }}</div>
                     <div style="font-size: 13px; font-weight: bold; color: #2563eb; line-height: 15px;">Carga Terrestre</div>
                 </td>
-                <td style="width: 37%; font-size: 7px; line-height: 10px;">
+                <td style="width: {{ $isPullman ? '36%' : '37%' }}; font-size: 7px; line-height: 10px;">
                     <div style="font-weight: bold; color: #1e3a8a;">OFICINA DE ATENCIÓN</div>
                     <div>{{ $company }}</div>
                     <div>Servicio: {{ $fmt($shipment->service_name) }}</div>
@@ -142,7 +146,7 @@
                         <img src="{{ $barcode128 }}" style="width: 100%; height: 13px; display: block;">
                     </div>
                 </td>
-                <td style="width: 30%; padding: 0; vertical-align: top;">
+                <td style="width: {{ $isPullman ? '27%' : '30%' }}; padding: 0; vertical-align: top;">
                     <table class="nob">
                         <tr><td class="bar" style="border: 0.75px solid #60a5fa; font-size: 9px; padding: 4px;">GUÍA DE ENVÍO</td></tr>
                         <tr><td class="subbar" style="border: 0.75px solid #60a5fa; text-align: center; padding: 3px 4px;">FECHA DE EXPEDICIÓN</td></tr>
@@ -323,5 +327,7 @@
     <td class="side right">{!! $vertical('CONDICIONES DEL CONTRATO DE SERVICIO QUE AMPARA ESTA GUÍA DE ENVÍO') !!}</td>
 </tr>
 </table>
+
+@include('shipments.documents.partials.contrato')
 </body>
 </html>
