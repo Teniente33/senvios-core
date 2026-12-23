@@ -6,6 +6,7 @@ use App\Models\CarrierAccount;
 use App\Models\Shipment;
 use App\Support\Code128;
 use App\Support\Pdf417;
+use App\Support\PdfMerger;
 use App\Support\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -54,7 +55,11 @@ class ShipmentDocumentController extends Controller
         $logoPath = public_path($isPullman ? 'images/carriers/pullman-logo.jpg' : 'images/carriers/senvios-logo.jpg');
         $logoMime = 'image/jpeg';
 
-        $pdf = Pdf::loadView('shipments.documents.guia', [
+        $logo = is_file($logoPath)
+            ? 'data:' . $logoMime . ';base64,' . base64_encode(file_get_contents($logoPath))
+            : '';
+
+        $data = [
             'shipment' => $shipment,
             'company' => 'ZR Soluciones',
             'isPullman' => $isPullman,
@@ -62,10 +67,21 @@ class ShipmentDocumentController extends Controller
             'barcode' => Pdf417::dataUri($code),
             'barcode128' => Code128::dataUri($code),
             'qr' => QrCode::dataUri($code),
-            'logo' => is_file($logoPath)
-                ? 'data:' . $logoMime . ';base64,' . base64_encode(file_get_contents($logoPath))
-                : '',
-        ])->setPaper([0, 0, 612, 396]);
+            'logo' => $logo,
+        ];
+
+        // Guía en tamaño carta horizontal.
+        $guia = Pdf::loadView('shipments.documents.guia', $data)
+            ->setPaper([0, 0, 612, 396]);
+
+        // Etiqueta adherible tipo airway bill, 4x6 pulgadas vertical (288x432 pt).
+        $etiqueta = Pdf::loadView('shipments.documents.etiqueta', $data + [
+            'origin' => $this->originLabel($shipment),
+            'destination' => $this->destinationLabel($shipment),
+            'website' => $request->user()->brand?->website ?: null,
+        ])->setPaper([0, 0, 288, 432]);
+
+        $pdf = PdfMerger::merge([$guia->output(), $etiqueta->output()]);
 
         return $this->respond($pdf, $request, 'guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
@@ -97,7 +113,7 @@ class ShipmentDocumentController extends Controller
             }
         }
 
-        // 80mm x 58mm en puntos (1mm = 72/25.4 pt).
+        // 58mm de ancho x 80mm de alto, vertical (1mm = 72/25.4 pt).
         $pdf = Pdf::loadView('shipments.documents.ticket', [
             'shipment' => $shipment,
             'companyName' => $companyName,
@@ -105,9 +121,12 @@ class ShipmentDocumentController extends Controller
             'logo' => $logo,
             'carrierLabel' => $carrierLabel,
             'barcode128' => Code128::dataUri($tracking),
+            'qr' => QrCode::dataUri($tracking),
+            'origin' => $this->originLabel($shipment),
+            'destination' => $this->destinationLabel($shipment),
             'website' => $brand?->website ?: null,
             'customerName' => $user->name,
-        ])->setPaper([0, 0, 226.77, 164.41]);
+        ])->setPaper([0, 0, 164.41, 226.77]);
 
         return $this->respond($pdf, $request, 'ticket_venta_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
@@ -204,11 +223,51 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
+     * Lugar de origen legible: ciudad-colonia, estado.
+     */
+    private function originLabel(Shipment $shipment): string
+    {
+        return $this->placeLabel($shipment->sender_city, $shipment->sender_colony, $shipment->sender_state);
+    }
+
+    /**
+     * Lugar de destino legible: ciudad-colonia, estado.
+     */
+    private function destinationLabel(Shipment $shipment): string
+    {
+        return $this->placeLabel($shipment->receiver_city, $shipment->receiver_colony, $shipment->receiver_state);
+    }
+
+    private function placeLabel(?string $city, ?string $colony, ?string $state): string
+    {
+        $parts = array_values(array_unique(array_filter([
+            trim((string) $city),
+            trim((string) $colony),
+        ], fn ($v) => $v !== '')));
+        $label = implode('-', $parts);
+        $state = trim((string) $state);
+        if ($state !== '' && mb_strtolower($state) !== mb_strtolower((string) $city)) {
+            $label = $label === '' ? $state : $label . ', ' . $state;
+        }
+
+        return $label !== '' ? $label : '—';
+    }
+
+    /**
      * Muestra el PDF en el navegador por defecto; con ?download=1 lo descarga.
      */
     private function respond($pdf, Request $request, string $filename)
     {
-        return $request->boolean('download')
+        $download = $request->boolean('download');
+
+        if (is_string($pdf)) {
+            return response($pdf, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => ($download ? 'attachment' : 'inline') . '; filename="' . $filename . '"',
+            ]);
+        }
+
+        return $download
             ? $pdf->download($filename)
             : $pdf->stream($filename);
     }
