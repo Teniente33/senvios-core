@@ -6,6 +6,8 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Admin\AdminAnnouncementController;
 use App\Http\Controllers\Admin\AdminAppearanceController;
 use App\Http\Controllers\Admin\AdminCarrierController;
+use App\Http\Controllers\Admin\AdminLogisticsController;
+use App\Http\Controllers\LogisticsController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\Admin\AdminWalletController;
@@ -203,6 +205,11 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/admin/apariencia/usuario', [AdminAppearanceController::class, 'updateUser'])
         ->name('admin.appearance.user.update');
 
+    Route::get('/admin/logistica', [AdminLogisticsController::class, 'index'])
+        ->name('admin.logistics.index');
+    Route::post('/admin/logistica', [AdminLogisticsController::class, 'update'])
+        ->name('admin.logistics.update');
+
 });
 
 /*
@@ -312,6 +319,16 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+});
+
+/*
+|--------------------------------------------------------------------------
+| LOGÍSTICA (módulo preparado, desactivado por Feature Flag)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'logistics'])->group(function () {
+    Route::get('/logistica', [LogisticsController::class, 'index'])->name('logistics.index');
 });
 
 require __DIR__.'/auth.php';

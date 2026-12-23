@@ -12,6 +12,7 @@ return [
 
     'features' => [
         'business_skin' => (bool) env('SENVIOS_BUSINESS_SKIN', true),
+        'logistics' => (bool) env('SENVIOS_LOGISTICS', false),
     ],
 
     'skins' => [

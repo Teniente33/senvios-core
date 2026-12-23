@@ -3,6 +3,9 @@
     $isAdmin = $user?->hasRole('super_admin');
     $roleLabel = $isAdmin ? 'ADMIN' : strtoupper($user?->getRoleNames()->first() ?? 'CLIENTE');
     $businessSkinEnabled = app(\App\Services\Skins\SkinService::class)->enabled();
+    $logisticsAccess = app(\App\Services\Logistics\LogisticsAccess::class);
+    $showLogistics = $logisticsAccess->canAccess($user);
+    $logisticsFlag = $logisticsAccess->enabled();
 @endphp
 
 <aside class="senvios-sidebar" id="senviosSidebar" aria-label="Menú principal">
@@ -169,10 +172,31 @@
                     <span>Apariencia por organización</span>
                 </a>
                 @endif
+                @if ($logisticsFlag)
+                <a href="{{ route('admin.logistics.index') }}" class="sb-link {{ request()->routeIs('admin.logistics.*') ? 'active' : '' }}">
+                    <i aria-hidden="true" class="fa-solid fa-warehouse"></i>
+                    <span>Logística por organización</span>
+                </a>
+                @endif
                 </div>
             @endif
             </div>
         </div>
+
+        @if ($showLogistics)
+        <div class="sb-group">
+            <div class="sb-group-title">
+                <i aria-hidden="true" class="fa-solid fa-warehouse"></i>
+                <span>Logística</span>
+            </div>
+            <div class="sb-panel">
+                <a href="{{ route('logistics.index') }}" class="sb-link {{ request()->routeIs('logistics.*') ? 'active' : '' }}">
+                    <i aria-hidden="true" class="fa-solid fa-truck-ramp-box"></i>
+                    <span>Panel logístico</span>
+                </a>
+            </div>
+        </div>
+        @endif
 
         <div class="sb-group">
             <button type="button" class="sb-group-title sb-group-toggle" aria-expanded="{{ request()->routeIs('account.*') || request()->routeIs('admin.carriers.*') || request()->routeIs('admin.appearance.*') ? 'true' : 'false' }}">

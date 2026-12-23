@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'logistics' => \App\Http\Middleware\EnsureLogisticsEnabled::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

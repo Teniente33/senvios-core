@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="SENVIOS_BUSINESS_SKIN" value="false"/>
+        <env name="SENVIOS_LOGISTICS" value="false"/>
     </php>
 </phpunit>

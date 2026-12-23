@@ -136,6 +136,18 @@
             </a>
         </section>
 
+        @if (app(\App\Services\Logistics\LogisticsAccess::class)->canAccess(auth()->user()))
+        <section class="dash-kpis" style="margin-top:4px;">
+            <a href="{{ route('logistics.index') }}" class="dash-kpi">
+                <span class="dk-icon" style="background:#e0f2f1;color:#0e8c84;"><i class="fa-solid fa-warehouse" aria-hidden="true"></i></span>
+                <span class="dk-body">
+                    <small>Logística</small>
+                    <strong style="color:#0e8c84;font-size:20px;">Panel</strong>
+                </span>
+            </a>
+        </section>
+        @endif
+
         {{-- Rastreo rápido actualizable --}}
         <section class="dash-track">
             <div class="track-head">
