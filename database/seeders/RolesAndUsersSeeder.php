@@ -50,18 +50,29 @@ class RolesAndUsersSeeder extends Seeder
         // =========================
         // SUPER ADMIN (teniente3313)
         // =========================
+        // Password comes from env (TENIENTE_ADMIN_PASSWORD) so it is never
+        // committed to the repository. If the var is missing, this account is
+        // skipped to avoid seeding a weak/shared default.
 
-        $superAdmin2 = User::firstOrCreate(
-            [
-                'email' => 'teniente3313@gmail.com'
-            ],
-            [
-                'name' => 'Super Admin',
-                'password' => bcrypt('password123')
-            ]
-        );
+        $tenientePassword = env('TENIENTE_ADMIN_PASSWORD');
 
-        $superAdmin2->assignRole('super_admin');
+        if ($tenientePassword) {
+            $superAdmin2 = User::firstOrCreate(
+                [
+                    'email' => 'teniente3313@gmail.com'
+                ],
+                [
+                    'name' => 'Super Admin',
+                    'password' => bcrypt($tenientePassword)
+                ]
+            );
+
+            // Keep the password in sync with the env value on every seed run.
+            $superAdmin2->password = bcrypt($tenientePassword);
+            $superAdmin2->save();
+
+            $superAdmin2->assignRole('super_admin');
+        }
 
         // =========================
         // OPERADOR
