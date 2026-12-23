@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Admin\AdminAnnouncementController;
+use App\Http\Controllers\Admin\AdminAppearanceController;
 use App\Http\Controllers\Admin\AdminCarrierController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\TeamController;
@@ -194,6 +196,11 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::delete('/admin/anuncios/{announcement}', [AdminAnnouncementController::class, 'destroy'])
         ->name('admin.announcements.destroy');
 
+    Route::get('/admin/apariencia', [AdminAppearanceController::class, 'index'])
+        ->name('admin.appearance.index');
+    Route::post('/admin/apariencia', [AdminAppearanceController::class, 'update'])
+        ->name('admin.appearance.update');
+
 });
 
 /*
@@ -285,6 +292,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/cuenta/notificaciones', [AccountController::class, 'notifications'])->name('account.notifications.index');
     Route::get('/cuenta/impresion', [AccountController::class, 'printing'])->name('account.printing');
     Route::post('/cuenta/impresion', [AccountController::class, 'updatePrinting'])->name('account.printing.update');
+    Route::get('/cuenta/apariencia', [AppearanceController::class, 'index'])->name('account.appearance');
+    Route::post('/cuenta/apariencia', [AppearanceController::class, 'update'])->name('account.appearance.update');
     Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');

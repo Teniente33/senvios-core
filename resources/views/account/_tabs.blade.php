@@ -6,6 +6,9 @@
         ['route' => 'account.notifications.index', 'active' => request()->routeIs('account.notifications.*'), 'icon' => 'fa-bell', 'label' => 'Notificaciones'],
         ['route' => 'account.printing', 'active' => request()->routeIs('account.printing*'), 'icon' => 'fa-print', 'label' => 'Impresión'],
     ];
+    if (app(\App\Services\Skins\SkinService::class)->enabled()) {
+        $tabs[] = ['route' => 'account.appearance', 'active' => request()->routeIs('account.appearance*'), 'icon' => 'fa-palette', 'label' => 'Apariencia'];
+    }
 @endphp
 <nav class="acct-tabs" aria-label="Secciones de cuenta">
     @foreach ($tabs as $tab)
