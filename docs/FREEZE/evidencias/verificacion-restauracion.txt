@@ -1,0 +1,57 @@
+Verificación de restauración en entorno aislado — Senvios v0.5.0
+Fecha: 2026-12-23
+Origen: backups/freeze-v0.5.0-20261223
+Destino temporal: C:/Users/TENIE/AppData/Local/Temp/senvios-restore-verify/app
+
+1) Integridad del respaldo (sha256sum -c SHA256SUMS.txt)
+codigo/senvios-core-v0.5.0.bundle: OK
+codigo/working-tree-v0.5.0.zip: OK
+base-datos/database.sqlite: OK
+archivos/storage-app.tar.gz: OK
+configuracion/.env.example: OK
+configuracion/env.local.backup: OK
+(6/6 OK)
+
+2) Bundle Git
+git bundle verify codigo/senvios-core-v0.5.0.bundle
+  The bundle records a complete history.
+  The bundle uses this hash algorithm: sha1
+Clon: git clone ... bundle app
+  HEAD b38517e7d80a8925be0b929c232ebc404a1dfbc3
+  git fsck --full: sin errores (2 dangling commits propios del historial)
+
+3) Archivos restaurados
+working-tree zip: 438 archivos
+database.sqlite copiada (284 KB, 32 migraciones registradas)
+storage/app extraído
+.env restaurado desde env.local.backup con DB_DATABASE apuntando a la copia aislada
+
+4) Arranque y datos
+php artisan about --only=environment
+  Laravel Framework 12.61.0 / PHP 8.2.12 / Composer 2.8.11 / local
+php artisan migrate:status
+  32 aplicadas, 5 pendientes (add_pickup_detail_fields_to_pickups_table,
+  add_all_carrier_accounts, add_printing_and_billing, add_zr_skydropx_carriers,
+  add_validity_to_announcements_table) — mismo estado que la BD de origen
+php artisan tinker (conteos)
+  users=5 shipments=5 wallets=1 announcements=2 roles=8
+php artisan route:list --except-vendor
+  124 rutas
+
+5) Pruebas en la copia restaurada (BD en memoria)
+php artisan test --filter="CoreFlowTest|CarrierAccountTest"
+  Tests: 12 passed (97 assertions) — 2.55s
+
+6) Servidor restaurado (php artisan serve 127.0.0.1:8124)
+GET /                        200 text/html
+GET /login                   200 text/html
+GET /manifest.webmanifest    200 application/manifest+json
+GET /sw.js                   200 application/javascript
+GET /offline.html            200 text/html
+GET /icons/icon-192.png      200 image/png
+GET /build/manifest.json     200 application/json
+manifest: "Senvios · Centro de Envíos", 3 icons, 3 shortcuts
+POST /login (admin@senvios.com demo): 302 -> /admin
+GET /dashboard (sesión iniciada): 200, título "Inicio · Senvios"
+
+Conclusión: el respaldo se restaura y ejecuta en un entorno aislado.

@@ -1,0 +1,100 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                                                                 0.99s  
+  ✓ users can authenticate using the login screen                                                                0.13s  
+  ✓ users can not authenticate with invalid password                                                             0.27s  
+  ✓ users can logout                                                                                             0.04s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                                                                    0.10s  
+  ✓ email can be verified                                                                                        0.08s  
+  ✓ email is not verified with invalid hash                                                                      0.06s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                                                                      0.05s  
+  ✓ password can be confirmed                                                                                    0.04s  
+  ✓ password is not confirmed with invalid password                                                              0.25s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                                                                   0.07s  
+  ✓ reset password link can be requested                                                                         0.28s  
+  ✓ reset password screen can be rendered                                                                        0.29s  
+  ✓ password can be reset with valid token                                                                       0.30s  
+
+   PASS  Tests\Feature\Auth\PasswordUpdateTest
+  ✓ password can be updated                                                                                      0.09s  
+  ✓ correct password must be provided to update password                                                         0.05s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ registration screen can be rendered                                                                          0.06s  
+  ✓ new users can register                                                                                       0.05s  
+
+   PASS  Tests\Feature\CarrierAccountTest
+  ✓ admin can see and add carrier accounts                                                                       0.13s  
+  ✓ store validates name and known carrier                                                                       0.05s  
+  ✓ normal user cannot manage carrier accounts                                                                   0.06s  
+  ✓ admin can toggle and delete carrier accounts                                                                 0.05s  
+  ✓ admin can update carrier account and keep api key when empty                                                 0.05s  
+  ✓ quote uses all active accounts and returns best price first                                                  0.06s  
+
+   PASS  Tests\Feature\CoreFlowTest
+  ✓ authenticated user can open core pages                                                                       0.11s  
+  ✓ user can calculate a quote                                                                                   0.04s  
+  ✓ user can create and track a shipment                                                                         0.09s  
+  ✓ tracking returns 404 for unknown number                                                                      0.04s  
+  ✓ shipment requires a valid quote owned by the user                                                            0.07s  
+  ✓ user only sees their own shipments                                                                           0.10s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                0.05s  
+
+   PASS  Tests\Feature\PostalAndCustomsApiTest
+  ✓ postal code lookup returns colonies city and state                                                           0.12s  
+  ✓ postal code lookup validates missing postal code                                                             0.06s  
+  ✓ hs code search returns matches                                                                               0.07s  
+  ✓ hs code search uses fallback when api fails                                                                  0.06s  
+  ✓ sat clave prodserv returns official description by code                                                      0.56s  
+  ✓ sat clave prodserv search uses official descriptions                                                         1.07s  
+  ✓ shipment rejects carta porte clave not in catalog                                                            0.23s  
+  ✓ shipment saves customs fields and delivery type                                                              0.13s  
+  ✓ international shipment requires english description and hs code                                              0.06s  
+
+   PASS  Tests\Feature\ProfileTest
+  ✓ profile page is displayed                                                                                    0.09s  
+  ✓ profile information can be updated                                                                           0.06s  
+  ✓ email verification status is unchanged when the email address is unchanged                                   0.04s  
+  ✓ user can delete their account                                                                                0.05s  
+  ✓ correct password must be provided to delete account                                                          0.04s  
+
+   PASS  Tests\Feature\WalletTest
+  ✓ authenticated user sees wallet with balance and recharge form                                                0.07s  
+  ✓ user can create spei recharge and see instructions                                                           0.08s  
+  ✓ recharge rejects amount out of range                                                                         0.05s  
+  ✓ user cannot see or simulate another users recharge                                                           0.08s  
+  ✓ recharge rejects unknown method                                                                              0.05s  
+  ✓ spei assigns account and clabe per wallet                                                                    0.10s  
+  ✓ oxxo recharge generates reference and discounts fee                                                          0.06s  
+  ✓ paypal recharge applies fee and accepts low minimum                                                          0.04s  
+  ✓ codi recharge creates codi order                                                                             0.05s  
+  ✓ simulated recharge credits wallet only once                                                                  0.07s  
+  ✓ stp webhook credits wallet with valid signature                                                              0.06s  
+  ✓ stp webhook rejects invalid signature                                                                        0.08s  
+  ✓ webhook rejects lower amount                                                                                 0.05s  
+  ✓ paypal recharge creates real order and captures on return                                                    0.06s  
+  ✓ paypal webhook credits captured payment                                                                      0.06s  
+  ✓ mercadopago checkout creates preference and webhook credits                                                  0.06s  
+  ✓ mercadopago webhook rejects invalid signature                                                                0.05s  
+  ✓ oxxo real recharge creates mercadopago payment and credits when paid                                         0.82s  
+  ✓ card recharge charges with mercadopago token and credits                                                     0.05s  
+  ✓ rejected card payment does not create pending recharge                                                       0.05s  
+  ✓ admin can confirm recharge and credit manual balance                                                         0.08s  
+  ✓ normal user cannot access admin wallet                                                                       0.06s  
+  ✓ shipment creation debits wallet                                                                              0.07s  
+  ✓ shipment creation is blocked with insufficient balance                                                       0.09s  
+
+  Tests:    70 passed (351 assertions)
+  Duration: 9.71s
+

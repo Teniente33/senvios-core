@@ -1,0 +1,105 @@
+
+  GET|HEAD        / ................................................................................ routes/web.php:36
+  GET|HEAD        admin ......................................................... admin.dashboard › routes/web.php:158
+  GET|HEAD        admin/anuncios ................. admin.announcements.index › Admin\AdminAnnouncementController@index
+  POST            admin/anuncios ................. admin.announcements.store › Admin\AdminAnnouncementController@store
+  DELETE          admin/anuncios/{announcement} admin.announcements.destroy › Admin\AdminAnnouncementController@destr…
+  POST            admin/anuncios/{announcement}/toggle admin.announcements.toggle › Admin\AdminAnnouncementController…
+  GET|HEAD        admin/carriers ........................... admin.carriers.index › Admin\AdminCarrierController@index
+  POST            admin/carriers ........................... admin.carriers.store › Admin\AdminCarrierController@store
+  PUT|PATCH       admin/carriers/{carrierAccount} ........ admin.carriers.update › Admin\AdminCarrierController@update
+  DELETE          admin/carriers/{carrierAccount} ...... admin.carriers.destroy › Admin\AdminCarrierController@destroy
+  POST            admin/carriers/{carrierAccount}/toggle . admin.carriers.toggle › Admin\AdminCarrierController@toggle
+  GET|HEAD        admin/wallet ................................ admin.wallet.index › Admin\AdminWalletController@index
+  POST            admin/wallet/credit ....................... admin.wallet.credit › Admin\AdminWalletController@credit
+  POST            admin/wallet/recharges/{recharge}/confirm admin.wallet.confirm › Admin\AdminWalletController@confir…
+  GET|HEAD        api/fx/usd-mxn .................................................................... routes/api.php:8
+  GET|HEAD        api/hs-codes ................................................ api.hs-codes › HsCodeController@search
+  GET|HEAD        api/postal-code ...................................... api.postal-code › PostalCodeController@lookup
+  GET|HEAD        api/sat-clave-prodserv .................. api.sat-clave-prodserv › SatClaveProdServController@search
+  GET|HEAD        confirm-password ........................ password.confirm › Auth\ConfirmablePasswordController@show
+  POST            confirm-password .......................................... Auth\ConfirmablePasswordController@store
+  GET|HEAD        cuenta ..................................................... account.index › AccountController@index
+  GET|HEAD        cuenta/direcciones ........................... account.addresses.index › AccountController@addresses
+  POST            cuenta/direcciones ........................ account.addresses.store › AccountController@storeAddress
+  PUT             cuenta/direcciones/{address} ............ account.addresses.update › AccountController@updateAddress
+  DELETE          cuenta/direcciones/{address} .......... account.addresses.destroy › AccountController@destroyAddress
+  GET|HEAD        cuenta/equipo .................................................... team.index › TeamController@index
+  POST            cuenta/equipo .................................................... team.store › TeamController@store
+  DELETE          cuenta/equipo/{teamMember} ................................... team.destroy › TeamController@destroy
+  GET|HEAD        cuenta/impresion ..................................... account.printing › AccountController@printing
+  POST            cuenta/impresion ........................ account.printing.update › AccountController@updatePrinting
+  GET|HEAD        cuenta/marca ................................................... brand.index › BrandController@index
+  POST            cuenta/marca ................................................. brand.update › BrandController@update
+  GET|HEAD        cuenta/notificaciones ................ account.notifications.index › AccountController@notifications
+  POST            cuenta/notificaciones ................ account.notifications › AccountController@updateNotifications
+  POST            cuenta/password ................................ account.password › AccountController@updatePassword
+  GET|HEAD        cuenta/perfil ....................................... account.profile.edit › AccountController@index
+  POST            cuenta/perfil .................................... account.profile › AccountController@updateProfile
+  GET|HEAD        cuenta/seguridad ..................................... account.security › AccountController@security
+  GET|HEAD        dashboard ............................................................ dashboard › routes/web.php:48
+  POST            email/verification-notification verification.send › Auth\EmailVerificationNotificationController@st…
+  GET|HEAD        estadisticas ................................................... stats.index › StatsController@index
+  GET|HEAD        forgot-password ......................... password.request › Auth\PasswordResetLinkController@create
+  POST            forgot-password ............................ password.email › Auth\PasswordResetLinkController@store
+  GET|HEAD        incidencias ............................................. incidents.index › IncidentController@index
+  POST            incidencias ............................................. incidents.store › IncidentController@store
+  GET|HEAD        login ........................................... login › Auth\AuthenticatedSessionController@create
+  POST            login .................................................... Auth\AuthenticatedSessionController@store
+  POST            logout ........................................ logout › Auth\AuthenticatedSessionController@destroy
+  PUT             password .......................................... password.update › Auth\PasswordController@update
+  GET|HEAD        profile ...................................................... profile.edit › ProfileController@edit
+  PATCH           profile .................................................. profile.update › ProfileController@update
+  DELETE          profile ................................................ profile.destroy › ProfileController@destroy
+  GET|HEAD        quotes ........................................................ quotes.index › QuoteController@index
+  POST            quotes/calculate .............................. quotes.calculate › ShipmentQuoteController@calculate
+  GET|HEAD        quotes/create ............................................... quotes.create › QuoteController@create
+  GET|HEAD        quotes/export ............................................... quotes.export › QuoteController@export
+  GET|HEAD        recoleccion .......................................................................... pickups.index
+  GET|HEAD        register ........................................... register › Auth\RegisteredUserController@create
+  POST            register ....................................................... Auth\RegisteredUserController@store
+  POST            reset-password ................................... password.store › Auth\NewPasswordController@store
+  GET|HEAD        reset-password/{token} .......................... password.reset › Auth\NewPasswordController@create
+  GET|HEAD        shipments ............................................... shipments.index › ShipmentController@index
+  POST            shipments ............................................... shipments.store › ShipmentController@store
+  GET|HEAD        shipments/create ...................................... shipments.create › ShipmentController@create
+  GET|HEAD        shipments/export ...................................... shipments.export › ShipmentController@export
+  GET|HEAD        shipments/{shipment} ...................................... shipments.show › ShipmentController@show
+  GET|HEAD        shipments/{shipment}/carta-porte ..... shipments.carta-porte › ShipmentDocumentController@cartaPorte
+  GET|HEAD        shipments/{shipment}/commercial-invoice shipments.commercial-invoice › ShipmentDocumentController@c…
+  GET|HEAD        tracking ......................................... tracking.index › ShipmentTrackingController@index
+  POST            tracking/search ................................ tracking.search › ShipmentTrackingController@search
+  GET|HEAD        verify-email .......................... verification.notice › Auth\EmailVerificationPromptController
+  GET|HEAD        verify-email/{id}/{hash} .......................... verification.verify › Auth\VerifyEmailController
+  GET|HEAD        wallet ....................................................... wallet.index › WalletController@index
+  GET|HEAD        wallet/avisos ............................................ wallet.notices › WalletController@notices
+  GET|HEAD        wallet/cargos-extras .......................... wallet.extra-charges › WalletController@extraCharges
+  POST            wallet/extra-charges ...................... wallet.extra-charges.store › ExtraChargeController@store
+  DELETE          wallet/extra-charges/{charge} ......... wallet.extra-charges.destroy › ExtraChargeController@destroy
+  GET|HEAD        wallet/facturacion ........................................ wallet.billing › BillingController@index
+  POST            wallet/facturacion .................................. wallet.billing.store › BillingController@store
+  GET|HEAD        wallet/integraciones ........................... wallet.integrations › WalletController@integrations
+  POST            wallet/integrations ................... wallet.integrations.store › StoreIntegrationController@store
+  DELETE          wallet/integrations/{integration} . wallet.integrations.destroy › StoreIntegrationController@destroy
+  POST            wallet/pickups ....................................... wallet.pickups.store › PickupController@store
+  DELETE          wallet/pickups/{pickup} .......................... wallet.pickups.destroy › PickupController@destroy
+  POST            wallet/recharges ........................... wallet.recharges.store › WalletRechargeController@store
+  GET|HEAD        wallet/recharges/{recharge} .................. wallet.recharges.show › WalletRechargeController@show
+  POST            wallet/recharges/{recharge}/simulate . wallet.recharges.simulate › WalletRechargeController@simulate
+  GET|HEAD        wallet/recharges/{recharge}/status ....... wallet.recharges.status › WalletRechargeController@status
+  GET|HEAD        wallet/recolecciones ..................................... wallet.pickups › WalletController@pickups
+  GET|HEAD        wallet/recolecciones/export ................. wallet.pickups.export › WalletController@pickupsExport
+  GET|HEAD        wallet/reportes ............................................ wallet.reports › ReportController@index
+  GET|HEAD        wallet/reports/export/{type}/{format} .............. wallet.reports.export › ReportController@export
+  GET|HEAD        wallet/reports/extra-charges .......... wallet.reports.extra-charges › ReportController@extraCharges
+  GET|HEAD        wallet/reports/incidents ..................... wallet.reports.incidents › ReportController@incidents
+  GET|HEAD        wallet/reports/pickups ........................... wallet.reports.pickups › ReportController@pickups
+  GET|HEAD        wallet/reports/recharges ..................... wallet.reports.recharges › ReportController@recharges
+  GET|HEAD        wallet/reports/shipments ..................... wallet.reports.shipments › ReportController@shipments
+  GET|HEAD        wallet/reports/transactions ............ wallet.reports.transactions › ReportController@transactions
+  POST            webhooks/mercadopago .................... webhooks.mercadopago › MercadoPagoWebhookController@handle
+  POST            webhooks/paypal ................................... webhooks.paypal › PayPalWebhookController@handle
+  POST            webhooks/stp ............................................ webhooks.stp › StpWebhookController@handle
+
+                                                                                                  Showing [101] routes
+
