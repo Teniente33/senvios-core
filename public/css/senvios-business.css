@@ -1,0 +1,675 @@
+/* ==========================================================================
+   Senvios Business — capa visual corporativa y minimalista
+   Paleta: blanco 60% · azul marino 30% · turquesa 10%
+   Solo se carga cuando el skin "business" está activo en el layout.
+   No cambia estructura, rutas, permisos ni lógica: solo estilos.
+   ========================================================================== */
+
+body.skin-business {
+    --biz-navy: #0f2742;
+    --biz-navy-700: #173c5e;
+    --biz-navy-900: #0a1d31;
+    --biz-teal: #14b8a6;
+    --biz-teal-dark: #0e8c84;
+    --biz-teal-soft: #e6f7f5;
+    --biz-paper: #ffffff;
+    --biz-bg: #f6f8fa;
+    --biz-border: #dfe7ee;
+    --biz-border-soft: #edf2f6;
+    --biz-muted: #5b7083;
+    --biz-ink: #1f3448;
+
+    /* Alias de la paleta Classic usada en estilos heredados */
+    --primary: #0f2742;
+    --primary-dark: #0a1d31;
+    --indigo: #0f2742;
+    --violet: #0e8c84;
+    --purple: #0f2742;
+    --pink: #14b8a6;
+    --rose: #14b8a6;
+    --gradient: linear-gradient(135deg, #0f2742 0%, #173c5e 100%);
+    --btn-primary: #0f2742;
+    --btn-primary-hover: #173c5e;
+    --btn-primary-active: #0a1d31;
+    --btn-gradient: #0f2742;
+    --btn-gradient-hover: #173c5e;
+    --ink: #0f2742;
+    --muted: #5b7083;
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --border: #dfe7ee;
+    --lilac: #f2f6f9;
+    --celery: #0e8c84;
+    --bay-of-many: #0f2742;
+    --casper: #b9d8d5;
+    --blue-zodiac: #0f2742;
+    --deco: #dfe7ee;
+    --loafer: #f6f9fb;
+    --waikawa-gray: #5b7083;
+    --sushi: #173c5e;
+
+    background-color: var(--biz-bg) !important;
+    background-image: none !important;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+    color: var(--biz-ink);
+}
+
+/* ── Tipografía ─────────────────────────────────────────────── */
+body.skin-business h1,
+body.skin-business h2,
+body.skin-business h3,
+body.skin-business h4,
+body.skin-business .page-title,
+body.skin-business .dashboard-title,
+body.skin-business .card-title,
+body.skin-business .section-title,
+body.skin-business .topbar-title,
+body.skin-business .sb-brand-text,
+body.skin-business .dk-body strong,
+body.skin-business .kpi-value,
+body.skin-business button,
+body.skin-business input,
+body.skin-business select,
+body.skin-business textarea {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
+body.skin-business ::selection { background: rgba(20, 184, 166, .22); }
+body.skin-business svg.lucide { width: 16px; height: 16px; stroke-width: 1.8; flex-shrink: 0; vertical-align: middle; }
+
+/* ── Sidebar: azul marino plano ─────────────────────────────── */
+body.skin-business .senvios-sidebar {
+    background: linear-gradient(180deg, #0f2742 0%, #0b2139 100%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid #1c3a58 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 24px rgba(15, 39, 66, .14) !important;
+    color: #e6edf3;
+}
+body.skin-business .sb-brand { min-height: 58px; padding: 14px 16px 8px; }
+body.skin-business .sb-brand-text { font-size: 18px !important; font-weight: 700 !important; letter-spacing: -.2px; color: #ffffff; }
+body.skin-business .sb-user { padding: 4px 16px 12px; }
+body.skin-business .sb-avatar { width: 38px; height: 38px; font-size: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); box-shadow: none; }
+body.skin-business .sb-user-info strong { font-size: 13px; font-weight: 600; }
+body.skin-business .sb-user-info small { font-size: 11px; color: #a9bdce; }
+body.skin-business .sb-role { font-size: 9px; letter-spacing: .8px; background: rgba(20, 184, 166, .16); border: 1px solid rgba(20, 184, 166, .35); color: #8fe3da; }
+
+body.skin-business .sb-nav { padding: 6px 10px 12px; }
+body.skin-business .sb-panel {
+    background: rgba(255, 255, 255, .035) !important;
+    border: 1px solid rgba(255, 255, 255, .08) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    margin-bottom: 10px;
+    padding: 4px;
+}
+body.skin-business .sb-group { margin-top: 2px; }
+body.skin-business .sb-group-title,
+body.skin-business .sb-group-toggle {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: #9db4ca !important;
+    padding: 8px 10px;
+}
+body.skin-business .sb-group-title i { font-size: 12px; color: #9db4ca; width: 18px; }
+body.skin-business .sb-group-sub { color: #7f97ad; font-size: 9.5px; letter-spacing: .9px; padding: 2px 10px 5px; }
+
+body.skin-business .sb-link {
+    gap: 10px;
+    padding: 9px 11px !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #dbe6ef !important;
+    transition: background-color .14s ease, color .14s ease !important;
+}
+body.skin-business .sb-link i { width: 18px; font-size: 13px; color: #b9cbd9; }
+body.skin-business .sb-link svg.lucide { width: 15px; height: 15px; color: #b9cbd9; }
+body.skin-business .sb-link::after { display: none !important; }
+body.skin-business .sb-link:hover { background: rgba(255, 255, 255, .07) !important; color: #ffffff !important; }
+body.skin-business .sb-link:hover i,
+body.skin-business .sb-link:hover svg.lucide { color: #ffffff; }
+body.skin-business .sb-link.active {
+    background: rgba(20, 184, 166, .14) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: inset 3px 0 0 #14b8a6 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+body.skin-business .sb-link.active i,
+body.skin-business .sb-link.active svg.lucide { color: #5eead4; }
+
+/* Riel de iconos */
+body.skin-business.sidebar-collapsed .senvios-sidebar { border-radius: 12px !important; }
+body.skin-business.sidebar-collapsed .sb-group-title svg.lucide,
+body.skin-business.sidebar-collapsed .sb-link svg.lucide { width: 16px; height: 16px; }
+
+/* Pie y cierre de sesión sin animaciones llamativas */
+body.skin-business .sb-footer { padding: 4px 10px 10px; }
+body.skin-business .sb-logout {
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    background: rgba(255, 255, 255, .05) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    padding: 11px 12px !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .sb-logout::before { display: none !important; }
+body.skin-business .sb-logout:hover { background: rgba(20, 184, 166, .14) !important; box-shadow: none !important; }
+body.skin-business .sb-logout:hover .sb-package,
+body.skin-business .sb-logout:hover .sb-door { animation: none !important; transform: none !important; }
+body.skin-business .sb-logout-stage { opacity: .9; }
+body.skin-business .sb-slider-chevron { animation: none !important; }
+body.skin-business .sb-logout-slider { border-radius: 8px !important; }
+body.skin-business .sb-slider-handle { border-radius: 6px !important; background: #14b8a6 !important; box-shadow: none !important; }
+
+/* Botón pin: turquesa */
+body.skin-business .sb-pin {
+    background: #14b8a6 !important;
+    border: 1px solid #0e8c84 !important;
+    box-shadow: 0 2px 8px rgba(15, 39, 66, .18) !important;
+    transition: left .2s ease, background-color .14s ease !important;
+}
+body.skin-business .sb-pin:hover { background: #0e8c84 !important; filter: none !important; box-shadow: 0 2px 8px rgba(15, 39, 66, .22) !important; }
+
+/* ── Topbar: blanca, sobria ───────────────────────────────────── */
+body.skin-business .topbar-senvios {
+    background: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-bottom: 1px solid var(--biz-border) !important;
+}
+body.skin-business .top-row { min-height: 60px; }
+body.skin-business .topbar-title { font-size: 17px !important; font-weight: 600 !important; color: var(--biz-navy) !important; letter-spacing: -.2px; }
+body.skin-business .top-clock {
+    background: #ffffff !important;
+    border: 1px solid var(--biz-border) !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+}
+body.skin-business .top-clock > i { color: var(--biz-navy) !important; }
+body.skin-business .tc-time { font-size: 13px !important; color: var(--biz-navy) !important; font-weight: 600; }
+body.skin-business .tc-zone { color: var(--biz-teal-dark) !important; font-weight: 600; }
+body.skin-business .credits-pill {
+    background: #ffffff !important;
+    border: 1px solid var(--biz-navy) !important;
+    border-radius: 6px !important;
+    padding: 6px 11px !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .credits-pill:hover { box-shadow: none !important; transform: none !important; background: #f4f8fb !important; }
+body.skin-business .credits-pill > i { color: var(--biz-navy) !important; }
+body.skin-business .credits-amount { color: var(--biz-navy) !important; font-weight: 600 !important; }
+body.skin-business .credits-plus { background: var(--biz-teal) !important; border-radius: 4px !important; }
+body.skin-business .top-divider { background: var(--biz-border) !important; height: 24px !important; }
+body.skin-business .top-square-btn { color: var(--biz-navy) !important; border-radius: 6px !important; }
+body.skin-business .top-square-btn:hover { background: #f2f6f9 !important; color: var(--biz-teal-dark) !important; }
+body.skin-business .top-dot { background: var(--biz-teal) !important; }
+body.skin-business .user-avatar { background: var(--biz-navy) !important; border-radius: 8px !important; font-weight: 600 !important; }
+body.skin-business .user-trigger:hover .user-avatar,
+body.skin-business .user-trigger[aria-expanded="true"] .user-avatar { box-shadow: 0 0 0 3px rgba(20, 184, 166, .28) !important; }
+body.skin-business .user-panel {
+    border-radius: 10px !important;
+    border: 1px solid var(--biz-border) !important;
+    box-shadow: 0 14px 34px rgba(15, 39, 66, .14) !important;
+    padding: 14px !important;
+}
+body.skin-business .up-account { border-bottom-color: var(--biz-border-soft) !important; }
+body.skin-business .up-label { color: var(--biz-muted) !important; }
+body.skin-business .up-email { color: var(--biz-navy) !important; font-weight: 600; }
+body.skin-business .up-role { color: var(--biz-teal-dark) !important; font-weight: 600; }
+body.skin-business .up-referral,
+body.skin-business .up-links { border-bottom-color: var(--biz-border-soft) !important; }
+body.skin-business .up-referral-title { color: var(--biz-navy) !important; }
+body.skin-business .up-badge { color: var(--biz-navy) !important; background: #eef4f7 !important; border-radius: 4px !important; }
+body.skin-business .up-link { border: 1px solid var(--biz-border) !important; border-radius: 6px !important; color: var(--biz-ink) !important; }
+body.skin-business .up-link:focus { border-color: var(--biz-teal) !important; box-shadow: 0 0 0 3px rgba(20, 184, 166, .15) !important; }
+body.skin-business .up-copy-btn { background: var(--biz-navy) !important; border-radius: 6px !important; font-weight: 500 !important; }
+body.skin-business .up-copy-btn:hover { filter: none !important; background: var(--biz-navy-700) !important; }
+body.skin-business .up-link-item {
+    color: var(--biz-navy) !important;
+    border-radius: 6px !important;
+    font-size: 14px !important;
+    padding: 9px 8px !important;
+}
+body.skin-business .up-link-item i,
+body.skin-business .up-link-item svg.lucide { color: var(--biz-muted) !important; }
+body.skin-business .up-link-item:hover { background: #f2f6f9 !important; color: var(--biz-navy) !important; }
+body.skin-business .up-link-item:hover i,
+body.skin-business .up-link-item:hover svg.lucide { color: var(--biz-teal-dark) !important; }
+body.skin-business .up-logout { color: #b42318 !important; font-size: 14px !important; padding: 9px 8px !important; border-radius: 6px !important; }
+body.skin-business .up-logout:hover { background: #fef3f2 !important; }
+body.skin-business .tqn-link { border-radius: 6px !important; border-color: var(--biz-border) !important; color: var(--biz-ink) !important; font-weight: 500 !important; }
+body.skin-business .tqn-link.active { background: var(--biz-navy) !important; border-color: var(--biz-navy) !important; color: #fff !important; }
+
+/* ── Footer móvil: azul marino plano ─────────────────────────── */
+body.skin-business .mobile-footer {
+    background: var(--biz-navy) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-top: 1px solid #1c3a58 !important;
+    box-shadow: 0 -6px 18px rgba(15, 39, 66, .16) !important;
+}
+body.skin-business .mf-sidebar-btn {
+    background: var(--biz-teal) !important;
+    border: 1px solid var(--biz-teal-dark) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    font-weight: 600 !important;
+}
+body.skin-business .mf-sidebar-btn i { animation: none !important; }
+body.skin-business .mf-link { color: #b9cbd9 !important; border-radius: 8px !important; font-weight: 500 !important; }
+body.skin-business .mf-link.active,
+body.skin-business .mf-link:hover { background: rgba(20, 184, 166, .18) !important; color: #ffffff !important; }
+
+/* ── Encabezados de página: encabezado corporativo blanco ─────── */
+body.skin-business .page-head {
+    background: #ffffff !important;
+    color: var(--biz-navy) !important;
+    border: 1px solid var(--biz-border) !important;
+    border-left: 4px solid var(--biz-teal) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 3px rgba(15, 39, 66, .06) !important;
+    padding: 20px 24px !important;
+    margin-bottom: 16px !important;
+}
+body.skin-business .page-head::before { display: none !important; }
+body.skin-business .page-head .ph-title { color: var(--biz-navy) !important; font-size: 24px !important; font-weight: 700 !important; letter-spacing: -.4px !important; }
+body.skin-business .page-head .ph-sub { color: var(--biz-muted) !important; font-size: 13.5px !important; }
+body.skin-business .page-head .ph-crumb { color: var(--biz-teal-dark) !important; font-weight: 600 !important; }
+body.skin-business .ph-btn {
+    background: var(--biz-navy) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    height: 38px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .ph-btn:hover { background: var(--biz-navy-700) !important; color: #ffffff !important; transform: none !important; filter: none !important; }
+
+/* ── Superficies y tarjetas ───────────────────────────────────── */
+body.skin-business .app-content .card,
+body.skin-business .app-content .panel-card,
+body.skin-business .app-content .table-card,
+body.skin-business .app-content .quote-box,
+body.skin-business .app-content .location-card,
+body.skin-business .app-content .package-box,
+body.skin-business .app-content .shipment-card,
+body.skin-business .app-content .recharge-card,
+body.skin-business .app-content .stat-card,
+body.skin-business .app-content .flow-card,
+body.skin-business .app-content .chart-card,
+body.skin-business .app-content .stat-tile,
+body.skin-business .app-content .kpi-card,
+body.skin-business .app-content .wallet-kpi,
+body.skin-business .app-content .dash-track {
+    background: #ffffff !important;
+    border: 1px solid var(--biz-border) !important;
+    border-left: 3px solid var(--biz-teal) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 2px rgba(15, 39, 66, .04) !important;
+}
+body.skin-business .app-content .card h2,
+body.skin-business .app-content .card h3,
+body.skin-business .app-content .panel-card h2,
+body.skin-business .app-content .panel-card h3,
+body.skin-business .app-content .flow-card h2,
+body.skin-business .app-content .flow-card h3,
+body.skin-business .app-content .quote-box h2,
+body.skin-business .app-content .quote-box h3,
+body.skin-business .app-content .shipment-card h3,
+body.skin-business .app-content .chart-card h3,
+body.skin-business .app-content .package-box h2,
+body.skin-business .app-content .location-card h2,
+body.skin-business .app-content .recharge-card h2,
+body.skin-business .app-content .table-card h2,
+body.skin-business .app-content .section-title {
+    color: var(--biz-navy) !important;
+    font-weight: 600 !important;
+}
+body.skin-business .app-content .card label,
+body.skin-business .app-content .panel-card label,
+body.skin-business .app-content .flow-card label,
+body.skin-business .app-content .quote-box label,
+body.skin-business .app-content .shipment-card label,
+body.skin-business .app-content .package-box label,
+body.skin-business .app-content .location-card label,
+body.skin-business .app-content .recharge-card label {
+    color: #334f68 !important;
+    font-weight: 600 !important;
+}
+body.skin-business .app-content .muted,
+body.skin-business .app-content .print-sub,
+body.skin-business .app-content .acct-head p { color: var(--biz-muted) !important; }
+
+/* ── Botones ──────────────────────────────────────────────────── */
+body.skin-business .btn-primary,
+body.skin-business .btn-next,
+body.skin-business .btn-mini,
+body.skin-business .btn-action,
+body.skin-business .btn-cotizar,
+body.skin-business .btn-brand,
+body.skin-business .btn-submit,
+body.skin-business .create-btn,
+body.skin-business .action-cell button {
+    background: var(--biz-navy) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .btn-primary:hover,
+body.skin-business .btn-next:hover,
+body.skin-business .btn-mini:hover,
+body.skin-business .btn-action:hover,
+body.skin-business .btn-cotizar:hover,
+body.skin-business .btn-brand:hover,
+body.skin-business .btn-submit:hover,
+body.skin-business .create-btn:hover,
+body.skin-business .action-cell button:hover {
+    background: var(--biz-navy-700) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+body.skin-business .btn-mini.danger { background: #b42318 !important; }
+body.skin-business .btn-light,
+body.skin-business .btn-mini.ghost,
+body.skin-business .btn-sim {
+    background: #ffffff !important;
+    color: var(--biz-navy) !important;
+    border: 1px solid var(--biz-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+body.skin-business .btn-light:hover,
+body.skin-business .btn-mini.ghost:hover,
+body.skin-business .btn-sim:hover { background: #f2f6f9 !important; }
+
+/* ── Inputs ───────────────────────────────────────────────────── */
+body.skin-business .app-content input:not([type="checkbox"]):not([type="radio"]),
+body.skin-business .app-content select,
+body.skin-business .app-content textarea {
+    border-radius: 6px !important;
+    border-color: #cfdbe5 !important;
+    background-color: #ffffff !important;
+    color: var(--biz-navy) !important;
+}
+body.skin-business .app-content input:not([type="checkbox"]):not([type="radio"]):focus,
+body.skin-business .app-content select:focus,
+body.skin-business .app-content textarea:focus {
+    outline: none !important;
+    border-color: var(--biz-teal) !important;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, .16) !important;
+}
+
+/* ── Tablas compactas ─────────────────────────────────────────── */
+body.skin-business .app-content table,
+body.skin-business .app-content .wallet-table {
+    width: 100%;
+    border-collapse: collapse !important;
+    font-size: 12.5px !important;
+}
+body.skin-business .app-content table th,
+body.skin-business .app-content .wallet-table th {
+    padding: 8px 10px !important;
+    background: #f2f6f9 !important;
+    color: #40566a !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--biz-border) !important;
+    text-align: left;
+}
+body.skin-business .app-content table td,
+body.skin-business .app-content .wallet-table td {
+    padding: 8px 10px !important;
+    border-bottom: 1px solid var(--biz-border-soft) !important;
+    color: var(--biz-ink) !important;
+    font-size: 12.5px !important;
+    vertical-align: middle;
+}
+body.skin-business .app-content table tbody tr:hover,
+body.skin-business .app-content .wallet-table tbody tr:hover { background: #f7fbfc !important; }
+body.skin-business .app-content .pill.paid { background: var(--biz-teal-soft) !important; color: #0b6e68 !important; }
+body.skin-business .app-content .pill.cancelled { background: #fdecea !important; color: #9b2c22 !important; }
+body.skin-business .app-content .pill { border-radius: 4px !important; font-weight: 600 !important; }
+
+/* ── Inicio (dashboard) ───────────────────────────────────────── */
+body.skin-business .dash { gap: 14px; }
+body.skin-business .dash-hero {
+    background: #ffffff !important;
+    color: var(--biz-navy) !important;
+    border: 1px solid var(--biz-border) !important;
+    border-left: 4px solid var(--biz-teal) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 3px rgba(15, 39, 66, .06) !important;
+    padding: 24px 28px !important;
+}
+body.skin-business .dash-hero::before { display: none !important; }
+body.skin-business .dash-hero-art { display: none !important; }
+body.skin-business .dash-hero-text h1 { color: var(--biz-navy) !important; font-size: 26px !important; font-weight: 700 !important; letter-spacing: -.4px !important; }
+body.skin-business .dash-hero-text p { color: var(--biz-muted) !important; font-size: 14px !important; }
+body.skin-business .hero-promos {
+    background: #f2f8f8 !important;
+    border: 1px solid #d4ecea !important;
+    border-radius: 6px !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    padding: 7px 12px !important;
+}
+body.skin-business .hp-icon { color: var(--biz-teal-dark) !important; }
+body.skin-business .hp-tag { background: var(--biz-navy) !important; color: #ffffff !important; border-radius: 4px !important; font-weight: 600 !important; font-size: 10px !important; }
+body.skin-business .hp-msg { color: #26445e !important; font-weight: 500 !important; font-size: 13px !important; }
+body.skin-business .hp-dot { background: #c5d5e2 !important; }
+body.skin-business .hp-dot.active { background: var(--biz-teal-dark) !important; }
+body.skin-business .hero-form {
+    background: #f7f9fb !important;
+    border: 1px solid var(--biz-border) !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+}
+body.skin-business .hf-field label { color: #40566a !important; font-weight: 600 !important; }
+body.skin-business .hf-input {
+    background: #ffffff !important;
+    border: 1px solid #d5e0e9 !important;
+    border-radius: 6px !important;
+    height: 40px !important;
+}
+body.skin-business .hf-input:focus-within { border-color: var(--biz-teal) !important; box-shadow: 0 0 0 3px rgba(20, 184, 166, .16) !important; }
+body.skin-business .hf-input i,
+body.skin-business .hf-input svg.lucide { color: var(--biz-muted) !important; }
+body.skin-business .hf-submit {
+    background: var(--biz-teal) !important;
+    border-radius: 6px !important;
+    height: 40px !important;
+    padding: 0 22px !important;
+    box-shadow: none !important;
+    font-weight: 600 !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .hf-submit:hover { background: var(--biz-teal-dark) !important; transform: none !important; filter: none !important; }
+
+body.skin-business .dash-kpi {
+    background: #ffffff !important;
+    border: 1px solid var(--biz-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 2px rgba(15, 39, 66, .04) !important;
+    padding: 14px 16px !important;
+    gap: 12px !important;
+    transition: border-color .14s ease !important;
+}
+body.skin-business .dash-kpi:hover { transform: none !important; box-shadow: 0 1px 2px rgba(15, 39, 66, .04) !important; border-color: var(--biz-teal) !important; }
+body.skin-business .dk-icon,
+body.skin-business .dk-blue,
+body.skin-business .dk-green,
+body.skin-business .dk-amber,
+body.skin-business .dk-red {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 8px !important;
+    font-size: 17px !important;
+    background: #eef4f7 !important;
+    color: var(--biz-navy) !important;
+}
+body.skin-business .dk-body small { font-size: 12px !important; font-weight: 500 !important; color: var(--biz-muted) !important; }
+body.skin-business .dk-body strong { font-size: 24px !important; font-weight: 700 !important; color: var(--biz-navy) !important; }
+body.skin-business .dk-body strong[class*="-text"] { color: var(--biz-navy) !important; }
+
+body.skin-business .track-head h2 { color: var(--biz-navy) !important; font-weight: 600 !important; font-size: 16px !important; }
+body.skin-business .track-head h2 i,
+body.skin-business .track-head h2 svg.lucide { color: var(--biz-teal-dark) !important; }
+body.skin-business .track-updated { color: var(--biz-muted) !important; }
+body.skin-business .track-input { border-radius: 6px !important; border-color: #d5e0e9 !important; height: 40px !important; }
+body.skin-business .track-input:focus-within { border-color: var(--biz-teal) !important; box-shadow: 0 0 0 3px rgba(20, 184, 166, .16) !important; }
+body.skin-business .track-btn,
+body.skin-business .track-refresh {
+    height: 40px !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+}
+body.skin-business .track-btn { background: var(--biz-navy) !important; }
+body.skin-business .track-btn:hover { transform: none !important; filter: none !important; background: var(--biz-navy-700) !important; }
+body.skin-business .track-refresh { background: #ffffff !important; color: var(--biz-navy) !important; border: 1px solid var(--biz-border) !important; }
+body.skin-business .track-refresh:hover { background: #f2f6f9 !important; }
+
+/* ── Cuenta: pestañas y bloques ───────────────────────────────── */
+body.skin-business .acct-tabs {
+    background: #ffffff !important;
+    border: 1px solid var(--biz-border) !important;
+    border-radius: 8px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+}
+body.skin-business .acct-tab {
+    border-radius: 6px !important;
+    color: #40566a !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    padding: 9px 12px !important;
+}
+body.skin-business .acct-tab:hover { background: #eef4f7 !important; color: var(--biz-navy) !important; }
+body.skin-business .acct-tab.active {
+    background: var(--biz-navy) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+body.skin-business .acct-head { border-bottom: 1px solid var(--biz-border-soft) !important; }
+body.skin-business .acct-head-icon { background: #eef4f7 !important; color: var(--biz-navy) !important; border-radius: 8px !important; }
+body.skin-business .acct-head h2 { color: var(--biz-navy) !important; font-weight: 600 !important; }
+body.skin-business .acct-field label,
+body.skin-business .acct-form label { color: #334f68 !important; font-weight: 600 !important; }
+body.skin-business .acct-field input:not([type="checkbox"]):not([type="radio"]),
+body.skin-business .acct-field select,
+body.skin-business .acct-field textarea { border-radius: 6px !important; border-color: #cfdbe5 !important; height: 42px !important; }
+body.skin-business .acct-page .card:hover { box-shadow: 0 1px 2px rgba(15, 39, 66, .04) !important; }
+body.skin-business .acct-note { background: #f2f8f8 !important; border: 1px solid #d4ecea !important; border-radius: 6px !important; color: var(--biz-muted) !important; }
+body.skin-business .acct-note strong { color: var(--biz-navy) !important; }
+body.skin-business .skin-option,
+body.skin-business .acct-pref,
+body.skin-business .print-radio,
+body.skin-business .print-toggle-row { border-radius: 6px !important; border-color: var(--biz-border) !important; }
+body.skin-business .skin-option.selected,
+body.skin-business .print-radio.selected { background: #f2f8f8 !important; border-color: var(--biz-teal) !important; }
+body.skin-business .acct-form-actions { border-top-color: var(--biz-border-soft) !important; }
+body.skin-business .acct-form-actions .btn-primary { border-radius: 6px !important; box-shadow: none !important; }
+body.skin-business .print-radio.selected .print-radio-dot { border-color: var(--biz-teal) !important; }
+body.skin-business .print-radio.selected .print-radio-dot::after { background: var(--biz-teal) !important; }
+body.skin-business .print-toggle-row input:checked + .print-switch { background: var(--biz-teal) !important; }
+body.skin-business .skin-option input { accent-color: var(--biz-teal) !important; }
+body.skin-business .skin-option-body strong { color: var(--biz-navy) !important; }
+
+/* Admin: formulario de organizaciones */
+body.skin-business .org-skin-form label { color: #334f68 !important; font-weight: 600 !important; }
+body.skin-business .org-skin-form input:not([type="hidden"]),
+body.skin-business .org-skin-form select { border-radius: 6px !important; border-color: #cfdbe5 !important; height: 40px !important; }
+body.skin-business .org-skin-form select,
+body.skin-business .org-skin-table select { border-radius: 6px !important; }
+
+/* ── Avisos y estados ─────────────────────────────────────────── */
+body.skin-business .flash-ok,
+body.skin-business .flash-status,
+body.skin-business .app-content .alert-success {
+    background: var(--biz-teal-soft) !important;
+    border: 1px solid #bfe8e3 !important;
+    color: #0b6e68 !important;
+    border-radius: 6px !important;
+}
+body.skin-business .alert-error { border-radius: 6px !important; }
+
+/* ── Componentes específicos de módulos (sin tocar sus vistas) ── */
+body.skin-business .btn-add-carrier {
+    background: var(--biz-navy) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .btn-add-carrier:hover { background: var(--biz-navy-700) !important; filter: none !important; transform: none !important; box-shadow: none !important; }
+body.skin-business .btn-add-carrier:focus-visible,
+body.skin-business .btn-mini:focus-visible { outline: none !important; box-shadow: 0 0 0 3px rgba(20, 184, 166, .25) !important; }
+body.skin-business .admin-page .btn-mini.primary { background: var(--biz-navy) !important; border-radius: 6px !important; box-shadow: none !important; }
+body.skin-business .admin-page .btn-mini.edit { background: #ffffff !important; color: var(--biz-navy) !important; border: 1px solid var(--biz-border) !important; border-radius: 6px !important; box-shadow: none !important; }
+body.skin-business .admin-page .btn-mini.edit:hover { background: #f2f6f9 !important; box-shadow: none !important; }
+body.skin-business .admin-page .btn-mini.warn,
+body.skin-business .admin-page .btn-mini.success,
+body.skin-business .admin-page .btn-mini.danger { border-radius: 6px !important; box-shadow: none !important; }
+body.skin-business .admin-page .btn-mini.ghost { background: #ffffff !important; color: var(--biz-navy) !important; border: 1px solid var(--biz-border) !important; border-radius: 6px !important; }
+body.skin-business .info-card { background: #ffffff !important; border-color: var(--biz-border) !important; }
+body.skin-business .info-icon { background: var(--biz-teal-soft) !important; color: var(--biz-teal-dark) !important; border-radius: 8px !important; }
+body.skin-business .info-card h3 { color: var(--biz-navy) !important; }
+body.skin-business .info-card p { color: var(--biz-muted) !important; }
+body.skin-business .info-pill { background: #eef4f7 !important; color: var(--biz-navy) !important; border-radius: 4px !important; font-weight: 600 !important; }
+body.skin-business .info-pill img { border-radius: 3px !important; }
+body.skin-business .pill-initials { background: var(--biz-navy) !important; }
+body.skin-business .carrier-logo.carrier-logo-text { background: var(--biz-navy) !important; border-color: var(--biz-navy) !important; }
+body.skin-business .auth-note { background: #f2f8f8 !important; border: 1px solid #d4ecea !important; color: #26445e !important; border-radius: 6px !important; }
+body.skin-business .card .section-title,
+body.skin-business .app-content > .section-title { color: var(--biz-navy) !important; }
+
+/* ── Dashboard: envíos recientes ───────────────────────────────── */
+body.skin-business .recent-head h2 i,
+body.skin-business .recent-head h2 svg.lucide { color: var(--biz-teal-dark) !important; }
+body.skin-business .recent-new {
+    background: var(--biz-navy) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+    transition: background-color .14s ease !important;
+}
+body.skin-business .recent-new:hover {
+    background: var(--biz-navy-700) !important;
+    filter: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+/* ── Animaciones discretas ────────────────────────────────────── */
+body.skin-business a,
+body.skin-business button { transition-duration: .14s !important; }
+body.skin-business .kpi-card:hover,
+body.skin-business .kpi-card.magnetic:hover { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.skin-business *,
+    body.skin-business *::before,
+    body.skin-business *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+    }
+}
