@@ -152,7 +152,7 @@ Asegurarse de que `SENVIOS_BUSINESS_SKIN=false` en el `.env` de producción.
 
 ## 8. Notas y limitaciones
 
-- El `.env` local quedó con `SENVIOS_BUSINESS_SKIN=true` para pruebas visuales y el usuario demo `admin@senvios.com` quedó con skin `business`. Ambos son estado local, fuera de Git; si se desea un entorno limpio, poner el flag en `false` y el usuario en `classic`/`null`.
+- El `.env` local quedó con `SENVIOS_BUSINESS_SKIN=false` (flag desactivado) y el usuario demo `admin@senvios.com` quedó con skin `classic` (preferencia explícita) para un entorno limpio. Ambos son estado local, fuera de Git.
 - La tabla `carrier_accounts` sigue en 0 (observación del freeze E-01): las migraciones de carriers se aplican solo si la tabla está vacía; no afecta al skin.
 - Dependencia de CDNs externos (Google Fonts, Lucide unpkg) heredada de v0.5.0 (E-05); en una iteración futura conviene autohospedarlos.
 - No se tomaron capturas adicionales del skin en cada módulo; las comparativas cubren dashboard, carriers, sidebar móvil y pantallas de apariencia.
