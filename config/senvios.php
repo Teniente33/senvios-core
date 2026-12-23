@@ -6,13 +6,12 @@ return [
     |--------------------------------------------------------------------------
     | Senvios — Interruptores de producto
     |--------------------------------------------------------------------------
-    | El skin "Senvios Business" está desactivado por defecto. Con el flag en
-    | false, todas las pantallas (y la resolución de preferencias) devuelven
-    | el skin "Senvios Classic" sin cargar estilos ni scripts adicionales.
+    | El skin "Senvios Business" está activado por defecto. Se puede
+    | desactivar poniendo SENVIOS_BUSINESS_SKIN=false en el .env.
     */
 
     'features' => [
-        'business_skin' => (bool) env('SENVIOS_BUSINESS_SKIN', false),
+        'business_skin' => (bool) env('SENVIOS_BUSINESS_SKIN', true),
     ],
 
     'skins' => [
