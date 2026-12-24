@@ -13,9 +13,13 @@ use App\Services\Carriers\Drivers\TariffDriver;
  */
 class CarrierManager
 {
+    /** @var array<int, array{carrier:string,type:string,message:string}> */
+    protected array $errors = [];
+
     public function quote(array $payload): array
     {
         $results = [];
+        $this->errors = [];
 
         foreach (CarrierAccount::active()->get() as $account) {
             $driver = $this->driverFor($account);
@@ -28,10 +32,26 @@ class CarrierManager
                 $results = array_merge($results, $driver->quote($payload));
             } catch (\Throwable $e) {
                 logger()->error('Cotización falló para '.$account->name.': '.$e->getMessage());
+
+                $this->errors[] = [
+                    'carrier' => $account->name,
+                    'type' => $account->carrier,
+                    'message' => $e->getMessage(),
+                ];
             }
         }
 
         return $this->sortQuotes($results);
+    }
+
+    /**
+     * Errores de paqueterías en la última cotización.
+     *
+     * @return array<int, array{carrier:string,type:string,message:string}>
+     */
+    public function errors(): array
+    {
+        return $this->errors;
     }
 
     protected function driverFor(CarrierAccount $account): ?CarrierInterface

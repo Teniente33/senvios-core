@@ -186,6 +186,43 @@ class SkydropxCarrierTest extends TestCase
         $this->assertSame('skydropx', $results['FedEx Terrestre (By Skydropx)']['metadata']['quote_source']);
     }
 
+    public function test_quote_endpoint_returns_carrier_errors_when_a_carrier_fails(): void
+    {
+        $user = User::factory()->create();
+        $this->skydropxAccount();
+
+        Http::fake([
+            'sb-pro.skydropx.com/api/v1/oauth/token' => Http::response([
+                'access_token' => 'tok-sandbox',
+                'expires_in' => 7200,
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/quotations' => Http::response([
+                'error' => 'Sin cobertura para el código postal',
+            ], 422),
+        ]);
+
+        $response = $this->actingAs($user)->postJson('/quotes/calculate', [
+            'shipment_type' => 'nacional',
+            'origin_country' => 'MX',
+            'origin_zip' => '62000',
+            'destination_country' => 'MX',
+            'destination_zip' => '64000',
+            'weight' => 2,
+            'length' => 20,
+            'width' => 15,
+            'height' => 10,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('results', [])
+            ->assertJsonPath('errors.0.carrier', 'SkydropX')
+            ->assertJsonPath('errors.0.type', 'skydropx');
+
+        $this->assertStringContainsString('la cotización falló (HTTP 422)', $response->json('errors.0.message'));
+        $this->assertStringContainsString('Sin cobertura para el código postal', $response->json('errors.0.message'));
+    }
+
     public function test_skydropx_without_credentials_does_not_call_the_api(): void
     {
         $this->skydropxAccount(['api_key' => null]);

@@ -120,6 +120,7 @@ class ShipmentQuoteController extends Controller
             'success' => true,
             'quote_number' => $quote?->quote_number,
             'results' => $results,
+            'errors' => $manager->errors(),
         ]);
     }
 }

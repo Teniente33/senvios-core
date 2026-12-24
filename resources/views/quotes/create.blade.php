@@ -255,6 +255,22 @@ input:focus, select:focus {
 }
 .cp-colony:hover, .cp-colony.active { background: var(--blue-mid); color: #fff; }
 
+/* ── ERRORES DE COTIZACIÓN ── */
+.quote-errors {
+  margin: 18px 0 0;
+  padding: 14px 18px;
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: var(--radius);
+  background: #fff1f2;
+  color: #9f1239;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.quote-errors strong { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.quote-errors ul { margin: 0; padding-left: 18px; }
+.quote-errors li + li { margin-top: 4px; }
+
 /* ── RESULT TOOLBAR ── */
 .result-toolbar {
   display: flex;
@@ -969,6 +985,9 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
     </form>
   </section>
 
+  {{-- ── ERRORES DE PAQUETERÍAS ───────────────────────────────── --}}
+  <div id="quoteErrors" class="quote-errors" style="display:none" role="alert"></div>
+
   {{-- ── TOOLBAR (oculto hasta cotizar) ────────────────────────── --}}
   <section class="result-toolbar" id="resultToolbar" style="display:none">
     <div>
@@ -1550,6 +1569,25 @@ function createShipment(quote) {
   window.location.href = `${SENVIOS.shipmentsUrl}?${params.toString()}`;
 }
 
+// ── Errores de paqueterías al cotizar ───────────────────────────────────
+function renderQuoteErrors(errors) {
+  const box = document.getElementById('quoteErrors');
+  if (!box) return;
+  if (!errors || !errors.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation"></i> No se pudo cotizar con:</strong><ul>${
+    errors.map(e => `<li><b>${escapeHtml(e.carrier || e.type || 'Paquetería')}:</b> ${escapeHtml(e.message || 'Error desconocido')}</li>`).join('')
+  }</ul>`;
+  box.style.display = '';
+}
+
+function formatCarrierErrors(errors) {
+  return errors.map(e => `${e.carrier || e.type || 'Paquetería'}: ${e.message || 'Error desconocido'}`).join(' | ');
+}
+
 // ── Mostrar secciones de resultados ─────────────────────────────────────
 function showResultSections() {
   ['resultToolbar','quoteMetrics','quickFilters','compareBox'].forEach(id => {
@@ -1629,8 +1667,16 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
     }
 
     const data = await res.json();
+    const carrierErrors = Array.isArray(data.errors) ? data.errors : [];
+    renderQuoteErrors(carrierErrors);
+
     const quotes = data.results || [];
-    if (!quotes.length) throw new Error('Sin resultados de cotización');
+    if (!quotes.length) {
+      const detail = carrierErrors.length
+        ? formatCarrierErrors(carrierErrors)
+        : 'Sin resultados de cotización';
+      throw new Error(detail);
+    }
 
     allQuoteResults = quotes;
     currentQuoteNumber = data.quote_number || null;
@@ -1638,7 +1684,11 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
     showResultSections();
     sortQuotes(document.getElementById('sortBy').value, quotes);
     saveQuoteState();
-    showToast('Cotización completada');
+    if (carrierErrors.length) {
+      showToast('Cotización completada con paqueterías con error', true);
+    } else {
+      showToast('Cotización completada');
+    }
     document.getElementById('resultToolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   } catch (err) {
