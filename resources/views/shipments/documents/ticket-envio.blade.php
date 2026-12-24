@@ -85,7 +85,7 @@
     </div>
 
     <div class="branch">
-        <div class="city">{{ $companyName }}</div>
+        @if (trim((string) $companyName) !== '')<div class="city">{{ $companyName }}</div>@endif
         <div class="title">Sucursal</div>
         @foreach ($branchLines as $line)
             <div>{{ $line }}</div>

@@ -257,7 +257,13 @@ class ShipmentDocumentController extends Controller
     private function ticketBranding(User $user, Shipment $shipment): array
     {
         $brand = $user->brand;
-        $companyName = trim((string) ($brand?->company_name ?: $user->company ?: 'Senvios')) ?: 'Senvios';
+        $rawName = trim((string) ($brand?->company_name ?: $user->company ?: 'Senvios'));
+        $blocked = ['migratio', 'zr soluciones', 'zr soluciones'];
+        if (in_array(mb_strtolower($rawName), $blocked, true)) {
+            $companyName = '';
+        } else {
+            $companyName = $rawName !== '' ? $rawName : 'Senvios';
+        }
 
         $carrierKey = $this->carrierKey($shipment);
         $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
@@ -410,8 +416,13 @@ class ShipmentDocumentController extends Controller
     private function companyName(Request $request): string
     {
         $user = $request->user();
+        $rawName = trim((string) ($user->brand?->company_name ?: $user->company ?: 'Senvios'));
+        $blocked = ['migratio', 'zr soluciones'];
+        if (in_array(mb_strtolower($rawName), $blocked, true)) {
+            return '';
+        }
 
-        return trim((string) ($user->brand?->company_name ?: $user->company ?: 'Senvios')) ?: 'Senvios';
+        return $rawName !== '' ? $rawName : 'Senvios';
     }
 
     /**

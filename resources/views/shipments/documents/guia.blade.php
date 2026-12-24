@@ -140,7 +140,7 @@
                 </td>
                 <td style="width: {{ $isPullman ? '36%' : '37%' }}; font-size: 7px; line-height: 10px;">
                     <div style="font-weight: bold; color: #1e3a8a;">OFICINA DE ATENCIÓN</div>
-                    <div>{{ $company }}</div>
+                    @if (trim((string) $company) !== '')<div>{{ $company }}</div>@endif
                     <div>Servicio: {{ $fmt($shipment->service_name) }}</div>
                     <div>Guía: <strong>{{ $tracking }}</strong></div>
                     <div class="barcode-box" style="margin-top: 2px; padding: 1px 3px;">

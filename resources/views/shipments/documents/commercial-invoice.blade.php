@@ -33,7 +33,7 @@
     $mark = fn (bool $on) => $on ? '&#9632;' : '&#9633;';
 @endphp
     <div class="title">COMMERCIAL INVOICE</div>
-    <div class="company">{{ $company }}</div>
+    @if (trim((string) $company) !== '')<div class="company">{{ $company }}</div>@endif
 
     <table>
         <tr>

@@ -76,7 +76,7 @@
             </td>
             <td>
                 @if ($carrierLabel)<div class="company-name">{{ $carrierLabel }}</div>@endif
-                <div class="company-name" style="font-size: 6pt;">{{ $companyName }}</div>
+                @if (trim((string) $companyName) !== '')<div class="company-name" style="font-size: 6pt;">{{ $companyName }}</div>@endif
                 @if ($companyAddress !== '')
                     <div class="company-address">{{ $companyAddress }}</div>
                 @endif
