@@ -350,13 +350,35 @@ class SkydropxService
             throw new RuntimeException('SkydropX: no se pudo crear el envío (HTTP '.$response->status().'): '.$this->errorMessage($response->json(), $response->body()));
         }
 
-        $attributes = $response->json('data.attributes')
+        $postAttributes = $response->json('data.attributes')
             ?? $response->json('attributes')
             ?? $response->json('shipment')
             ?? $response->json();
 
+        if (! is_array($postAttributes)) {
+            $postAttributes = [];
+        }
+
+        $shipmentId = (string) ($response->json('data.id') ?? $postAttributes['id'] ?? '');
+
+        // El POST /shipments no devuelve el tracking number real ni la
+        // label_url; se obtienen consultando GET /shipments/{id} hasta que
+        // la guía esté disponible (status in_creation -> created).
+        $attributes = $postAttributes;
+        if ($shipmentId !== '') {
+            try {
+                $fetched = $this->waitForShipment($shipmentId);
+                $fetchedAttributes = $fetched['attributes'] ?? [];
+                if (is_array($fetchedAttributes) && ! empty($fetchedAttributes)) {
+                    $attributes = array_merge($postAttributes, $fetchedAttributes);
+                }
+            } catch (\Throwable $e) {
+                // Conserva los datos del POST si la consulta falla.
+            }
+        }
+
         return [
-            'id' => (string) ($response->json('data.id') ?? $attributes['id'] ?? ''),
+            'id' => $shipmentId !== '' ? $shipmentId : (string) ($attributes['id'] ?? ''),
             'tracking_number' => (string) ($attributes['tracking_number'] ?? $attributes['master_tracking_number'] ?? ''),
             'master_tracking_number' => isset($attributes['master_tracking_number']) ? (string) $attributes['master_tracking_number'] : null,
             'label_url' => isset($attributes['label_url']) ? (string) $attributes['label_url'] : null,
@@ -365,6 +387,42 @@ class SkydropxService
             'provider_name' => isset($attributes['provider_name']) ? (string) $attributes['provider_name'] : null,
             'raw' => $attributes,
         ];
+    }
+
+    /**
+     * Consulta GET /shipments/{id} hasta que la label_url esté disponible.
+     *
+     * @return array{attributes: array<string, mixed>}
+     */
+    protected function waitForShipment(string $shipmentId): array
+    {
+        $attempts = max(1, (int) config('services.skydropx.poll_attempts', 6));
+        $delayMs = max(0, (int) config('services.skydropx.poll_delay_ms', 700));
+        $attributes = [];
+
+        for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+            $response = $this->client()->get($this->baseUrl().'/shipments/'.rawurlencode($shipmentId));
+
+            if (! $response->successful()) {
+                throw new RuntimeException('SkydropX: no se pudo consultar el envío (HTTP '.$response->status().'): '.$this->errorMessage($response->json(), $response->body()));
+            }
+
+            $data = (array) $response->json();
+            $attributes = $data['data']['attributes'] ?? $data['attributes'] ?? $data['shipment'] ?? $data;
+            if (! is_array($attributes)) {
+                $attributes = [];
+            }
+
+            if (! empty($attributes['label_url'])) {
+                return ['attributes' => $attributes];
+            }
+
+            if ($attempt < $attempts && $delayMs > 0) {
+                usleep($delayMs * 1000);
+            }
+        }
+
+        return ['attributes' => $attributes];
     }
 
     /**

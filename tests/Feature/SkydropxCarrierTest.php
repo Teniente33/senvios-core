@@ -253,13 +253,24 @@ class SkydropxCarrierTest extends TestCase
                     'attributes' => [
                         'tracking_number' => 'TRKSDX00099',
                         'master_tracking_number' => 'TRKSDX00099',
+                        'tracking_status' => 'in_creation',
+                        'provider_name' => 'fedex',
+                    ],
+                ],
+            ], 201),
+            'sb-pro.skydropx.com/api/v1/shipments/ship-99' => Http::response([
+                'data' => [
+                    'id' => 'ship-99',
+                    'attributes' => [
+                        'tracking_number' => 'TRKSDX00099',
+                        'master_tracking_number' => 'TRKSDX00099',
                         'label_url' => 'https://labels.example/TRKSDX00099.pdf',
                         'tracking_url_provider' => 'https://track.example/TRKSDX00099',
                         'tracking_status' => 'created',
                         'provider_name' => 'fedex',
                     ],
                 ],
-            ], 201),
+            ], 200),
         ]);
     }
 
@@ -422,12 +433,23 @@ class SkydropxCarrierTest extends TestCase
                     'attributes' => [
                         'tracking_number' => 'TRK123456',
                         'master_tracking_number' => 'TRK123456',
+                        'tracking_status' => 'in_creation',
+                        'provider_name' => 'dhl',
+                    ],
+                ],
+            ], 201),
+            'sb-pro.skydropx.com/api/v1/shipments/ship-1' => Http::response([
+                'data' => [
+                    'id' => 'ship-1',
+                    'attributes' => [
+                        'tracking_number' => 'TRK123456',
+                        'master_tracking_number' => 'TRK123456',
                         'label_url' => 'https://labels.example/TRK123456.pdf',
                         'tracking_status' => 'created',
                         'provider_name' => 'dhl',
                     ],
                 ],
-            ], 201),
+            ], 200),
             'sb-pro.skydropx.com/api/v1/shipments/tracking*' => Http::response([
                 'data' => [[
                     'id' => 'evt-1',

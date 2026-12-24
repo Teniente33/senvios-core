@@ -436,8 +436,7 @@ class ShipmentController extends Controller
     {
         $metadata = $option['metadata'] ?? [];
 
-        return (($metadata['quote_source'] ?? null) === 'skydropx'
-                || ($metadata['carrier'] ?? null) === 'skydropx')
+        return ($metadata['quote_source'] ?? null) === 'skydropx'
             && ! empty($metadata['skydropx_rate_id']);
     }
 
@@ -461,8 +460,6 @@ class ShipmentController extends Controller
 
         $payload = $this->withResolvedPostalData($shipmentData);
         $payload['rate_id'] = (string) $metadata['skydropx_rate_id'];
-        $payload['quotation_id'] = (string) ($metadata['skydropx_quotation_id'] ?? '');
-        $payload['auto_advance'] = true;
 
         return (new SkydropxService($account))->createShipment($payload);
     }
