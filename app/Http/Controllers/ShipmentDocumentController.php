@@ -303,6 +303,8 @@ class ShipmentDocumentController extends Controller
             'companyAddress' => $branding['companyAddress'],
             'logo' => $branding['logo'],
             'carrierLabel' => $branding['carrierLabel'],
+            'barcode128' => Code128::dataUri($tracking),
+            'qr' => QrCode::dataUri($tracking),
             'website' => $brand?->website ?: null,
             'customerName' => $user->name,
             'items' => [[

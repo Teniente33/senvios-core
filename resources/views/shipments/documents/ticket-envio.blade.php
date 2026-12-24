@@ -27,6 +27,13 @@
         .items th.right, .items td.right { text-align: right; }
         .tracking { font-weight: bold; font-size: 8pt; margin: 1pt 0; }
         .tracking .num { letter-spacing: 0.3pt; }
+        .codes { margin: 4pt 0; }
+        .codes td { vertical-align: middle; }
+        .qr-cell { width: 34%; text-align: center; }
+        .qr-cell img { width: 38pt; height: 38pt; display: block; margin: 0 auto; }
+        .barcode-cell { padding-left: 5pt; text-align: center; }
+        .barcode-cell img { width: 100%; height: 14pt; display: block; }
+        .tracking-code { font-size: 7pt; font-weight: bold; text-align: center; letter-spacing: 0.5pt; line-height: 9pt; margin-top: 2pt; }
         .package { font-size: 6.6pt; margin-top: 3pt; }
         .totals td { padding: 1.6pt 0; font-size: 7pt; }
         .totals .k { text-align: right; font-weight: bold; padding-right: 4pt; white-space: nowrap; }
@@ -95,6 +102,20 @@
         </tr>
         <tr>
             <td colspan="2"><span class="k">Nombre del Cliente:</span> {{ $clientName }}</td>
+        </tr>
+    </table>
+
+    <div class="sep"></div>
+
+    <table class="codes">
+        <tr>
+            <td class="qr-cell">
+                <img src="{{ $qr }}" alt="Código QR {{ $tracking }}">
+            </td>
+            <td class="barcode-cell">
+                <img src="{{ $barcode128 }}" alt="Código de barras {{ $tracking }}">
+                <div class="tracking-code">{{ $tracking }}</div>
+            </td>
         </tr>
     </table>
 
