@@ -33,7 +33,6 @@ class ShipmentDocumentController extends Controller
     {
         $user = $request->user();
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
-        abort_unless($shipment->requiresCartaPorte(), 404);
 
         $pdf = Pdf::loadView('shipments.documents.carta-porte', [
             'shipment' => $shipment,
@@ -47,17 +46,28 @@ class ShipmentDocumentController extends Controller
     {
         $user = $request->user();
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
-        abort_unless($shipment->requiresCartaPorte(), 404);
 
         $code = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
-        $isPullman = str_contains(mb_strtolower((string) $shipment->service_name), 'pullman');
-        $brand = $isPullman ? 'Pullman' : 'Senvios';
-        $logoPath = public_path($isPullman ? 'images/carriers/pullman-logo.jpg' : 'images/carriers/senvios-logo.jpg');
-        $logoMime = 'image/jpeg';
+        $carrierKey = $this->carrierKey($shipment);
+        $isPullman = $carrierKey === 'pullman'
+            || str_contains(mb_strtolower((string) $shipment->service_name), 'pullman');
+        $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
+        $brand = $carrierLabel ?: 'Senvios';
 
-        $logo = is_file($logoPath)
-            ? 'data:' . $logoMime . ';base64,' . base64_encode(file_get_contents($logoPath))
-            : '';
+        // Logo de la paquetería (JPG para PDF); si no hay, logo de la marca o Senvios.
+        $logo = '';
+        $logoPath = $carrierKey ? $this->carrierLogoPath($carrierKey) : null;
+        if (! $logoPath || ! is_file($logoPath)) {
+            $brandLogo = $user->brand?->logo_path ? storage_path('app/public/' . $user->brand->logo_path) : null;
+            if ($brandLogo && is_file($brandLogo)) {
+                $mime = strtolower(pathinfo($brandLogo, PATHINFO_EXTENSION)) === 'png' ? 'image/png' : 'image/jpeg';
+                $logo = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($brandLogo));
+            } elseif (is_file($fallback = public_path('images/carriers/senvios-logo.jpg'))) {
+                $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($fallback));
+            }
+        } else {
+            $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($logoPath));
+        }
 
         $data = [
             'shipment' => $shipment,

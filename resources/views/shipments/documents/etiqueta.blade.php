@@ -2,47 +2,48 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Etiqueta de envío {{ $brand }} {{ $tracking }}</title>
+    <title>Etiqueta de envío {{ $brand }} {{ $shipment->tracking_number }}</title>
     <style>
         @page { margin: 0; }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 9pt; font-family: DejaVu Sans, sans-serif; font-size: 8pt; color: #0f172a; line-height: 1.25; }
+        body { margin: 0; padding: 6pt; font-family: DejaVu Sans, sans-serif; font-size: 7pt; color: #0f172a; line-height: 1.2; }
         table { border-collapse: collapse; width: 100%; }
         td, th { vertical-align: top; }
         .frame { border: 1.2pt solid #0f172a; }
-        .pad { padding: 5pt 6pt; }
+        .pad { padding: 3.5pt 5pt; }
         .center { text-align: center; }
         .right { text-align: right; }
         .bold { font-weight: bold; }
         .muted { color: #475569; }
         .head td { vertical-align: middle; }
-        .logo-cell { width: 34%; padding-right: 6pt; }
-        .logo-cell img { max-height: 30pt; max-width: 88pt; }
-        .brand-name { font-size: 15pt; font-weight: bold; color: #1e3a8a; line-height: 17pt; }
-        .doc-type { font-size: 9pt; font-weight: bold; color: #0f172a; letter-spacing: 0.6pt; }
+        .logo-cell { width: 34%; padding-right: 5pt; }
+        .logo-cell img { max-height: 24pt; max-width: 78pt; }
+        .brand-name { font-size: 13pt; font-weight: bold; color: #1e3a8a; line-height: 15pt; }
+        .doc-type { font-size: 8pt; font-weight: bold; color: #0f172a; letter-spacing: 0.5pt; }
         .sep { border-top: 0.8pt solid #0f172a; }
         .sep-dash { border-top: 0.6pt dashed #94a3b8; }
-        .section-title { font-size: 7pt; font-weight: bold; color: #ffffff; background: #1e3a8a; padding: 2pt 5pt; text-transform: uppercase; letter-spacing: 0.4pt; }
-        .route td { vertical-align: middle; padding: 5pt 6pt; }
-        .route .arrow { width: 10%; text-align: center; font-size: 15pt; font-weight: bold; color: #1e3a8a; }
-        .route .label { font-size: 6.5pt; font-weight: bold; color: #475569; text-transform: uppercase; }
-        .route .place { font-size: 11.5pt; font-weight: bold; color: #0f172a; line-height: 13pt; }
-        .codes td { vertical-align: middle; padding: 5pt 6pt; }
+        .section-title { font-size: 6.5pt; font-weight: bold; color: #ffffff; background: #1e3a8a; padding: 1.5pt 4pt; text-transform: uppercase; letter-spacing: 0.4pt; }
+        .route td { vertical-align: middle; padding: 3.5pt 5pt; }
+        .route .arrow { width: 10%; text-align: center; font-size: 13pt; font-weight: bold; color: #1e3a8a; }
+        .route .label { font-size: 6pt; font-weight: bold; color: #475569; text-transform: uppercase; }
+        .route .place { font-size: 10pt; font-weight: bold; color: #0f172a; line-height: 11.5pt; }
+        .codes td { vertical-align: middle; padding: 3.5pt 5pt; }
         .qr-cell { width: 30%; text-align: center; }
-        .qr-cell img { width: 68pt; height: 68pt; display: block; margin: 0 auto; }
-        .barcode-cell img { width: 100%; height: 46pt; display: block; }
-        .tracking { font-size: 13pt; font-weight: bold; text-align: center; letter-spacing: 1.2pt; margin-top: 3pt; }
-        .party td { padding: 2pt 5pt; font-size: 7.5pt; }
+        .qr-cell img { width: 58pt; height: 58pt; display: block; margin: 0 auto; }
+        .barcode-cell img { width: 100%; height: 36pt; display: block; }
+        .tracking { font-size: 11pt; font-weight: bold; text-align: center; letter-spacing: 1pt; margin-top: 2pt; }
+        .party td { padding: 1.3pt 4pt; font-size: 6.8pt; }
         .party .k { width: 22%; color: #475569; font-weight: bold; }
         .party .name { font-weight: bold; }
-        .data td { padding: 1.5pt 5pt; font-size: 7.5pt; }
+        .data td { padding: 1pt 4pt; font-size: 6.8pt; }
         .data .k { width: 26%; color: #475569; font-weight: bold; }
-        .footer { text-align: center; font-size: 6.5pt; color: #334155; padding: 3pt 5pt; }
+        .footer { text-align: center; font-size: 6pt; color: #334155; padding: 2pt 4pt; }
     </style>
 </head>
 <body>
 @php
     $fmt = fn ($v) => filled($v) ? $v : '';
+    $tracking = $shipment->tracking_number ?: ('SEN' . $shipment->id);
     $money = fn ($v) => '$' . number_format((float) ($v ?? 0), 2);
     $senderAddress = trim(implode(' ', array_filter([
         $shipment->sender_address,

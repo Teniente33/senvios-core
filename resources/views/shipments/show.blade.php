@@ -194,14 +194,12 @@
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn-secondary doc-preview-btn">
                             <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
                         </a>
-                        @if ($shipment->requiresCartaPorte())
-                            <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
-                                <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)
-                            </button>
-                            <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.carta-porte', $shipment) }}" data-doc-title="Carta porte">
-                                <i class="fa-solid fa-truck"></i> Carta porte (PDF)
-                            </button>
-                        @endif
+                        <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
+                            <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)
+                        </button>
+                        <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.carta-porte', $shipment) }}" data-doc-title="Carta porte">
+                            <i class="fa-solid fa-truck"></i> Carta porte (PDF)
+                        </button>
                     </div>
                 </div>
 
