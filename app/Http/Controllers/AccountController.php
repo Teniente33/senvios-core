@@ -156,6 +156,22 @@ class AccountController extends Controller
         return back()->with('status','Contraseña actualizada.');
     }
 
+    public function generateApiToken(Request $request)
+    {
+        $plain = $request->user()->generateApiToken();
+
+        return back()
+            ->with('status', 'API key generada. Cópiala ahora, no se volverá a mostrar.')
+            ->with('api_token_plain', $plain);
+    }
+
+    public function revokeApiToken(Request $request)
+    {
+        $request->user()->revokeApiToken();
+
+        return back()->with('status', 'API key revocada.');
+    }
+
     public function updateNotifications(Request $request)
     {
         $prefs = $request->only([

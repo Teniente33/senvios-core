@@ -41,6 +41,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'api_token_hash',
     ];
 
     /**
@@ -56,6 +57,7 @@ class User extends Authenticatable
             'pricing_profiles' => 'array',
             'notification_preferences' => 'array',
             'print_order_detail' => 'boolean',
+            'api_token_created_at' => 'datetime',
         ];
     }
 
@@ -92,5 +94,35 @@ class User extends Authenticatable
     public function billingProfile(): HasOne
     {
         return $this->hasOne(BillingProfile::class);
+    }
+
+    /**
+     * Genera una API key para la API de consumo y guarda solo su hash.
+     */
+    public function generateApiToken(): string
+    {
+        $plain = 'snv_' . bin2hex(random_bytes(24));
+
+        $this->forceFill([
+            'api_token_hash' => hash('sha256', $plain),
+            'api_token_last4' => substr($plain, -4),
+            'api_token_created_at' => now(),
+        ])->save();
+
+        return $plain;
+    }
+
+    public function revokeApiToken(): void
+    {
+        $this->forceFill([
+            'api_token_hash' => null,
+            'api_token_last4' => null,
+            'api_token_created_at' => null,
+        ])->save();
+    }
+
+    public function apiTokenHint(): ?string
+    {
+        return $this->api_token_last4 ? '••••' . $this->api_token_last4 : null;
     }
 }

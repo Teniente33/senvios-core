@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\CarrierAccount;
 use App\Models\Shipment;
+use App\Models\User;
 use App\Support\Code128;
 use App\Support\Pdf417;
 use App\Support\PdfMerger;
 use App\Support\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 class ShipmentDocumentController extends Controller
 {
@@ -101,37 +103,18 @@ class ShipmentDocumentController extends Controller
         $user = $request->user();
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
 
-        $brand = $user->brand;
-        $companyName = trim((string) ($brand?->company_name ?: $user->company ?: 'Senvios'));
+        $branding = $this->ticketBranding($user, $shipment);
+        $brand = $branding['brand'];
         $tracking = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
-
-        // Logo de la paquetería del envío (DHL, FedEx, UPS, ...).
-        $carrierKey = $this->carrierKey($shipment);
-        $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
-        $logo = '';
-        $carrierLogo = $carrierKey ? $this->carrierLogoPath($carrierKey) : null;
-        if ($carrierLogo && is_file($carrierLogo)) {
-            $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($carrierLogo));
-        }
-        if ($logo === '') {
-            $brandLogo = $brand?->logo_path ? storage_path('app/public/' . $brand->logo_path) : null;
-            if ($brandLogo && is_file($brandLogo)) {
-                $mime = strtolower(pathinfo($brandLogo, PATHINFO_EXTENSION)) === 'png' ? 'image/png' : 'image/jpeg';
-                $logo = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($brandLogo));
-            } elseif (is_file($fallback = public_path('images/carriers/senvios-logo.jpg'))) {
-                $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($fallback));
-            }
-        }
-
         $price = (float) ($shipment->service_price ?? 0);
         $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
 
         $data = [
             'shipment' => $shipment,
-            'companyName' => $companyName,
-            'companyAddress' => trim((string) ($brand?->address ?? '')),
-            'logo' => $logo,
-            'carrierLabel' => $carrierLabel,
+            'companyName' => $branding['companyName'],
+            'companyAddress' => $branding['companyAddress'],
+            'logo' => $branding['logo'],
+            'carrierLabel' => $branding['carrierLabel'],
             'barcode128' => Code128::dataUri($tracking),
             'qr' => QrCode::dataUri($tracking),
             'origin' => $this->originLabel($shipment),
@@ -157,13 +140,247 @@ class ShipmentDocumentController extends Controller
         return $this->respond($pdf, $request, 'ticket_venta_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
 
+    public function ticketEnvio(Request $request, Shipment $shipment)
+    {
+        $user = $request->user();
+        abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+
+        return $this->respond(
+            $this->buildTicketEnvio($user, $shipment),
+            $request,
+            $this->ticketEnvioFilename($shipment)
+        );
+    }
+
+    /**
+     * API: datos del ticket de envío y enlace de WhatsApp.
+     * Con ?format=pdf devuelve el PDF.
+     */
+    public function apiTicketEnvio(Request $request, string $tracking)
+    {
+        $shipment = $this->resolveShipmentForUser($request, $tracking);
+
+        if ($request->query('format') === 'pdf') {
+            return $this->respond($this->buildTicketEnvio($request->user(), $shipment), $request, $this->ticketEnvioFilename($shipment));
+        }
+
+        $expiresAt = now()->addDays(7);
+        $pdfUrl = URL::temporarySignedRoute('api.ticket-envio.pdf', $expiresAt, ['shipment' => $shipment->id]);
+
+        return response()->json([
+            'ok' => true,
+            'shipment' => [
+                'id' => $shipment->id,
+                'tracking_number' => $shipment->tracking_number,
+                'service_name' => $shipment->service_name,
+                'status' => $shipment->status,
+                'created_at' => $shipment->created_at?->toIso8601String(),
+            ],
+            'ticket' => [
+                'filename' => $this->ticketEnvioFilename($shipment),
+                'mime' => 'application/pdf',
+                'url' => $pdfUrl,
+                'expires_at' => $expiresAt->toIso8601String(),
+            ],
+            'whatsapp' => $this->ticketEnvioWhatsapp(
+                is_string($request->query('phone')) ? $request->query('phone') : null,
+                $shipment,
+                $pdfUrl
+            ),
+        ]);
+    }
+
+    /**
+     * API: PDF del ticket de envío (sin datos monetarios).
+     */
+    public function apiTicketEnvioPdf(Request $request, string $tracking)
+    {
+        $shipment = $this->resolveShipmentForUser($request, $tracking);
+
+        return $this->respond(
+            $this->buildTicketEnvio($request->user(), $shipment),
+            $request,
+            $this->ticketEnvioFilename($shipment)
+        );
+    }
+
+    /**
+     * API: enlace de WhatsApp con el mensaje y la URL firmada del ticket.
+     */
+    public function apiTicketEnvioWhatsapp(Request $request, string $tracking)
+    {
+        $shipment = $this->resolveShipmentForUser($request, $tracking);
+        $expiresAt = now()->addDays(7);
+        $pdfUrl = URL::temporarySignedRoute('api.ticket-envio.pdf', $expiresAt, ['shipment' => $shipment->id]);
+        $phone = $request->input('phone');
+
+        return response()->json([
+            'ok' => true,
+            'ticket' => [
+                'filename' => $this->ticketEnvioFilename($shipment),
+                'url' => $pdfUrl,
+                'expires_at' => $expiresAt->toIso8601String(),
+            ],
+            'whatsapp' => $this->ticketEnvioWhatsapp(
+                is_string($phone) ? $phone : null,
+                $shipment,
+                $pdfUrl
+            ),
+        ]);
+    }
+
+    /**
+     * Descarga del ticket de envío por URL firmada (sin API key).
+     */
+    public function ticketEnvioPdfSigned(Request $request, Shipment $shipment)
+    {
+        $user = $shipment->user;
+        abort_unless($user !== null, 404);
+
+        return $this->respond(
+            $this->buildTicketEnvio($user, $shipment),
+            $request,
+            $this->ticketEnvioFilename($shipment)
+        );
+    }
+
+    /**
+     * Datos de marca para los tickets: logo de la paquetería (o de la marca)
+     * y nombre de la empresa.
+     */
+    private function ticketBranding(User $user, Shipment $shipment): array
+    {
+        $brand = $user->brand;
+        $companyName = trim((string) ($brand?->company_name ?: $user->company ?: 'Senvios')) ?: 'Senvios';
+
+        $carrierKey = $this->carrierKey($shipment);
+        $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
+
+        $logo = '';
+        $carrierLogo = $carrierKey ? $this->carrierLogoPath($carrierKey) : null;
+        if ($carrierLogo && is_file($carrierLogo)) {
+            $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($carrierLogo));
+        }
+        if ($logo === '') {
+            $brandLogo = $brand?->logo_path ? storage_path('app/public/' . $brand->logo_path) : null;
+            if ($brandLogo && is_file($brandLogo)) {
+                $mime = strtolower(pathinfo($brandLogo, PATHINFO_EXTENSION)) === 'png' ? 'image/png' : 'image/jpeg';
+                $logo = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($brandLogo));
+            } elseif (is_file($fallback = public_path('images/carriers/senvios-logo.jpg'))) {
+                $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($fallback));
+            }
+        }
+
+        return [
+            'companyName' => $companyName,
+            'companyAddress' => trim((string) ($brand?->address ?? '')),
+            'brand' => $brand,
+            'logo' => $logo,
+            'carrierLabel' => $carrierLabel,
+        ];
+    }
+
+    /**
+     * Genera el ticket de envío (58mm) sin datos monetarios.
+     */
+    private function buildTicketEnvio(User $user, Shipment $shipment)
+    {
+        $branding = $this->ticketBranding($user, $shipment);
+        $brand = $branding['brand'];
+        $tracking = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
+        $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
+
+        $data = [
+            'shipment' => $shipment,
+            'companyName' => $branding['companyName'],
+            'companyAddress' => $branding['companyAddress'],
+            'logo' => $branding['logo'],
+            'carrierLabel' => $branding['carrierLabel'],
+            'barcode128' => Code128::dataUri($tracking),
+            'qr' => QrCode::dataUri($tracking),
+            'origin' => $this->originLabel($shipment),
+            'destination' => $this->destinationLabel($shipment),
+            'website' => $brand?->website ?: null,
+            'customerName' => $user->name,
+            'items' => [[
+                'description' => trim(($shipment->service_name ?: 'Servicio de envío') . ($content ? ' · ' . $content : '')),
+                'qty' => 1,
+            ]],
+        ];
+
+        $width = 164.41;
+        $height = $this->ticketHeight($data, $width, 'shipments.documents.ticket-envio');
+
+        return Pdf::loadView('shipments.documents.ticket-envio', $data)
+            ->setPaper([0, 0, $width, $height]);
+    }
+
+    private function ticketEnvioFilename(Shipment $shipment): string
+    {
+        return 'ticket_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf';
+    }
+
+    /**
+     * Busca el envío por número de guía (o id) y valida que sea del usuario.
+     */
+    private function resolveShipmentForUser(Request $request, string $tracking): Shipment
+    {
+        $value = trim($tracking);
+        $shipment = Shipment::where('tracking_number', $value)->first();
+        if (! $shipment && ctype_digit($value)) {
+            $shipment = Shipment::find((int) $value);
+        }
+
+        abort_unless($shipment !== null, 404);
+
+        $user = $request->user();
+        abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+
+        return $shipment;
+    }
+
+    /**
+     * Mensaje y enlace de WhatsApp con la URL del ticket de envío.
+     */
+    private function ticketEnvioWhatsapp(?string $phone, Shipment $shipment, string $pdfUrl): array
+    {
+        $phone = $this->normalizeWhatsappPhone($phone ?: $shipment->receiver_phone);
+        $tracking = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
+        $name = trim((string) $shipment->receiver_name);
+        $greeting = $name !== '' ? 'Hola ' . $name : 'Hola';
+
+        $message = $greeting . ', te comparto tu ticket de envío.'
+            . ' Guía: ' . $tracking
+            . '. Servicio: ' . ($shipment->service_name ?: 'Envío')
+            . '. Ticket: ' . $pdfUrl;
+
+        return [
+            'phone' => $phone,
+            'message' => $message,
+            'url' => 'https://wa.me/' . ($phone ?: '') . '?text=' . rawurlencode($message),
+        ];
+    }
+
+    private function normalizeWhatsappPhone(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if ($digits === '') {
+            return null;
+        }
+        if (strlen($digits) === 10) {
+            $digits = '52' . $digits;
+        }
+
+        return $digits;
+    }
+
     /**
      * Calcula el alto necesario del ticket midiendo el contenido renderizado.
      */
-    private function ticketHeight(array $data, float $width): float
+    private function ticketHeight(array $data, float $width, string $view = 'shipments.documents.ticket'): float
     {
         $bottom = 0;
-        $measure = Pdf::loadView('shipments.documents.ticket', $data)->getDomPDF();
+        $measure = Pdf::loadView($view, $data)->getDomPDF();
         $measure->setCallbacks([[
             'event' => 'end_frame',
             'f' => function ($frame) use (&$bottom) {

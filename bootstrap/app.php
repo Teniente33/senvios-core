@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'api.token' => \App\Http\Middleware\AuthenticateApiToken::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

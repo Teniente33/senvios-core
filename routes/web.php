@@ -100,6 +100,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('shipments.carta-porte');
     Route::get('/shipments/{shipment}/ticket', [ShipmentDocumentController::class, 'ticket'])
         ->name('shipments.ticket');
+    Route::get('/shipments/{shipment}/ticket-envio', [ShipmentDocumentController::class, 'ticketEnvio'])
+        ->name('shipments.ticket-envio');
     Route::get('/shipments/{shipment}/guia', [ShipmentDocumentController::class, 'guia'])
         ->name('shipments.guia');
 
@@ -301,6 +303,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/cuenta/perfil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::post('/cuenta/password', [AccountController::class, 'updatePassword'])->name('account.password');
     Route::post('/cuenta/notificaciones', [AccountController::class, 'updateNotifications'])->name('account.notifications');
+    Route::post('/cuenta/api-token', [AccountController::class, 'generateApiToken'])->name('account.api-token.generate');
+    Route::delete('/cuenta/api-token', [AccountController::class, 'revokeApiToken'])->name('account.api-token.revoke');
     Route::post('/cuenta/direcciones', [AccountController::class, 'storeAddress'])->name('account.addresses.store');
     Route::put('/cuenta/direcciones/{address}', [AccountController::class, 'updateAddress'])->name('account.addresses.update');
     Route::delete('/cuenta/direcciones/{address}', [AccountController::class, 'destroyAddress'])->name('account.addresses.destroy');
