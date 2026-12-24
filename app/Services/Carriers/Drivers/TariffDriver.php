@@ -46,6 +46,7 @@ class TariffDriver implements CarrierInterface
         $deliveryFactor = $deliveryType === 'sucursal' ? 0.92 : 1.0;
 
         $results = [];
+        $sourceSuffix = $this->account->carrier === 'zr_soluciones' ? ' (By ZR Soluciones)' : '';
 
         foreach ($profile['services'] as $service) {
             $price = ((float) $service['base'] + ((float) $service['per_kg'] * $billable)) * $multiplier * $typeFactor * $deliveryFactor;
@@ -54,7 +55,7 @@ class TariffDriver implements CarrierInterface
 
             $results[] = new QuoteResultDTO(
                 carrier: $this->account->name,
-                service: $service['name'],
+                service: $service['name'].$sourceSuffix,
                 price: $price,
                 delivery_time: $eta <= 24 ? $eta.' h' : ceil($eta / 24).' días',
                 delivery_type: $service['mode'],

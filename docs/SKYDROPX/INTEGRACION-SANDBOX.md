@@ -51,10 +51,19 @@ Las variables del `.env` se usan si la cuenta no tiene API Key.
    `address_to` y `parcels`. Luego consulta `GET /api/v1/quotations/{id}`
    hasta que `is_completed` es `true` (reintentos con `SKYDROPX_POLL_ATTEMPTS`
    y `SKYDROPX_POLL_DELAY_MS`).
-3. **Tarifas:** cada rate con `success` y `total` > 0 se devuelve como opción
-   de Senvios (`carrier` = nombre de la cuenta, `service` =
-   `Paquetería - Servicio`). El `rate_id` y el `quotation_id` se guardan en
-   `metadata` de la opción y de la cotización.
+3. **Tarifas:** cada rate con `success` distinto de `false` y un importe > 0
+   (`total` o `amount`) se devuelve como opción de Senvios, sea de FedEx, DHL,
+   UPS, Estafeta, Paquete Express u otra paquetería disponible en la cuenta.
+   - `carrier` = paquetería real del rate (por ejemplo `FedEx`, `DHL`, `UPS`,
+     `Estafeta`, `Paquete Express`) y se usa su logo en la cotización.
+   - `service` = `Paquetería Servicio (By Skydropx)`, por ejemplo
+     `Paquete Express Second Day (By Skydropx)` o
+     `DHL Express (By Skydropx)`. El texto se puede cambiar con
+     `SKYDROPX_LABEL_SOURCE`.
+   - Si una tarifa se cotiza desde una cuenta ZR Soluciones, el servicio lleva
+     el sufijo `(By ZR Soluciones)`.
+   - El `rate_id`, `quotation_id`, paquetería y origen se guardan en
+     `metadata` de la opción y de la cotización.
 4. **Envío:** `POST /api/v1/shipments` con `rate_id`, direcciones,
    `consignment_note` y `package_type`. En sandbox envía `auto_advance=true`
    para que el rastreo avance solo (created → picked_up → in_transit →

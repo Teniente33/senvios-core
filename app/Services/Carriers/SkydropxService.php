@@ -162,22 +162,39 @@ class SkydropxService
             }
 
             $rateId = (string) ($rate['id'] ?? '');
-            $total = (float) ($rate['total'] ?? $rate['amount'] ?? 0);
+            $total = $this->numericAmount($rate['total'] ?? null);
+            if ($total <= 0) {
+                $total = $this->numericAmount($rate['amount'] ?? null);
+            }
 
             if ($rateId === '' || $total <= 0) {
                 continue;
             }
 
-            $provider = trim((string) ($rate['provider_display_name'] ?? $rate['provider_name'] ?? 'SkydropX')) ?: 'SkydropX';
-            $serviceName = trim((string) ($rate['provider_service_name'] ?? '')) ?: 'Servicio';
+            $providerKey = $this->providerKey((string) ($rate['provider_name'] ?? $rate['provider_display_name'] ?? ''));
+            $provider = trim((string) ($rate['provider_display_name'] ?? ''));
+            if ($provider === '') {
+                $provider = $this->providerDisplayName($providerKey, (string) ($rate['provider_name'] ?? ''));
+            }
+
+            $serviceName = trim((string) ($rate['provider_service_name'] ?? ''));
+            if ($serviceName === '') {
+                $serviceName = $this->humanizeServiceCode((string) ($rate['provider_service_code'] ?? ''));
+            }
+            if ($serviceName === '') {
+                $serviceName = 'Servicio';
+            }
+
             $carrierName = trim((string) ($rate['provider_name'] ?? '')) ?: $provider;
 
             $result[] = [
                 'quotation_id' => $quotationId,
                 'rate_id' => $rateId,
                 'carrier_name' => $carrierName,
+                'provider_key' => $providerKey,
                 'provider' => $provider,
                 'service' => $serviceName,
+                'service_code' => isset($rate['provider_service_code']) ? (string) $rate['provider_service_code'] : null,
                 'total' => $total,
                 'currency' => strtoupper((string) ($rate['currency_code'] ?? 'MXN')),
                 'days' => isset($rate['days']) ? (int) $rate['days'] : null,
@@ -186,6 +203,76 @@ class SkydropxService
         }
 
         return $result;
+    }
+
+    /**
+     * Convierte importes de la API (string u objeto) a número.
+     */
+    protected function numericAmount(mixed $value): float
+    {
+        if (is_numeric($value)) {
+            return (float) $value;
+        }
+
+        if (is_string($value)) {
+            $clean = str_replace([',', '$', ' '], '', $value);
+
+            return is_numeric($clean) ? (float) $clean : 0.0;
+        }
+
+        return 0.0;
+    }
+
+    /**
+     * Clave normalizada de la paquetería del rate (fedex, dhl, ups, estafeta,
+     * paquete_express, ...) para elegir logo y nombre.
+     */
+    protected function providerKey(string $name): string
+    {
+        $key = strtolower((string) preg_replace('/[^a-z0-9]+/i', '', $name));
+
+        return match (true) {
+            $key === '' => 'skydropx',
+            str_contains($key, 'paquete') || str_contains($key, 'paquetexpress') => 'paquete_express',
+            str_contains($key, 'fedex') => 'fedex',
+            str_contains($key, 'dhl') => 'dhl',
+            str_contains($key, 'ups') => 'ups',
+            str_contains($key, 'estafeta') => 'estafeta',
+            str_contains($key, 'redpack') => 'redpack',
+            str_contains($key, '99') => '99minutos',
+            default => $key,
+        };
+    }
+
+    protected function providerDisplayName(string $providerKey, string $fallback): string
+    {
+        $names = [
+            'fedex' => 'FedEx',
+            'dhl' => 'DHL',
+            'ups' => 'UPS',
+            'estafeta' => 'Estafeta',
+            'paquete_express' => 'Paquete Express',
+            'redpack' => 'Redpack',
+            '99minutos' => '99 Minutos',
+            'jyt' => 'J&T Express',
+            'carssa' => 'Carssa',
+            'skydropx' => 'SkydropX',
+        ];
+
+        if (isset($names[$providerKey])) {
+            return $names[$providerKey];
+        }
+
+        $fallback = trim($fallback);
+
+        return $fallback !== '' ? ucwords(str_replace(['_', '-'], ' ', $fallback)) : 'SkydropX';
+    }
+
+    protected function humanizeServiceCode(string $code): string
+    {
+        $code = trim(str_replace(['_', '-'], ' ', $code));
+
+        return $code !== '' ? ucwords(strtolower($code)) : '';
     }
 
     /**
@@ -205,11 +292,12 @@ class SkydropxService
             }
 
             $data = (array) $response->json();
-            if (isset($data['data']) && is_array($data['data']) && ! isset($data['rates'])) {
+            if (isset($data['data']) && is_array($data['data']) && ! isset($data['rates']) && ! isset($data['is_completed'])) {
                 $data = $data['data'];
             }
 
-            $completed = $data['is_completed'] ?? (($data['status'] ?? null) === 'is_completed');
+            $completed = (($data['is_completed'] ?? false) === true)
+                || (($data['status'] ?? null) === 'is_completed');
 
             if ($completed) {
                 return $data;

@@ -1271,7 +1271,11 @@ const CARRIER_LOGO_FILES = {
   'logo-coordi': 'coordi.webp',
   'logo-estrellablanca': 'estrella-blanca.svg',
   'logo-yaslan': 'yaslan.svg',
-  'logo-ampm': 'ampm.svg'
+  'logo-ampm': 'ampm.svg',
+  'logo-jyt': 'jyt.svg',
+  'logo-carssa': 'carssa.svg',
+  'logo-zr': 'zr.svg',
+  'logo-skydropx': 'skydropx.svg'
 };
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, function (c) {

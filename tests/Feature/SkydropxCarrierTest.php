@@ -24,6 +24,7 @@ class SkydropxCarrierTest extends TestCase
         config()->set('services.skydropx.client_secret', null);
         config()->set('services.skydropx.poll_attempts', 1);
         config()->set('services.skydropx.poll_delay_ms', 0);
+        config()->set('services.skydropx.label_source', 'Skydropx');
     }
 
     protected function skydropxAccount(array $overrides = []): CarrierAccount
@@ -77,6 +78,16 @@ class SkydropxCarrierTest extends TestCase
                         'provider_service_name' => 'Standard',
                         'total' => '100',
                     ],
+                    [
+                        'id' => 'rate-4',
+                        'success' => true,
+                        'provider_name' => 'paquetexpress',
+                        'provider_service_name' => 'Second Day',
+                        'provider_service_code' => 'second_day',
+                        'currency_code' => 'MXN',
+                        'total' => '180.00',
+                        'days' => 2,
+                    ],
                 ],
             ], 200),
         ]);
@@ -110,20 +121,33 @@ class SkydropxCarrierTest extends TestCase
 
         $results = app(CarrierManager::class)->quote($this->quotePayload());
 
-        $this->assertCount(2, $results);
+        $this->assertCount(3, $results);
 
         $byService = collect($results)->keyBy('service');
-        $dhl = $byService['DHL - Express'];
-        $fedex = $byService['FedEx - Terrestre'];
+        $dhl = $byService['DHL Express (By Skydropx)'];
+        $fedex = $byService['FedEx Terrestre (By Skydropx)'];
+        $paquetexpress = $byService['Paquete Express Second Day (By Skydropx)'];
 
-        $this->assertSame('SkydropX', $dhl->carrier);
+        $this->assertSame('DHL', $dhl->carrier);
         $this->assertSame(250.5, $dhl->price);
         $this->assertSame('Aéreo', $dhl->mode);
+        $this->assertSame('logo-dhl', $dhl->logo_class);
+        $this->assertSame('DHL', $dhl->metadata['skydropx_provider']);
+        $this->assertSame('dhl', $dhl->metadata['skydropx_provider_key']);
+        $this->assertSame('skydropx', $dhl->metadata['quote_source']);
         $this->assertSame('rate-1', $dhl->metadata['skydropx_rate_id']);
         $this->assertSame('quot-1', $dhl->metadata['skydropx_quotation_id']);
         $this->assertSame('sandbox', $dhl->metadata['skydropx_mode']);
+
+        $this->assertSame('FedEx', $fedex->carrier);
         $this->assertSame('Terrestre', $fedex->mode);
         $this->assertSame(199.0, $fedex->price);
+        $this->assertSame('logo-fedex', $fedex->logo_class);
+
+        $this->assertSame('Paquete Express', $paquetexpress->carrier);
+        $this->assertSame(180.0, $paquetexpress->price);
+        $this->assertSame('logo-paq', $paquetexpress->logo_class);
+        $this->assertSame('paquete_express', $paquetexpress->metadata['skydropx_provider_key']);
 
         Http::assertSent(fn ($request) => $request->url() === 'https://sb-pro.skydropx.com/api/v1/oauth/token'
             && $request->isForm()
@@ -156,8 +180,10 @@ class SkydropxCarrierTest extends TestCase
         $response->assertOk()->assertJsonPath('success', true);
 
         $results = collect($response->json('results'))->keyBy('service');
-        $this->assertSame('rate-2', $results['FedEx - Terrestre']['metadata']['skydropx_rate_id']);
-        $this->assertSame('quot-1', $results['FedEx - Terrestre']['metadata']['skydropx_quotation_id']);
+        $this->assertSame('rate-2', $results['FedEx Terrestre (By Skydropx)']['metadata']['skydropx_rate_id']);
+        $this->assertSame('quot-1', $results['FedEx Terrestre (By Skydropx)']['metadata']['skydropx_quotation_id']);
+        $this->assertSame('FedEx', $results['FedEx Terrestre (By Skydropx)']['carrier']);
+        $this->assertSame('skydropx', $results['FedEx Terrestre (By Skydropx)']['metadata']['quote_source']);
     }
 
     public function test_skydropx_without_credentials_does_not_call_the_api(): void
