@@ -61,6 +61,10 @@ class Shipment extends Model
 
         'service_name',
         'service_price',
+        'provider_shipment_id',
+        'master_tracking_number',
+        'label_url',
+        'tracking_url',
         'last_synced_at',
         'sync_error',
     ];

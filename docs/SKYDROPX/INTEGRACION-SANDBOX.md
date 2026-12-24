@@ -64,10 +64,17 @@ Las variables del `.env` se usan si la cuenta no tiene API Key.
      el sufijo `(By ZR Soluciones)`.
    - El `rate_id`, `quotation_id`, paquetería y origen se guardan en
      `metadata` de la opción y de la cotización.
-4. **Envío:** `POST /api/v1/shipments` con `rate_id`, direcciones,
-   `consignment_note` y `package_type`. En sandbox envía `auto_advance=true`
-   para que el rastreo avance solo (created → picked_up → in_transit →
-   last_mile → delivered). Devuelve `tracking_number`, `label_url` y estado.
+4. **Envío:** al crear un envío en `/shipments` con un servicio cotizado por
+   SkydropX, `ShipmentController::store` toma `skydropx_rate_id` y
+   `skydropx_quotation_id` de la metadata de la cotización y llama a
+   `POST /api/v1/shipments` con `rate_id`, direcciones, `consignment_note` y
+   `package_type`. En sandbox envía `auto_advance=true` para que el rastreo
+   avance solo (created → picked_up → in_transit → last_mile → delivered).
+   Devuelve `tracking_number`, `label_url` y estado. El envío guarda el
+   `tracking_number` de SkydropX, `provider_shipment_id`,
+   `master_tracking_number`, `label_url` y `tracking_url`. Si SkydropX falla,
+   no se crea el envío local ni se debita saldo y se muestra el error.
+   Columnas nuevas: migración `2026_12_24_000003_add_skydropx_fields_to_shipments.php`.
 5. **Rastreo:** `GET /api/v1/shipments/tracking?tracking_number=…&carrier_name=…`.
 
 Notas de la API: las tarifas valen 24 horas, el límite es ~2 solicitudes por

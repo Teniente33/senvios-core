@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientBalanceException;
 use App\Http\Requests\Shipments\StoreShipmentRequest;
+use App\Models\CarrierAccount;
 use App\Models\Quote;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Models\UserAddress;
 use App\Models\UserPackage;
+use App\Services\Carriers\SkydropxService;
+use App\Services\Postal\PostalCodeService;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -253,6 +256,29 @@ class ShipmentController extends Controller
         $shipmentData = collect($data)->except($controlFields)->all();
         $price = (float) $shipmentData['service_price'];
 
+        // Si el servicio viene de Skydropx, crea el envío en su API antes de
+        // guardar y cobrar. Si falla, no se crea nada ni se debita saldo.
+        if ($this->isSkydropxQuoteOption($chosen)) {
+            try {
+                $skydropx = $this->createSkydropxShipment($chosen, $shipmentData);
+            } catch (\Throwable $e) {
+                logger()->error('Skydropx no pudo crear el envío: '.$e->getMessage());
+
+                return back()->withInput()->withErrors([
+                    'service_name' => 'Skydropx no pudo crear el envío: '.$e->getMessage(),
+                ]);
+            }
+
+            $shipmentData['provider_shipment_id'] = ($skydropx['id'] ?? '') !== '' ? $skydropx['id'] : null;
+            $shipmentData['master_tracking_number'] = $skydropx['master_tracking_number'] ?? null;
+            $shipmentData['label_url'] = $skydropx['label_url'] ?? null;
+            $shipmentData['tracking_url'] = $skydropx['tracking_url_provider'] ?? null;
+
+            if (! empty($skydropx['tracking_number'])) {
+                $shipmentData['tracking_number'] = $skydropx['tracking_number'];
+            }
+        }
+
         try {
             $shipment = DB::transaction(function () use ($shipmentData, $price, $data, $request, $wallets, $user) {
                 $shipment = Shipment::create($shipmentData);
@@ -401,6 +427,90 @@ class ShipmentController extends Controller
         }
 
         UserPackage::create($attributes + ['user_id' => $user->id]);
+    }
+
+    /**
+     * Indica si la opción elegida se cotizó por Skydropx.
+     */
+    protected function isSkydropxQuoteOption(array $option): bool
+    {
+        $metadata = $option['metadata'] ?? [];
+
+        return (($metadata['quote_source'] ?? null) === 'skydropx'
+                || ($metadata['carrier'] ?? null) === 'skydropx')
+            && ! empty($metadata['skydropx_rate_id']);
+    }
+
+    /**
+     * Crea el envío en Skydropx con el rate_id y quotation_id de la cotización.
+     */
+    protected function createSkydropxShipment(array $option, array $shipmentData): array
+    {
+        $metadata = $option['metadata'] ?? [];
+        $account = null;
+
+        if (! empty($metadata['carrier_account_id'])) {
+            $account = CarrierAccount::where('carrier', 'skydropx')->find((int) $metadata['carrier_account_id']);
+        }
+
+        $account ??= CarrierAccount::where('carrier', 'skydropx')->where('is_active', true)->first();
+
+        if (! $account) {
+            throw new \RuntimeException('No hay una cuenta Skydropx activa.');
+        }
+
+        $payload = $this->withResolvedPostalData($shipmentData);
+        $payload['rate_id'] = (string) $metadata['skydropx_rate_id'];
+        $payload['quotation_id'] = (string) ($metadata['skydropx_quotation_id'] ?? '');
+        $payload['auto_advance'] = true;
+
+        return (new SkydropxService($account))->createShipment($payload);
+    }
+
+    /**
+     * Completa ciudad, estado y colonia con el código postal si el formulario no los trae.
+     */
+    protected function withResolvedPostalData(array $shipmentData): array
+    {
+        $postal = app(PostalCodeService::class);
+
+        foreach (['sender', 'receiver'] as $prefix) {
+            $zip = trim((string) ($shipmentData[$prefix.'_postal_code'] ?? ''));
+            $country = strtoupper(trim((string) ($shipmentData[$prefix.'_country'] ?? 'MX'))) ?: 'MX';
+
+            if ($zip === '' || (! blank($shipmentData[$prefix.'_city'] ?? null)
+                && ! blank($shipmentData[$prefix.'_state'] ?? null)
+                && ! blank($shipmentData[$prefix.'_colony'] ?? null))) {
+                continue;
+            }
+
+            try {
+                $lookup = $postal->lookup($zip, $country);
+            } catch (\Throwable $e) {
+                $lookup = null;
+            }
+
+            if (! is_array($lookup)) {
+                continue;
+            }
+
+            if (blank($shipmentData[$prefix.'_state'] ?? null) && ! empty($lookup['state'])) {
+                $shipmentData[$prefix.'_state'] = $lookup['state'];
+            }
+
+            if (blank($shipmentData[$prefix.'_city'] ?? null)) {
+                $city = $lookup['city'] ?? $lookup['municipality'] ?? null;
+                if (! empty($city)) {
+                    $shipmentData[$prefix.'_city'] = $city;
+                }
+            }
+
+            if (blank($shipmentData[$prefix.'_colony'] ?? null) && ! empty($lookup['colonies'][0])) {
+                $shipmentData[$prefix.'_colony'] = $lookup['colonies'][0];
+            }
+        }
+
+        return $shipmentData;
     }
 
     /**

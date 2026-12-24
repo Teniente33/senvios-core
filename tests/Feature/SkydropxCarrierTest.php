@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\CarrierAccount;
+use App\Models\Shipment;
 use App\Models\User;
 use App\Services\Carriers\CarrierManager;
 use App\Services\Carriers\SkydropxService;
+use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -221,6 +223,177 @@ class SkydropxCarrierTest extends TestCase
 
         $this->assertStringContainsString('la cotización falló (HTTP 422)', $response->json('errors.0.message'));
         $this->assertStringContainsString('Sin cobertura para el código postal', $response->json('errors.0.message'));
+    }
+
+    protected function fakeSandboxForShipmentFlow(): void
+    {
+        Http::fake([
+            'sb-pro.skydropx.com/api/v1/oauth/token' => Http::response([
+                'access_token' => 'tok-sandbox',
+                'expires_in' => 7200,
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/quotations' => Http::response(['id' => 'quot-flow'], 201),
+            'sb-pro.skydropx.com/api/v1/quotations/quot-flow' => Http::response([
+                'id' => 'quot-flow',
+                'is_completed' => true,
+                'rates' => [[
+                    'id' => 'rate-flow-1',
+                    'success' => true,
+                    'provider_name' => 'fedex',
+                    'provider_display_name' => 'FedEx',
+                    'provider_service_name' => 'Express Saver',
+                    'currency_code' => 'MXN',
+                    'total' => '199.00',
+                    'days' => 2,
+                ]],
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/shipments' => Http::response([
+                'data' => [
+                    'id' => 'ship-99',
+                    'attributes' => [
+                        'tracking_number' => 'TRKSDX00099',
+                        'master_tracking_number' => 'TRKSDX00099',
+                        'label_url' => 'https://labels.example/TRKSDX00099.pdf',
+                        'tracking_url_provider' => 'https://track.example/TRKSDX00099',
+                        'tracking_status' => 'created',
+                        'provider_name' => 'fedex',
+                    ],
+                ],
+            ], 201),
+        ]);
+    }
+
+    public function test_full_sandbox_flow_quotes_and_creates_skydropx_shipment_from_store(): void
+    {
+        $user = User::factory()->create();
+        app(WalletService::class)->credit($user, 500, 'Saldo inicial');
+        $this->skydropxAccount();
+        $this->fakeSandboxForShipmentFlow();
+
+        $quote = $this->actingAs($user)->postJson('/quotes/calculate', [
+            'shipment_type' => 'nacional',
+            'origin_country' => 'MX',
+            'origin_zip' => '62000',
+            'destination_country' => 'MX',
+            'destination_zip' => '64000',
+            'weight' => 2,
+            'length' => 20,
+            'width' => 15,
+            'height' => 10,
+            'declared_value' => 500,
+        ])->assertOk();
+
+        $quoteNumber = $quote->json('quote_number');
+        $option = collect($quote->json('results'))->firstWhere('service', 'FedEx Express Saver (By Skydropx)');
+        $this->assertNotNull($option);
+        $this->assertSame('rate-flow-1', $option['metadata']['skydropx_rate_id']);
+        $this->assertSame('quot-flow', $option['metadata']['skydropx_quotation_id']);
+
+        $response = $this->actingAs($user)->post('/shipments', [
+            'quote_number' => $quoteNumber,
+            'service_carrier' => $option['carrier'],
+            'service_name' => $option['service'],
+            'sender_name' => 'Remitente Prueba',
+            'sender_phone' => '7771234567',
+            'sender_email' => 'remitente@example.com',
+            'sender_address' => 'Calle 1',
+            'sender_postal_code' => '62000',
+            'sender_country' => 'MX',
+            'receiver_name' => 'Destinatario Prueba',
+            'receiver_phone' => '8111234567',
+            'receiver_email' => 'destino@example.com',
+            'receiver_address' => 'Calle 2',
+            'receiver_postal_code' => '64000',
+            'receiver_country' => 'MX',
+            'weight' => 2,
+            'length' => 20,
+            'width' => 15,
+            'height' => 10,
+            'declared_value' => 500,
+        ]);
+
+        $shipment = Shipment::first();
+        $this->assertNotNull($shipment);
+        $response->assertRedirect('/shipments/'.$shipment->id);
+
+        $this->assertSame('TRKSDX00099', $shipment->tracking_number);
+        $this->assertSame('TRKSDX00099', $shipment->master_tracking_number);
+        $this->assertSame('ship-99', $shipment->provider_shipment_id);
+        $this->assertSame('https://labels.example/TRKSDX00099.pdf', $shipment->label_url);
+        $this->assertSame('https://track.example/TRKSDX00099', $shipment->tracking_url);
+        $this->assertSame('FedEx - FedEx Express Saver (By Skydropx)', $shipment->service_name);
+        $this->assertSame(199.0, (float) $shipment->service_price);
+        $this->assertSame(301.0, (float) $user->wallet()->first()->balance);
+        $this->assertDatabaseCount('shipment_events', 1);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://sb-pro.skydropx.com/api/v1/shipments'
+            && $request->hasHeader('Authorization', 'Bearer tok-sandbox')
+            && $request['shipment']['rate_id'] === 'rate-flow-1'
+            && $request['shipment']['auto_advance'] === true
+            && $request['shipment']['address_from']['postal_code'] === '62000'
+            && $request['shipment']['address_from']['area_level1'] === 'Morelos'
+            && $request['shipment']['address_to']['name'] === 'Destinatario Prueba'
+            && $request['shipment']['address_to']['area_level2'] === 'Monterrey');
+    }
+
+    public function test_store_does_not_create_shipment_or_charge_when_skydropx_fails(): void
+    {
+        $user = User::factory()->create();
+        app(WalletService::class)->credit($user, 500, 'Saldo inicial');
+        $this->skydropxAccount();
+
+        Http::fake([
+            'sb-pro.skydropx.com/api/v1/oauth/token' => Http::response([
+                'access_token' => 'tok-sandbox',
+                'expires_in' => 7200,
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/quotations' => Http::response(['id' => 'quot-flow'], 201),
+            'sb-pro.skydropx.com/api/v1/quotations/quot-flow' => Http::response([
+                'id' => 'quot-flow',
+                'is_completed' => true,
+                'rates' => [[
+                    'id' => 'rate-flow-1',
+                    'success' => true,
+                    'provider_name' => 'fedex',
+                    'provider_display_name' => 'FedEx',
+                    'provider_service_name' => 'Express Saver',
+                    'currency_code' => 'MXN',
+                    'total' => '199.00',
+                    'days' => 2,
+                ]],
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/shipments' => Http::response([
+                'error' => 'El rate_id expiró',
+            ], 422),
+        ]);
+
+        $quote = $this->actingAs($user)->postJson('/quotes/calculate', [
+            'shipment_type' => 'nacional',
+            'origin_country' => 'MX',
+            'origin_zip' => '62000',
+            'destination_country' => 'MX',
+            'destination_zip' => '64000',
+            'weight' => 2,
+            'length' => 20,
+            'width' => 15,
+            'height' => 10,
+        ])->assertOk();
+
+        $option = $quote->json('results.0');
+
+        $this->actingAs($user)->post('/shipments', [
+            'quote_number' => $quote->json('quote_number'),
+            'service_carrier' => $option['carrier'],
+            'service_name' => $option['service'],
+            'sender_name' => 'Remitente Prueba',
+            'receiver_name' => 'Destinatario Prueba',
+            'sender_postal_code' => '62000',
+            'receiver_postal_code' => '64000',
+            'weight' => 2,
+        ])->assertSessionHasErrors('service_name');
+
+        $this->assertDatabaseCount('shipments', 0);
+        $this->assertSame(500.0, (float) $user->wallet()->first()->balance);
     }
 
     public function test_skydropx_without_credentials_does_not_call_the_api(): void
