@@ -126,6 +126,7 @@ class SkydropxCarrierTest extends TestCase
         $this->assertSame(199.0, $fedex->price);
 
         Http::assertSent(fn ($request) => $request->url() === 'https://sb-pro.skydropx.com/api/v1/oauth/token'
+            && $request->isForm()
             && $request['client_id'] === 'client-123'
             && $request['client_secret'] === 'secret-456'
             && $request['grant_type'] === 'client_credentials');

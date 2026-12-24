@@ -43,8 +43,10 @@ Las variables del `.env` se usan si la cuenta no tiene API Key.
 
 ## 3. Flujo implementado
 
-1. **Token:** `POST /api/v1/oauth/token` con `grant_type=client_credentials`.
-   El token dura ~2 horas y se guarda en caché hasta 60 s antes de expirar.
+1. **Token:** `POST /api/v1/oauth/token` con `Content-Type: application/x-www-form-urlencoded` y los campos `grant_type=client_credentials`, `client_id` y `client_secret`.
+   Se envía al host del ambiente: `https://sb-pro.skydropx.com/api/v1/oauth/token` (sandbox) o `https://api-pro.skydropx.com/api/v1/oauth/token` (producción).
+   El token dura ~2 horas y se guarda en caché hasta 60 s antes de expirar;
+   las demás llamadas lo envían como `Authorization: Bearer <token>`.
 2. **Cotización:** `POST /api/v1/quotations` con `quotation.address_from`,
    `address_to` y `parcels`. Luego consulta `GET /api/v1/quotations/{id}`
    hasta que `is_completed` es `true` (reintentos con `SKYDROPX_POLL_ATTEMPTS`

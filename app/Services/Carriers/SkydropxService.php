@@ -98,13 +98,14 @@ class SkydropxService
             return (string) $cached;
         }
 
+        // La API de Skydropx exige form-urlencoded en /api/v1/oauth/token.
         $response = Http::timeout($this->timeout())
             ->acceptJson()
-            ->asJson()
+            ->asForm()
             ->post($this->baseUrl().'/oauth/token', [
+                'grant_type' => 'client_credentials',
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
-                'grant_type' => 'client_credentials',
             ]);
 
         if (! $response->successful()) {
