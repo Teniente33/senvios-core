@@ -197,7 +197,7 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
-     * API: PDF del ticket de envío (datos del envío y costos).
+     * API: PDF del ticket de envío (datos del envío, sin montos).
      */
     public function apiTicketEnvioPdf(Request $request, string $tracking)
     {
@@ -287,7 +287,7 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
-     * Genera el ticket de envío (58mm) con los datos del envío y sus costos.
+     * Genera el ticket de envío (58mm) con los datos del envío (sin montos).
      */
     private function buildTicketEnvio(User $user, Shipment $shipment)
     {

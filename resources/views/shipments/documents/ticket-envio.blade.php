@@ -102,17 +102,13 @@
 
     <table class="items">
         <tr>
-            <th style="width: 38%;">ARTÍCULO</th>
-            <th class="center" style="width: 14%;">CANT.</th>
-            <th class="right" style="width: 24%;">PRECIO</th>
-            <th class="right" style="width: 24%;">TOTAL</th>
+            <th style="width: 70%;">ARTÍCULO</th>
+            <th class="center" style="width: 30%;">CANT.</th>
         </tr>
         @foreach ($items as $item)
             <tr>
                 <td>{{ $item['description'] }}@if ($packageLine !== '')<br><span style="font-size: 5.8pt;">{{ $packageLine }}</span>@endif</td>
                 <td class="center">{{ $item['qty'] ?? 1 }}@if (! empty($shipment->weight))<br><span style="font-size: 5.8pt;">{{ $shipment->weight }} KG</span>@endif</td>
-                <td class="right">{{ $money($item['price'] ?? 0) }}</td>
-                <td class="right">{{ $money($item['total'] ?? ((float) ($item['qty'] ?? 1) * (float) ($item['price'] ?? 0))) }}</td>
             </tr>
         @endforeach
     </table>
@@ -127,23 +123,6 @@
     </div>
 
     <div class="sep"></div>
-
-    <table class="totals">
-        <tr>
-            <td class="k">IMPORTE:</td>
-            <td class="v">{{ $money($subtotal) }}</td>
-        </tr>
-        @foreach ($charges as $charge)
-            <tr>
-                <td class="k">{{ mb_strtoupper($charge['label'] ?? 'CARGO') }}:</td>
-                <td class="v">{{ $money($charge['value'] ?? 0) }}</td>
-            </tr>
-        @endforeach
-        <tr class="grand">
-            <td class="k">TOTAL:</td>
-            <td class="v bold">{{ $money($total) }}</td>
-        </tr>
-    </table>
 
     <div class="sign">
         Firma
