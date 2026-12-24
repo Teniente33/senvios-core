@@ -151,56 +151,46 @@
     <table>
         <thead>
             <tr>
-                <th>No. of Packages</th>
-                <th>No. of Units</th>
-                <th>Net Weight (LBS / KGS)</th>
-                <th>Description of Goods</th>
-                <th>Country / Terr. of MFR</th>
-                <th>Unit Value</th>
-                <th>Total Value</th>
-                <th>Harmonized Tariff Number</th>
-                <th>Unit of Measure</th>
+                <th class="center" style="width: 5%;">No.</th>
+                <th>Item Description</th>
+                <th class="center" style="width: 11%;">HS Code</th>
+                <th class="center" style="width: 11%;">Country of Origin</th>
+                <th class="center" style="width: 6%;">Qty</th>
+                <th class="center" style="width: 7%;">UOM</th>
+                <th class="center" style="width: 10%;">Unit Value</th>
+                <th class="center" style="width: 11%;">Sub-Total Value</th>
+                <th class="center" style="width: 12%;">Unit Net Weight</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td class="center">1</td>
-                <td class="center">1</td>
-                <td class="center">{{ $weightLabel($weight) }}</td>
                 <td>{{ $shipment->package_content ?: 'Mercancía' }}</td>
-                <td class="center">{{ $shipment->sender_country ?: 'MX' }}</td>
-                <td class="right">{{ number_format($value, 2) }}</td>
-                <td class="right">{{ number_format($value, 2) }}</td>
                 <td class="center">{{ $shipment->hs_code ?: '—' }}</td>
+                <td class="center">{{ $shipment->sender_country ?: 'MX' }}</td>
+                <td class="center">1</td>
                 <td class="center">EA</td>
+                <td class="right">{{ number_format($value, 2) }}</td>
+                <td class="right">{{ number_format($value, 2) }}</td>
+                <td class="center">{{ $weightLabel($weight) }}</td>
             </tr>
         </tbody>
     </table>
 
     <table>
         <tr>
-            <td style="width: 34%;">
-                <div class="lbl">Special Instructions</div>
-                <div class="field small">{{ $shipment->receiver_references ?: '—' }}</div>
+            <td style="width: 58%;" rowspan="2">
+                <div class="bold">Comments:</div>
+                <div class="field small">{{ $shipment->receiver_references ?: '' }}</div>
             </td>
-            <td style="width: 22%;">
-                <div class="lbl">Total Pkgs</div>
-                <div class="field center bold">1</div>
-            </td>
-            <td style="width: 22%;">
-                <div class="lbl">Total Units</div>
-                <div class="field center bold">1</div>
-            </td>
-            <td style="width: 22%;">
-                <div class="lbl">Total Net Weight (LBS/KGS)</div>
-                <div class="field center bold">{{ $weightLabel($weight) }}</div>
-            </td>
+            <th class="center" style="width: 14%;">No. of Packages</th>
+            <th class="center" style="width: 14%;">Total Goods Value</th>
+            <th class="center" style="width: 14%;">Total Weight</th>
         </tr>
         <tr>
-            <td colspan="4">
-                <div class="lbl">Total Gross Weight (Indicate LBS/KGS)</div>
-                <div class="field bold">{{ $weightLabel($weight) }}</div>
-            </td>
+            <td class="center bold">1</td>
+            <td class="right bold">{{ $currency }} {{ number_format($value, 2) }}</td>
+            <td class="center bold">{{ $weightLabel($weight) }}</td>
         </tr>
     </table>
 
