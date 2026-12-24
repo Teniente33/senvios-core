@@ -48,7 +48,7 @@ class CarrierAccount extends Model
     /** Requisitos de acceso de cada paquetería (texto de ayuda en el formulario). */
     public const AUTH_NOTES = [
         'zr_soluciones' => 'ZR Soluciones: usa tu API Key del portal (se envía en el header X-Api-Key). Cotizar y generar guía requiere además un Idempotency-Key (UUID v4) por operación.',
-        'skydropx' => 'SkydropX: usa el Client ID y Client Secret (Conexiones > API). Se intercambian por un token Bearer en /api/v1/oauth/token; también puedes usar una API Key clásica.',
+        'skydropx' => 'SkydropX: usa el Client ID y Client Secret (Conexiones > API). En API Key captura "client_id:client_secret" o define SKYDROPX_CLIENT_ID y SKYDROPX_CLIENT_SECRET en el .env. Con SKYDROPX_MODE=sandbox se usa el ambiente de pruebas (sb-pro.skydropx.com).',
         'fedex' => 'FedEx: número de cuenta y credenciales de producción (API key / secret).',
         'dhl' => 'DHL: número de cuenta y credenciales de la API (API key / secret).',
         'ups' => 'UPS: número de cuenta y credenciales OAuth de tu cuenta UPS.',
@@ -78,6 +78,7 @@ class CarrierAccount extends Model
         'estrella_blanca' => 'estrella-blanca.svg',
         'yaslan' => 'yaslan.svg',
         'ampm' => 'ampm.svg',
+        'skydropx' => 'skydropx.svg',
     ];
 
     public static function logoFileFor(string $carrier): ?string

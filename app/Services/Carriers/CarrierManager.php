@@ -4,6 +4,7 @@ namespace App\Services\Carriers;
 
 use App\Models\CarrierAccount;
 use App\Services\Carriers\Contracts\CarrierInterface;
+use App\Services\Carriers\Drivers\SkydropxDriver;
 use App\Services\Carriers\Drivers\TariffDriver;
 
 /**
@@ -37,6 +38,10 @@ class CarrierManager
     {
         if (! array_key_exists($account->carrier, CarrierAccount::CARRIERS)) {
             return null;
+        }
+
+        if ($account->carrier === 'skydropx') {
+            return new SkydropxDriver($account);
         }
 
         return new TariffDriver($account);

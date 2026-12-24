@@ -84,6 +84,7 @@ class ShipmentQuoteController extends Controller
                 'badge' => $q->badge,
                 'badgeType' => $q->badge_type,
                 'logoClass' => $q->logo_class,
+                'metadata' => $q->metadata,
             ];
         }, $results);
 

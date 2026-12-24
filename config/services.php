@@ -101,6 +101,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | SkydropX (cotizaciones, envíos y rastreo)
+    |--------------------------------------------------------------------------
+    |
+    | Modo "sandbox" usa https://sb-pro.skydropx.com/api/v1; "production" usa
+    | https://api-pro.skydropx.com/api/v1. Las credenciales también pueden
+    | capturarse en la cuenta SkydropX del administrador (api_key con formato
+    | "client_id:client_secret" o JSON).
+    |
+    */
+
+    'skydropx' => [
+        'mode' => env('SKYDROPX_MODE', 'sandbox'),
+        'base_url' => env('SKYDROPX_BASE_URL'),
+        'client_id' => env('SKYDROPX_CLIENT_ID'),
+        'client_secret' => env('SKYDROPX_CLIENT_SECRET'),
+        'timeout' => (int) env('SKYDROPX_TIMEOUT', 20),
+        'poll_attempts' => (int) env('SKYDROPX_POLL_ATTEMPTS', 6),
+        'poll_delay_ms' => (int) env('SKYDROPX_POLL_DELAY_MS', 700),
+        'consignment_note' => env('SKYDROPX_CONSIGNMENT_NOTE', '53102400'),
+        'package_type' => env('SKYDROPX_PACKAGE_TYPE', '4G'),
+        'tracking_carrier' => env('SKYDROPX_TRACKING_CARRIER', 'skydropx'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Código postal (SEPOMEX / Zippopotam)
     |--------------------------------------------------------------------------
     */

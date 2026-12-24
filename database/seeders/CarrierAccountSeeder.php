@@ -27,6 +27,7 @@ class CarrierAccountSeeder extends Seeder
             'estrella_blanca' => 'Estrella Blanca',
             'yaslan' => 'Yaslan',
             'ampm' => 'ampm',
+            'skydropx' => 'SkydropX',
         ];
 
         foreach ($names as $carrier => $name) {
