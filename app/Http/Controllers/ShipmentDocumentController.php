@@ -113,8 +113,10 @@ class ShipmentDocumentController extends Controller
             }
         }
 
-        // 58mm de ancho x 100mm de alto, vertical (1mm = 72/25.4 pt).
-        $pdf = Pdf::loadView('shipments.documents.ticket', [
+        $price = (float) ($shipment->service_price ?? 0);
+        $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
+
+        $data = [
             'shipment' => $shipment,
             'companyName' => $companyName,
             'companyAddress' => trim((string) ($brand?->address ?? '')),
@@ -126,9 +128,45 @@ class ShipmentDocumentController extends Controller
             'destination' => $this->destinationLabel($shipment),
             'website' => $brand?->website ?: null,
             'customerName' => $user->name,
-        ])->setPaper([0, 0, 164.41, 283.46]);
+            'items' => [[
+                'description' => trim(($shipment->service_name ?: 'Servicio de envío') . ($content ? ' · ' . $content : '')),
+                'qty' => 1,
+                'price' => $price,
+                'total' => $price,
+            ]],
+            'charges' => [['label' => 'IVA', 'value' => 0]],
+        ];
+
+        // Ticket térmico: 58mm de ancho (164.41 pt). El alto crece según el
+        // contenido (items y cargos) para que siempre quepa en una sola hoja.
+        $width = 164.41;
+        $height = $this->ticketHeight($data, $width);
+        $pdf = Pdf::loadView('shipments.documents.ticket', $data)
+            ->setPaper([0, 0, $width, $height]);
 
         return $this->respond($pdf, $request, 'ticket_venta_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+    }
+
+    /**
+     * Calcula el alto necesario del ticket midiendo el contenido renderizado.
+     */
+    private function ticketHeight(array $data, float $width): float
+    {
+        $bottom = 0;
+        $measure = Pdf::loadView('shipments.documents.ticket', $data)->getDomPDF();
+        $measure->setCallbacks([[
+            'event' => 'end_frame',
+            'f' => function ($frame) use (&$bottom) {
+                $y = $frame->get_position('y') + $frame->get_margin_height();
+                if ($y > $bottom) {
+                    $bottom = $y;
+                }
+            },
+        ]]);
+        $measure->setPaper([0, 0, $width, 5000]);
+        $measure->render();
+
+        return max(283.46, ceil($bottom + 8));
     }
 
     /**

@@ -185,6 +185,15 @@
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.ticket', $shipment) }}" data-doc-title="Ticket de venta">
                             <i class="fa-solid fa-receipt"></i> Ticket de venta (PDF)
                         </button>
+                        @php
+                            $waPhone = preg_replace('/\D+/', '', (string) $shipment->receiver_phone);
+                            if (strlen($waPhone) === 10) $waPhone = '52' . $waPhone;
+                            $waText = rawurlencode('Hola ' . ($shipment->receiver_name ?: '') . ', te comparto tu ticket de venta. Guía: ' . ($shipment->tracking_number ?: ('SEN' . $shipment->id)) . '. Servicio: ' . ($shipment->service_name ?: 'Envío') . '. Total: $' . number_format((float) ($shipment->service_price ?? 0), 2) . ' MXN.');
+                            $waUrl = 'https://wa.me/' . $waPhone . '?text=' . $waText;
+                        @endphp
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn-secondary doc-preview-btn">
+                            <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
+                        </a>
                         @if ($shipment->requiresCartaPorte())
                             <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
                                 <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)

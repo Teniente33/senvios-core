@@ -52,6 +52,21 @@
     $price = (float) ($shipment->service_price ?? 0);
     $packageLine = trim(($shipment->package_type ?: 'PAQUETE') . ($shipment->weight ? ' · ' . $shipment->weight . ' KG' : ''));
     $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
+    $items = $items ?? [[
+        'description' => trim(($shipment->service_name ?: 'Servicio de envío') . ($content ? ' · ' . $content : '')),
+        'qty' => 1,
+        'price' => $price,
+        'total' => $price,
+    ]];
+    $charges = $charges ?? [['label' => 'IVA', 'value' => 0]];
+    $subtotal = 0;
+    foreach ($items as $item) {
+        $subtotal += (float) ($item['total'] ?? ((float) ($item['qty'] ?? 1) * (float) ($item['price'] ?? 0)));
+    }
+    $total = $subtotal;
+    foreach ($charges as $charge) {
+        $total += (float) ($charge['value'] ?? 0);
+    }
 @endphp
 
     <table class="head">
@@ -124,24 +139,30 @@
             <th class="right" style="width: 22%;">Precio</th>
             <th class="right" style="width: 22%;">Total</th>
         </tr>
-        <tr>
-            <td>{{ $shipment->service_name ?: 'Servicio de envío' }}@if ($content) · {{ $content }}@endif</td>
-            <td class="center">1</td>
-            <td class="right">{{ $money($price) }}</td>
-            <td class="right">{{ $money($price) }}</td>
-        </tr>
+        @foreach ($items as $item)
+            <tr>
+                <td>{{ $item['description'] }}</td>
+                <td class="center">{{ $item['qty'] ?? 1 }}</td>
+                <td class="right">{{ $money($item['price'] ?? 0) }}</td>
+                <td class="right">{{ $money($item['total'] ?? ((float) ($item['qty'] ?? 1) * (float) ($item['price'] ?? 0))) }}</td>
+            </tr>
+        @endforeach
     </table>
 
     <table class="totals" style="margin-top: 4pt;">
         <tr>
-            <td class="k" style="width: 46%;">IMPORTE:</td>
-            <td class="v" style="width: 30%;">{{ $money($price) }}</td>
-            <td class="k" style="width: 12%;">IVA:</td>
-            <td class="v" style="width: 12%;">{{ $money(0) }}</td>
+            <td class="k" style="width: 60%;">IMPORTE:</td>
+            <td class="v" colspan="3">{{ $money($subtotal) }}</td>
         </tr>
+        @foreach ($charges as $charge)
+            <tr>
+                <td class="k">{{ mb_strtoupper($charge['label'] ?? 'CARGO') }}:</td>
+                <td class="v" colspan="3">{{ $money($charge['value'] ?? 0) }}</td>
+            </tr>
+        @endforeach
         <tr>
             <td class="k grand">TOTAL:</td>
-            <td class="v grand" colspan="3">{{ $money($price) }}</td>
+            <td class="v grand" colspan="3">{{ $money($total) }}</td>
         </tr>
     </table>
 
