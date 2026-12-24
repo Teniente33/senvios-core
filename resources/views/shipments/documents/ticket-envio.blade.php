@@ -6,109 +6,95 @@
     <style>
         @page { margin: 0; }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 5pt 5pt; font-family: DejaVu Sans, sans-serif; font-size: 5.8pt; color: #0f172a; line-height: 1.5; }
+        body { margin: 0; padding: 6pt 6pt; font-family: DejaVu Sans, sans-serif; font-size: 6.4pt; color: #000; line-height: 1.45; }
         table { border-collapse: collapse; width: 100%; }
         td, th { vertical-align: top; }
         .center { text-align: center; }
         .right { text-align: right; }
         .bold { font-weight: bold; }
-        .head td { vertical-align: middle; }
-        .logo-cell { width: 34%; padding-right: 4pt; }
-        .logo-cell img { max-height: 18pt; max-width: 48pt; }
-        .company-name { font-size: 7pt; font-weight: bold; color: #1e3a8a; line-height: 8pt; }
-        .company-address { font-size: 4.8pt; line-height: 7pt; color: #334155; margin-top: 1pt; }
-        .sep { border-top: 0.5pt dashed #94a3b8; margin: 4pt 0; }
-        .datetime { font-size: 6pt; }
-        .datetime .k { color: #334155; }
-        .codes td { vertical-align: middle; }
-        .qr-cell { width: 34%; text-align: center; }
-        .qr-cell img { width: 38pt; height: 38pt; display: block; margin: 0 auto; }
-        .qr-label { font-size: 4.6pt; color: #334155; text-align: center; margin-top: 1.5pt; }
-        .barcode-cell { padding-left: 5pt; text-align: center; }
-        .barcode-cell img { width: 100%; height: 14pt; display: block; }
-        .tracking-code { font-size: 7pt; font-weight: bold; text-align: center; letter-spacing: 0.5pt; line-height: 9pt; margin-top: 2pt; }
-        .meta td { padding: 1.4pt 0; font-size: 5.6pt; }
-        .meta .k { color: #334155; }
-        .items th { font-size: 4.8pt; text-transform: uppercase; color: #1e3a8a; border-bottom: 0.5pt solid #1e3a8a; padding: 1.4pt 0.5pt; text-align: left; }
-        .items td { padding: 2.4pt 0.5pt; border-bottom: 0.5pt solid #e2e8f0; font-size: 5.6pt; }
+        .logo { text-align: center; margin-bottom: 2pt; }
+        .logo img { max-height: 34pt; max-width: 110pt; }
+        .branch { font-size: 6.4pt; line-height: 8pt; }
+        .branch .city { text-align: center; font-weight: bold; font-size: 6.8pt; margin: 2pt 0 4pt; }
+        .branch .title { font-weight: bold; }
+        .sep { border-top: 0.6pt dashed #000; margin: 5pt 0; }
+        .meta td { padding: 1pt 0; font-size: 6.4pt; }
+        .meta .k { font-weight: bold; }
+        .items { margin-top: 2pt; }
+        .items th { font-size: 5.8pt; font-weight: normal; text-align: left; padding: 1pt 0; }
+        .items td { padding: 2.5pt 0; font-size: 5.8pt; }
         .items th.center, .items td.center { text-align: center; }
-        .footer { text-align: center; font-size: 4.8pt; line-height: 7.5pt; color: #334155; }
-        .footer .thanks { font-weight: bold; font-size: 5.6pt; color: #1e3a8a; }
+        .items th.right, .items td.right { text-align: right; }
+        .tracking { font-weight: bold; font-size: 8pt; margin: 1pt 0; }
+        .tracking .num { letter-spacing: 0.3pt; }
+        .package { font-size: 6.6pt; margin-top: 3pt; }
+        .totals td { padding: 1.6pt 0; font-size: 7pt; }
+        .totals .k { text-align: right; font-weight: bold; padding-right: 4pt; white-space: nowrap; }
+        .totals .v { text-align: right; white-space: nowrap; width: 34%; }
+        .totals .grand td { font-size: 8pt; }
+        .sign { text-align: center; margin-top: 16pt; font-size: 6.6pt; font-weight: bold; }
+        .sign-line { border-top: 0.8pt solid #000; width: 60%; margin: 14pt auto 3pt; }
+        .footer { text-align: center; font-size: 6.2pt; line-height: 8pt; margin-top: 6pt; }
+        .footer .thanks { font-weight: bold; font-size: 7pt; margin-top: 3pt; }
     </style>
 </head>
 <body>
 @php
+    $money = fn ($v) => '$' . number_format((float) ($v ?? 0), 2);
     $tracking = $shipment->tracking_number ?: ('SEN' . $shipment->id);
     $date = $shipment->created_at?->format('d/m/Y') ?? '';
-    $time = $shipment->created_at?->format('H:i:s') ?? '';
     $clientName = $shipment->sender_name ?: $customerName;
     $clientNumber = $shipment->sender_rfc ?: ('C' . str_pad((string) $shipment->user_id, 5, '0', STR_PAD_LEFT));
+    $price = (float) ($shipment->service_price ?? 0);
     $packageLine = trim(($shipment->package_type ?: 'PAQUETE') . ($shipment->weight ? ' · ' . $shipment->weight . ' KG' : ''));
     $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
     $items = $items ?? [[
         'description' => trim(($shipment->service_name ?: 'Servicio de envío') . ($content ? ' · ' . $content : '')),
         'qty' => 1,
+        'price' => $price,
+        'total' => $price,
     ]];
+    $charges = $charges ?? [['label' => 'IVA', 'value' => 0]];
+    $subtotal = 0;
+    foreach ($items as $item) {
+        $subtotal += (float) ($item['total'] ?? ((float) ($item['qty'] ?? 1) * (float) ($item['price'] ?? 0)));
+    }
+    $total = $subtotal;
+    foreach ($charges as $charge) {
+        $total += (float) ($charge['value'] ?? 0);
+    }
+    $carrier = $carrierLabel ?: $companyName;
+    $packageNote = $shipment->weight
+        ? 'CANTIDAD DE PAQUETE MENOS ' . rtrim(rtrim(number_format((float) $shipment->weight, 2, '.', ''), '0'), '.') . ' KG.'
+        : 'CANTIDAD DE PAQUETE ' . $packageLine;
+    $branchLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $companyAddress))));
+    if (! $branchLines && $companyAddress !== '') {
+        $branchLines = [$companyAddress];
+    }
 @endphp
 
-    <table class="head">
-        <tr>
-            <td class="logo-cell">
-                @if ($logo)<img src="{{ $logo }}" alt="{{ $carrierLabel ?: $companyName }}">@endif
-            </td>
-            <td>
-                @if ($carrierLabel)<div class="company-name">{{ $carrierLabel }}</div>@endif
-                <div class="company-name" style="font-size: 6pt;">{{ $companyName }}</div>
-                @if ($companyAddress !== '')
-                    <div class="company-address">{{ $companyAddress }}</div>
-                @endif
-            </td>
-        </tr>
-    </table>
-
-    <div class="sep"></div>
-
-    <div class="datetime center">
-        <span class="k">Fecha:</span> <span class="bold">{{ $date }}</span>
-        &nbsp;&nbsp;
-        <span class="k">Hora:</span> <span class="bold">{{ $time }}</span>
+    <div class="logo">
+        @if ($logo)<img src="{{ $logo }}" alt="{{ $carrier }}">@endif
     </div>
 
-    <div class="sep"></div>
+    <div class="branch">
+        <div class="city">{{ $companyName }}</div>
+        <div class="title">Sucursal</div>
+        @foreach ($branchLines as $line)
+            <div>{{ $line }}</div>
+        @endforeach
+    </div>
 
-    <table class="codes">
+    <table class="meta" style="margin-top: 5pt;">
         <tr>
-            <td class="qr-cell">
-                <img src="{{ $qr }}" alt="Código QR {{ $tracking }}">
-                <div class="qr-label">Rastreo</div>
-            </td>
-            <td class="barcode-cell">
-                <img src="{{ $barcode128 }}" alt="Código de barras {{ $tracking }}">
-                <div class="tracking-code">{{ $tracking }}</div>
-            </td>
-        </tr>
-    </table>
-
-    <div class="sep"></div>
-
-    <table class="meta">
-        <tr>
-            <td class="k" style="width: 17%;">Origen:</td>
-            <td colspan="3">{{ $origin }}</td>
+            <td style="width: 60%;"><span class="k">Transacción:</span> Prepago</td>
+            <td class="right"><span class="k">Fecha:</span> {{ $date }}</td>
         </tr>
         <tr>
-            <td class="k">Destino:</td>
-            <td colspan="3">{{ $destination }}</td>
+            <td colspan="2"><span class="k">No. de Cliente:</span> {{ $clientNumber }}</td>
         </tr>
         <tr>
-            <td class="k">Cliente:</td>
-            <td colspan="3">{{ $clientName }} · No. {{ $clientNumber }}</td>
-        </tr>
-        <tr>
-            <td class="k">Servicio:</td>
-            <td style="width: 40%;">{{ $shipment->service_name ?: 'Servicio de envío' }}</td>
-            <td class="k right" style="width: 18%;">Paquete:</td>
-            <td class="right">{{ $packageLine }}</td>
+            <td colspan="2"><span class="k">Nombre del Cliente:</span> {{ $clientName }}</td>
         </tr>
     </table>
 
@@ -116,21 +102,57 @@
 
     <table class="items">
         <tr>
-            <th style="width: 80%;">Artículo</th>
-            <th class="center" style="width: 20%;">Cant.</th>
+            <th style="width: 38%;">ARTÍCULO</th>
+            <th class="center" style="width: 14%;">CANT.</th>
+            <th class="right" style="width: 24%;">PRECIO</th>
+            <th class="right" style="width: 24%;">TOTAL</th>
         </tr>
         @foreach ($items as $item)
             <tr>
-                <td>{{ $item['description'] }}</td>
-                <td class="center">{{ $item['qty'] ?? 1 }}</td>
+                <td>{{ $item['description'] }}@if ($packageLine !== '')<br><span style="font-size: 5.8pt;">{{ $packageLine }}</span>@endif</td>
+                <td class="center">{{ $item['qty'] ?? 1 }}@if (! empty($shipment->weight))<br><span style="font-size: 5.8pt;">{{ $shipment->weight }} KG</span>@endif</td>
+                <td class="right">{{ $money($item['price'] ?? 0) }}</td>
+                <td class="right">{{ $money($item['total'] ?? ((float) ($item['qty'] ?? 1) * (float) ($item['price'] ?? 0))) }}</td>
             </tr>
         @endforeach
     </table>
 
     <div class="sep"></div>
 
+    <div class="tracking">
+        NUMERO DE RASTREO {{ mb_strtoupper($carrier) }} <span class="num">{{ $tracking }}</span>
+    </div>
+    <div class="package">
+        {{ $packageNote }}
+    </div>
+
+    <div class="sep"></div>
+
+    <table class="totals">
+        <tr>
+            <td class="k">IMPORTE:</td>
+            <td class="v">{{ $money($subtotal) }}</td>
+        </tr>
+        @foreach ($charges as $charge)
+            <tr>
+                <td class="k">{{ mb_strtoupper($charge['label'] ?? 'CARGO') }}:</td>
+                <td class="v">{{ $money($charge['value'] ?? 0) }}</td>
+            </tr>
+        @endforeach
+        <tr class="grand">
+            <td class="k">TOTAL:</td>
+            <td class="v bold">{{ $money($total) }}</td>
+        </tr>
+    </table>
+
+    <div class="sign">
+        Firma
+        <div class="sign-line"></div>
+    </div>
+
     <div class="footer">
-        <div>Acepto términos y condiciones @if ($website) · {{ $website }}@endif</div>
+        <div>Acepto términos y condiciones</div>
+        @if ($website)<div>{{ $website }}</div>@endif
         <div class="thanks">GRACIAS POR SU VISITA</div>
     </div>
 </body>

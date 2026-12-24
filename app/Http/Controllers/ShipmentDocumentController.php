@@ -53,6 +53,7 @@ class ShipmentDocumentController extends Controller
         $carrierKey = $this->carrierKey($shipment);
         $isPullman = $carrierKey === 'pullman'
             || str_contains(mb_strtolower((string) $shipment->service_name), 'pullman');
+        $usesOwnLabel = $carrierKey === 'senvios' || $isPullman;
         $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
         $brand = $carrierLabel ?: 'Senvios';
 
@@ -86,14 +87,19 @@ class ShipmentDocumentController extends Controller
         $guia = Pdf::loadView('shipments.documents.guia', $data)
             ->setPaper([0, 0, 612, 396]);
 
-        // Etiqueta adherible tipo airway bill, 4x6 pulgadas vertical (288x432 pt).
-        $etiqueta = Pdf::loadView('shipments.documents.etiqueta', $data + [
-            'origin' => $this->originLabel($shipment),
-            'destination' => $this->destinationLabel($shipment),
-            'website' => $request->user()->brand?->website ?: null,
-        ])->setPaper([0, 0, 288, 432]);
+        // Las demás paqueterías generan su propia etiqueta; solo Senvios y
+        // Pullman usan la etiqueta adherible 4x6 (288x432 pt) de la guía.
+        if ($usesOwnLabel) {
+            $etiqueta = Pdf::loadView('shipments.documents.etiqueta', $data + [
+                'origin' => $this->originLabel($shipment),
+                'destination' => $this->destinationLabel($shipment),
+                'website' => $request->user()->brand?->website ?: null,
+            ])->setPaper([0, 0, 288, 432]);
 
-        $pdf = PdfMerger::merge([$guia->output(), $etiqueta->output()]);
+            $pdf = PdfMerger::merge([$guia->output(), $etiqueta->output()]);
+        } else {
+            $pdf = $guia->output();
+        }
 
         return $this->respond($pdf, $request, 'guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
@@ -191,7 +197,7 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
-     * API: PDF del ticket de envío (sin datos monetarios).
+     * API: PDF del ticket de envío (datos del envío y costos).
      */
     public function apiTicketEnvioPdf(Request $request, string $tracking)
     {
@@ -281,13 +287,14 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
-     * Genera el ticket de envío (58mm) sin datos monetarios.
+     * Genera el ticket de envío (58mm) con los datos del envío y sus costos.
      */
     private function buildTicketEnvio(User $user, Shipment $shipment)
     {
         $branding = $this->ticketBranding($user, $shipment);
         $brand = $branding['brand'];
         $tracking = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
+        $price = (float) ($shipment->service_price ?? 0);
         $content = $shipment->package_content ? \Illuminate\Support\Str::limit((string) $shipment->package_content, 20) : null;
 
         $data = [
@@ -296,16 +303,15 @@ class ShipmentDocumentController extends Controller
             'companyAddress' => $branding['companyAddress'],
             'logo' => $branding['logo'],
             'carrierLabel' => $branding['carrierLabel'],
-            'barcode128' => Code128::dataUri($tracking),
-            'qr' => QrCode::dataUri($tracking),
-            'origin' => $this->originLabel($shipment),
-            'destination' => $this->destinationLabel($shipment),
             'website' => $brand?->website ?: null,
             'customerName' => $user->name,
             'items' => [[
                 'description' => trim(($shipment->service_name ?: 'Servicio de envío') . ($content ? ' · ' . $content : '')),
                 'qty' => 1,
+                'price' => $price,
+                'total' => $price,
             ]],
+            'charges' => [['label' => 'IVA', 'value' => 0]],
         ];
 
         $width = 164.41;
