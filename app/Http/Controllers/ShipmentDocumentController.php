@@ -23,7 +23,7 @@ class ShipmentDocumentController extends Controller
         $pdf = Pdf::loadView('shipments.documents.commercial-invoice', [
             'shipment' => $shipment,
             'invoiceNumber' => $invoiceNumber,
-            'company' => 'ZR Soluciones',
+            'company' => $this->companyName($request),
         ]);
 
         return $this->respond($pdf, $request, 'factura_comercial_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
@@ -37,7 +37,7 @@ class ShipmentDocumentController extends Controller
 
         $pdf = Pdf::loadView('shipments.documents.carta-porte', [
             'shipment' => $shipment,
-            'company' => 'ZR Soluciones',
+            'company' => $this->companyName($request),
         ]);
 
         return $this->respond($pdf, $request, 'carta_porte_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
@@ -61,7 +61,7 @@ class ShipmentDocumentController extends Controller
 
         $data = [
             'shipment' => $shipment,
-            'company' => 'ZR Soluciones',
+            'company' => $this->companyName($request),
             'isPullman' => $isPullman,
             'brand' => $brand,
             'barcode' => Pdf417::dataUri($code),
@@ -113,7 +113,7 @@ class ShipmentDocumentController extends Controller
             }
         }
 
-        // 58mm de ancho x 80mm de alto, vertical (1mm = 72/25.4 pt).
+        // 58mm de ancho x 100mm de alto, vertical (1mm = 72/25.4 pt).
         $pdf = Pdf::loadView('shipments.documents.ticket', [
             'shipment' => $shipment,
             'companyName' => $companyName,
@@ -126,9 +126,19 @@ class ShipmentDocumentController extends Controller
             'destination' => $this->destinationLabel($shipment),
             'website' => $brand?->website ?: null,
             'customerName' => $user->name,
-        ])->setPaper([0, 0, 164.41, 226.77]);
+        ])->setPaper([0, 0, 164.41, 283.46]);
 
         return $this->respond($pdf, $request, 'ticket_venta_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+    }
+
+    /**
+     * Nombre de la empresa del usuario (marca o empresa), sin el proveedor ZR.
+     */
+    private function companyName(Request $request): string
+    {
+        $user = $request->user();
+
+        return trim((string) ($user->brand?->company_name ?: $user->company ?: 'Senvios')) ?: 'Senvios';
     }
 
     /**
