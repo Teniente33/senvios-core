@@ -50,6 +50,15 @@ class SkydropxService
      */
     public function credentials(): array
     {
+        // 1) Credenciales estructuradas (client_id / client_secret).
+        $clientId = $this->account?->credential('client_id');
+        $clientSecret = $this->account?->credential('client_secret');
+
+        if ($clientId !== null && $clientSecret !== null) {
+            return [$clientId, $clientSecret];
+        }
+
+        // 2) Compatibilidad: api_key como JSON o "client_id:client_secret".
         $raw = trim((string) ($this->account?->api_key ?? ''));
 
         if ($raw !== '') {
@@ -66,6 +75,15 @@ class SkydropxService
 
                 return [trim($id) ?: null, trim($secret) ?: null];
             }
+        }
+
+        // 3) Si solo client_id estructurado, combinar con secret de api_key/env.
+        if ($clientId !== null) {
+            $secret = $clientSecret ?? ($raw !== '' ? $raw : null);
+            if ($secret === null) {
+                $secret = trim((string) config('services.skydropx.client_secret')) ?: null;
+            }
+            return [$clientId, $secret];
         }
 
         $id = trim((string) config('services.skydropx.client_id'));

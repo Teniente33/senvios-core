@@ -50,9 +50,8 @@
                     <label for="name">Código (nombre o alias para identificar)</label>
                     <input type="text" id="name" name="name" maxlength="255" value="{{ old('name') }}" placeholder="Ej. DHL Home1" required @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>
                 </div>
-                <div>
-                    <label for="api_key">API Key</label>
-                    <input type="password" id="api_key" name="api_key" maxlength="2000" value="{{ old('api_key') }}" placeholder="API key de la cuenta" autocomplete="off" @if($errors->has('api_key')) aria-invalid="true" aria-describedby="api_key-error" @endif>
+                <div id="credentialFieldsContainer" class="credential-fields" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                    {{-- Campos dinámicos según carrier --}}
                 </div>
                 <div class="carrier-form-actions">
                     <button type="submit" class="btn-mini primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar carrier</button>
@@ -83,9 +82,8 @@
                     <label for="edit_name">Código (nombre o alias para identificar)</label>
                     <input type="text" id="edit_name" name="name" maxlength="255" value="{{ old('edit_id') ? old('name') : '' }}" placeholder="Ej. DHL Home1" required>
                 </div>
-                <div>
-                    <label for="edit_api_key">API Key</label>
-                    <input type="password" id="edit_api_key" name="api_key" maxlength="2000" value="" placeholder="Dejar vacío para conservar la actual" autocomplete="off">
+                <div id="editCredentialFieldsContainer" class="credential-fields" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                    {{-- Campos dinámicos según carrier --}}
                 </div>
                 <div class="carrier-form-actions">
                     <button type="submit" class="btn-mini primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios</button>
@@ -253,6 +251,8 @@
         var CARRIER_BASE_URL = @json(url('admin/carriers'));
         var CARRIER_LOGO_BASE = @json(asset('images/carriers'));
         var CARRIER_LOGO_FILES = @json($logoFiles);
+        var CARRIER_CREDENTIAL_FIELDS = @json($credentialFields);
+        var OLD_CREDENTIALS = @json(old('credentials', []));
 
         function renderCarrierLogoPreview(el, carrier) {
             if (!el) return;
@@ -283,6 +283,29 @@
             }
         }
 
+        function renderCredentialFields(container, carrier, values, isEdit) {
+            if (!container) return;
+            container.innerHTML = '';
+            var fields = (CARRIER_CREDENTIAL_FIELDS[carrier] || [{ key: 'api_key', label: 'API Key', type: 'password' }]);
+            fields.forEach(function (f) {
+                var wrap = document.createElement('div');
+                var label = document.createElement('label');
+                label.textContent = f.label + (f.required ? ' *' : '');
+                label.setAttribute('for', (isEdit ? 'edit_' : '') + 'cred_' + f.key);
+                wrap.appendChild(label);
+                var input = document.createElement('input');
+                input.type = f.type || 'text';
+                input.id = (isEdit ? 'edit_' : '') + 'cred_' + f.key;
+                input.name = 'credentials[' + f.key + ']';
+                input.maxLength = 2000;
+                input.autocomplete = 'off';
+                if (values && values[f.key]) input.value = values[f.key];
+                if (isEdit) input.placeholder = 'Dejar vacío para conservar la actual';
+                wrap.appendChild(input);
+                container.appendChild(wrap);
+            });
+        }
+
         function updateAuthNote() {
             var sel = document.getElementById('carrier');
             var note = document.getElementById('carrierAuthNote');
@@ -291,6 +314,7 @@
             note.hidden = !text;
             note.textContent = text;
             renderCarrierLogoPreview(document.getElementById('carrierLogoPreview'), sel.value);
+            renderCredentialFields(document.getElementById('credentialFieldsContainer'), sel.value, OLD_CREDENTIALS, false);
         }
 
         function updateEditAuthNote() {
@@ -301,6 +325,7 @@
             note.hidden = !text;
             note.textContent = text;
             renderCarrierLogoPreview(document.getElementById('editCarrierLogoPreview'), sel.value);
+            renderCredentialFields(document.getElementById('editCredentialFieldsContainer'), sel.value, {}, true);
         }
 
         function openEditCarrier(btn) {
@@ -312,7 +337,6 @@
             if (idInput) idInput.value = btn.dataset.id;
             document.getElementById('edit_carrier').value = btn.dataset.carrier;
             document.getElementById('edit_name').value = btn.dataset.name;
-            document.getElementById('edit_api_key').value = '';
             updateEditAuthNote();
             card.style.display = '';
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -45,6 +45,53 @@ class CarrierAccount extends Model
         'ups',
     ];
 
+    /** Campos de credenciales adicionales por paquetería (más allá de api_key). */
+    public const CREDENTIAL_FIELDS = [
+        'skydropx' => [
+            ['key' => 'client_id', 'label' => 'Client ID', 'type' => 'text', 'required' => true],
+            ['key' => 'client_secret', 'label' => 'Secret Key', 'type' => 'password', 'required' => true],
+        ],
+        'fedex' => [
+            ['key' => 'account_number', 'label' => 'Número de cuenta', 'type' => 'text'],
+            ['key' => 'client_id', 'label' => 'API Key (Client ID)', 'type' => 'text'],
+            ['key' => 'client_secret', 'label' => 'API Secret', 'type' => 'password'],
+        ],
+        'dhl' => [
+            ['key' => 'account_number', 'label' => 'Número de cuenta', 'type' => 'text'],
+            ['key' => 'client_id', 'label' => 'API Key', 'type' => 'text'],
+            ['key' => 'client_secret', 'label' => 'API Secret', 'type' => 'password'],
+        ],
+        'ups' => [
+            ['key' => 'account_number', 'label' => 'Número de cuenta', 'type' => 'text'],
+            ['key' => 'client_id', 'label' => 'Client ID', 'type' => 'text'],
+            ['key' => 'client_secret', 'label' => 'Client Secret', 'type' => 'password'],
+        ],
+        'estafeta' => [
+            ['key' => 'username', 'label' => 'Usuario', 'type' => 'text', 'required' => true],
+            ['key' => 'password', 'label' => 'Contraseña', 'type' => 'password', 'required' => true],
+            ['key' => 'account_number', 'label' => 'Cuenta de servicio', 'type' => 'text'],
+        ],
+        'paquete_express' => [
+            ['key' => 'account_number', 'label' => 'Cuenta', 'type' => 'text'],
+            ['key' => 'api_key', 'label' => 'API Key', 'type' => 'password'],
+        ],
+        'ampm' => [
+            ['key' => 'username', 'label' => 'Usuario', 'type' => 'text'],
+            ['key' => 'password', 'label' => 'Contraseña', 'type' => 'password'],
+        ],
+        'jyt' => [
+            ['key' => 'username', 'label' => 'Usuario', 'type' => 'text'],
+            ['key' => 'password', 'label' => 'Contraseña', 'type' => 'password'],
+        ],
+        'carssa' => [
+            ['key' => 'username', 'label' => 'Usuario', 'type' => 'text'],
+            ['key' => 'password', 'label' => 'Contraseña', 'type' => 'password'],
+        ],
+        'zr_soluciones' => [
+            ['key' => 'api_key', 'label' => 'API Key (X-Api-Key)', 'type' => 'password'],
+        ],
+    ];
+
     /** Requisitos de acceso de cada paquetería (texto de ayuda en el formulario). */
     public const AUTH_NOTES = [
         'zr_soluciones' => 'ZR Soluciones: usa tu API Key del portal (se envía en el header X-Api-Key). Cotizar y generar guía requiere además un Idempotency-Key (UUID v4) por operación.',
@@ -107,15 +154,18 @@ class CarrierAccount extends Model
         'name',
         'carrier',
         'api_key',
+        'credentials',
         'is_active',
     ];
 
     protected $hidden = [
         'api_key',
+        'credentials',
     ];
 
     protected $casts = [
         'api_key' => 'encrypted',
+        'credentials' => 'encrypted:array',
         'is_active' => 'boolean',
     ];
 
@@ -134,13 +184,54 @@ class CarrierAccount extends Model
         return self::CARRIERS[$this->carrier]['logo_class'] ?? 'logo-senvios';
     }
 
-    public function apiKeyHint(): string
+    /** Campos de credenciales definidos para este carrier. */
+    public static function credentialFieldsFor(string $carrier): array
     {
-        if (! $this->api_key) {
-            return 'Sin API key';
+        return self::CREDENTIAL_FIELDS[$carrier] ?? [
+            ['key' => 'api_key', 'label' => 'API Key', 'type' => 'password'],
+        ];
+    }
+
+    public function credentialFields(): array
+    {
+        return self::credentialFieldsFor($this->carrier);
+    }
+
+    /** Obtiene un valor de las credenciales estructuradas. */
+    public function credential(string $key): ?string
+    {
+        $value = $this->credentials[$key] ?? null;
+
+        if ($value === null || $value === '') {
+            // Compatibilidad: si el campo es api_key y existe la columna api_key.
+            if ($key === 'api_key' && $this->api_key) {
+                return $this->api_key;
+            }
+
+            return null;
         }
 
-        return '••••'.substr($this->api_key, -4);
+        return (string) $value;
+    }
+
+    public function hasCredential(string $key): bool
+    {
+        return $this->credential($key) !== null;
+    }
+
+    public function apiKeyHint(): string
+    {
+        // Hint a partir de cualquier secreto disponible.
+        $secret = $this->credential('client_secret')
+            ?? $this->credential('password')
+            ?? $this->credential('api_key')
+            ?? $this->api_key;
+
+        if (! $secret) {
+            return 'Sin credenciales';
+        }
+
+        return '••••'.substr($secret, -4);
     }
 
     public static function authNote(string $carrier): string
