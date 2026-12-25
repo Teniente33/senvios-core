@@ -7,7 +7,6 @@ use App\Models\Shipment;
 use App\Models\User;
 use App\Support\Code128;
 use App\Support\Pdf417;
-use App\Support\PdfMerger;
 use App\Support\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -49,11 +48,48 @@ class ShipmentDocumentController extends Controller
         $user = $request->user();
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
 
+        $data = $this->documentData($request, $shipment);
+
+        // Guía en tamaño carta horizontal. La etiqueta 4x6 es un documento
+        // independiente (shipments.etiqueta) y ya no se anexa aquí.
+        $pdf = Pdf::loadView('shipments.documents.guia', $data)
+            ->setPaper([0, 0, 612, 396])
+            ->output();
+
+        return $this->respond($pdf, $request, 'guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+    }
+
+    /**
+     * Etiqueta de envío 4x6 independiente (solo Senvios y Pullman).
+     */
+    public function etiqueta(Request $request, Shipment $shipment)
+    {
+        $user = $request->user();
+        abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+        abort_unless($shipment->usesOwnCarrierLabel(), 404);
+
+        $data = $this->documentData($request, $shipment) + [
+            'origin' => $this->originLabel($shipment),
+            'destination' => $this->destinationLabel($shipment),
+            'website' => $user->brand?->website ?: null,
+        ];
+
+        $pdf = Pdf::loadView('shipments.documents.etiqueta', $data)
+            ->setPaper([0, 0, 288, 432]);
+
+        return $this->respond($pdf, $request, 'etiqueta_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
+    }
+
+    /**
+     * Datos comunes de marca y códigos para la guía y la etiqueta.
+     */
+    private function documentData(Request $request, Shipment $shipment): array
+    {
+        $user = $request->user();
         $code = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
         $carrierKey = $this->carrierKey($shipment);
         $isPullman = $carrierKey === 'pullman'
             || str_contains(mb_strtolower((string) $shipment->service_name), 'pullman');
-        $usesOwnLabel = $carrierKey === 'senvios' || $isPullman;
         $carrierLabel = $carrierKey ? (CarrierAccount::CARRIERS[$carrierKey]['label'] ?? strtoupper($carrierKey)) : null;
         $brand = $carrierLabel ?: 'Senvios';
 
@@ -72,7 +108,7 @@ class ShipmentDocumentController extends Controller
             $logo = 'data:image/jpeg;base64,' . base64_encode(file_get_contents($logoPath));
         }
 
-        $data = [
+        return [
             'shipment' => $shipment,
             'company' => $this->companyName($request),
             'isPullman' => $isPullman,
@@ -82,26 +118,6 @@ class ShipmentDocumentController extends Controller
             'qr' => QrCode::dataUri($code),
             'logo' => $logo,
         ];
-
-        // Guía en tamaño carta horizontal.
-        $guia = Pdf::loadView('shipments.documents.guia', $data)
-            ->setPaper([0, 0, 612, 396]);
-
-        // Las demás paqueterías generan su propia etiqueta; solo Senvios y
-        // Pullman usan la etiqueta adherible 4x6 (288x432 pt) de la guía.
-        if ($usesOwnLabel) {
-            $etiqueta = Pdf::loadView('shipments.documents.etiqueta', $data + [
-                'origin' => $this->originLabel($shipment),
-                'destination' => $this->destinationLabel($shipment),
-                'website' => $request->user()->brand?->website ?: null,
-            ])->setPaper([0, 0, 288, 432]);
-
-            $pdf = PdfMerger::merge([$guia->output(), $etiqueta->output()]);
-        } else {
-            $pdf = $guia->output();
-        }
-
-        return $this->respond($pdf, $request, 'guia_envio_' . ($shipment->tracking_number ?? $shipment->id) . '.pdf');
     }
 
     public function ticket(Request $request, Shipment $shipment)

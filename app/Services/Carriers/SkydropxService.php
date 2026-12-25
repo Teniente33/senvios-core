@@ -300,8 +300,8 @@ class SkydropxService
      */
     protected function waitForQuotation(string $quotationId): array
     {
-        $attempts = max(1, (int) config('services.skydropx.poll_attempts', 6));
-        $delayMs = max(0, (int) config('services.skydropx.poll_delay_ms', 700));
+        $attempts = max(1, (int) config('services.skydropx.poll_attempts', 30));
+        $delayMs = max(0, (int) config('services.skydropx.poll_delay_ms', 1000));
         $data = [];
 
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
@@ -381,11 +381,13 @@ class SkydropxService
 
         $shipmentId = (string) ($response->json('data.id') ?? $postAttributes['id'] ?? '');
 
-        // El POST /shipments no devuelve el tracking number real ni la
-        // label_url; se obtienen consultando GET /shipments/{id} hasta que
-        // la guía esté disponible (status in_creation -> created).
+        // El POST /shipments no siempre devuelve el tracking number real ni la
+        // label_url. Solo se consulta GET /shipments/{id} si falta alguno, con
+        // pocos intentos para no bloquear la creación del envío.
         $attributes = $postAttributes;
-        if ($shipmentId !== '') {
+        $hasTracking = ! empty($postAttributes['tracking_number']) || ! empty($postAttributes['master_tracking_number']);
+        $hasLabel = ! empty($postAttributes['label_url']);
+        if ($shipmentId !== '' && (! $hasTracking || ! $hasLabel)) {
             try {
                 $fetched = $this->waitForShipment($shipmentId);
                 $fetchedAttributes = $fetched['attributes'] ?? [];
@@ -416,8 +418,8 @@ class SkydropxService
      */
     protected function waitForShipment(string $shipmentId): array
     {
-        $attempts = max(1, (int) config('services.skydropx.poll_attempts', 6));
-        $delayMs = max(0, (int) config('services.skydropx.poll_delay_ms', 700));
+        $attempts = max(1, (int) config('services.skydropx.shipment_poll_attempts', 6));
+        $delayMs = max(0, (int) config('services.skydropx.shipment_poll_delay_ms', 400));
         $attributes = [];
 
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
@@ -433,7 +435,8 @@ class SkydropxService
                 $attributes = [];
             }
 
-            if (! empty($attributes['label_url'])) {
+            // Con tracking o etiqueta disponible ya se puede guardar el envío.
+            if (! empty($attributes['label_url']) || ! empty($attributes['tracking_number']) || ! empty($attributes['master_tracking_number'])) {
                 return ['attributes' => $attributes];
             }
 
@@ -580,6 +583,17 @@ class SkydropxService
     {
         $value = fn (string $key, $default = null) => $payload[$prefix.'_'.$key] ?? $default;
 
+        // La API exige email en address_from y address_to. Si falta, se usa
+        // el correo de la otra parte o un correo de respaldo válido.
+        $email = trim((string) $value('email', ''));
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $otherPrefix = $prefix === 'receiver' ? 'sender' : 'receiver';
+            $otherEmail = trim((string) ($payload[$otherPrefix.'_email'] ?? ''));
+            $email = filter_var($otherEmail, FILTER_VALIDATE_EMAIL)
+                ? $otherEmail
+                : (string) config('services.skydropx.fallback_email', 'envios@senvios.com');
+        }
+
         $address = [
             'country_code' => strtoupper((string) $value('country', 'MX')),
             'postal_code' => (string) $value('postal_code', ''),
@@ -589,7 +603,7 @@ class SkydropxService
             'street1' => (string) $value('address', ''),
             'name' => (string) $value('name', ''),
             'phone' => (string) $value('phone', ''),
-            'email' => (string) $value('email', ''),
+            'email' => $email,
         ];
 
         foreach ([
@@ -619,6 +633,7 @@ class SkydropxService
         return Http::withToken($this->token())
             ->acceptJson()
             ->asJson()
+            ->connectTimeout(min(5, $this->timeout()))
             ->timeout($this->timeout());
     }
 

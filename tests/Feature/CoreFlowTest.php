@@ -154,6 +154,48 @@ class CoreFlowTest extends TestCase
         $this->assertSame(500.0, (float) $user->wallet()->first()->balance);
     }
 
+    public function test_shipment_label_is_an_independent_document_for_senvios_and_pullman(): void
+    {
+        $user = User::factory()->create();
+
+        $senvios = Shipment::create([
+            'user_id' => $user->id,
+            'tracking_number' => 'SNVLABEL0001',
+            'status' => 'pending',
+            'service_name' => 'Senvios Principal - Terrestre 48h',
+            'sender_name' => 'Mío',
+            'receiver_name' => 'Destino',
+            'weight' => 1,
+        ]);
+
+        $this->actingAs($user)->get('/shipments/'.$senvios->id.'/guia')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->actingAs($user)->get('/shipments/'.$senvios->id.'/etiqueta')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->actingAs($user)->get('/shipments/'.$senvios->id)
+            ->assertOk()
+            ->assertSee('Etiqueta de envío (PDF)');
+
+        $dhl = Shipment::create([
+            'user_id' => $user->id,
+            'tracking_number' => 'SNVDHL0001',
+            'status' => 'pending',
+            'service_name' => 'DHL - Express',
+            'sender_name' => 'Mío',
+            'receiver_name' => 'Destino',
+            'weight' => 1,
+        ]);
+
+        $this->actingAs($user)->get('/shipments/'.$dhl->id.'/etiqueta')->assertNotFound();
+        $this->actingAs($user)->get('/shipments/'.$dhl->id)
+            ->assertOk()
+            ->assertDontSee('Etiqueta de envío (PDF)');
+    }
+
     public function test_user_only_sees_their_own_shipments(): void
     {
         $owner = User::factory()->create();

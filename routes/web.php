@@ -104,6 +104,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('shipments.ticket-envio');
     Route::get('/shipments/{shipment}/guia', [ShipmentDocumentController::class, 'guia'])
         ->name('shipments.guia');
+    Route::get('/shipments/{shipment}/etiqueta', [ShipmentDocumentController::class, 'etiqueta'])
+        ->name('shipments.etiqueta');
 
 });
 

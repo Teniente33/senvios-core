@@ -132,4 +132,14 @@ class Shipment extends Model
     {
         return $this->hasMany(Incident::class);
     }
+
+    /**
+     * Indica si el envío usa la etiqueta adherible 4x6 propia (Senvios o Pullman).
+     */
+    public function usesOwnCarrierLabel(): bool
+    {
+        $service = mb_strtolower((string) ($this->service_name ?? ''));
+
+        return str_contains($service, 'senvios') || str_contains($service, 'pullman');
+    }
 }

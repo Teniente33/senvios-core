@@ -26,6 +26,8 @@ class SkydropxCarrierTest extends TestCase
         config()->set('services.skydropx.client_secret', null);
         config()->set('services.skydropx.poll_attempts', 1);
         config()->set('services.skydropx.poll_delay_ms', 0);
+        config()->set('services.skydropx.shipment_poll_attempts', 1);
+        config()->set('services.skydropx.shipment_poll_delay_ms', 0);
         config()->set('services.skydropx.label_source', 'Skydropx');
     }
 
@@ -405,6 +407,55 @@ class SkydropxCarrierTest extends TestCase
 
         $this->assertDatabaseCount('shipments', 0);
         $this->assertSame(500.0, (float) $user->wallet()->first()->balance);
+    }
+
+    public function test_create_shipment_fills_missing_email_and_uses_post_data_without_polling(): void
+    {
+        $account = $this->skydropxAccount();
+
+        Http::fake([
+            'sb-pro.skydropx.com/api/v1/oauth/token' => Http::response([
+                'access_token' => 'tok-sandbox',
+                'expires_in' => 7200,
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/shipments' => Http::response([
+                'data' => [
+                    'id' => 'ship-email',
+                    'attributes' => [
+                        'tracking_number' => 'TRKEMAIL1',
+                        'master_tracking_number' => 'TRKEMAIL1',
+                        'label_url' => 'https://labels.example/TRKEMAIL1.pdf',
+                        'tracking_status' => 'created',
+                    ],
+                ],
+            ], 201),
+        ]);
+
+        $service = new SkydropxService($account);
+        $result = $service->createShipment([
+            'rate_id' => 'rate-1',
+            'sender_name' => 'Remitente',
+            'sender_email' => 'remitente@example.com',
+            'sender_address' => 'Calle 1',
+            'sender_colony' => 'Centro',
+            'sender_city' => 'Cuernavaca',
+            'sender_state' => 'Morelos',
+            'sender_postal_code' => '62000',
+            'receiver_name' => 'Destinatario',
+            'receiver_address' => 'Calle 2',
+            'receiver_colony' => 'Monterrey Centro',
+            'receiver_city' => 'Monterrey',
+            'receiver_state' => 'Nuevo León',
+            'receiver_postal_code' => '64000',
+        ]);
+
+        $this->assertSame('TRKEMAIL1', $result['tracking_number']);
+        $this->assertSame('https://labels.example/TRKEMAIL1.pdf', $result['label_url']);
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://sb-pro.skydropx.com/api/v1/shipments'
+            && $request['shipment']['address_to']['email'] === 'remitente@example.com');
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/shipments/ship-email'));
     }
 
     public function test_skydropx_without_credentials_does_not_call_the_api(): void

@@ -415,7 +415,7 @@
                     <span class="flow-icon"><i class="fa-solid fa-truck-fast"></i></span>
                     <h2>Paquetería seleccionada</h2>
                 </div>
-                <button type="button" class="link-clear" onclick="toggleQuoteOptions()">Volver a cotizar</button>
+                <button type="button" class="link-clear requote-btn" onclick="requoteShipment(this)">Volver a cotizar</button>
             </div>
 
             <div id="selectedServiceSummary" class="selected-service {{ $hasQuoteSelection ? '' : 'empty' }}">
@@ -427,6 +427,7 @@
             </div>
 
             <div id="quoteOptionsWrap" class="quote-options" hidden>
+                <div id="quoteOptionsContent">
                 <p class="quote-options-note">Elige otra paquetería. Tus datos capturados se conservan.</p>
                 @if (! empty($quoteOptions))
                     <div class="quote-options-list">
@@ -454,11 +455,12 @@
                 @else
                     <p class="quote-options-empty">No hay opciones de cotización guardadas. <a href="{{ route('quotes.create') }}">Cotiza de nuevo</a>.</p>
                 @endif
+                </div>
             </div>
         </section>
 
         <div class="shipment-actions">
-            <button type="button" class="btn-back" onclick="toggleQuoteOptions(true)">Volver a cotizar</button>
+            <button type="button" class="btn-back requote-btn" onclick="requoteShipment(this)">Volver a cotizar</button>
             <button type="submit" class="btn-next carrier-colored" id="createShipmentBtn">Crear envío <i class="fa-solid fa-arrow-right"></i></button>
         </div>
 
@@ -900,19 +902,191 @@ function cancelNewAddress() {
     if (foot) foot.hidden = false;
 }
 
-/* ── Paquetería seleccionada / cambiar paquetería sin salir de la página ── */
-function toggleQuoteOptions(forceOpen) {
+/* ── Paquetería seleccionada / volver a cotizar sin salir de la página ── */
+const REQUOTE_ENDPOINT = '{{ route("quotes.calculate") }}';
+const REQUOTE_CSRF = '{{ csrf_token() }}';
+let requoteInFlight = false;
+
+function showQuoteOptionsWrap() {
     const wrap = document.getElementById('quoteOptionsWrap');
+    if (!wrap) return null;
+    wrap.hidden = false;
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return wrap;
+}
+
+function requoteMessage(text, isError) {
+    const content = document.getElementById('quoteOptionsContent');
+    if (!content) return;
+    content.innerHTML = '';
+    const p = document.createElement('p');
+    p.className = 'quote-options-note';
+    if (isError) p.style.color = '#9f1239';
+    p.textContent = text;
+    content.appendChild(p);
+}
+
+function renderRequotedOptions(items) {
+    const content = document.getElementById('quoteOptionsContent');
+    if (!content) return;
+    content.innerHTML = '';
+
+    const note = document.createElement('p');
+    note.className = 'quote-options-note';
+    note.textContent = 'Elige otra paquetería. Tus datos capturados se conservan.';
+    content.appendChild(note);
+
+    const list = document.createElement('div');
+    list.className = 'quote-options-list';
+
+    const currentCarrier = (document.querySelector('input[name="service_carrier"]') || {}).value || '';
+    const currentService = (document.querySelector('input[name="service_name"]') || {}).value || '';
+
+    items.forEach(function (option) {
+        const optCarrier = option.carrier || '';
+        const optService = option.service || '';
+        const optPrice = parseFloat(option.price || 0);
+        const isSelected = optCarrier === currentCarrier && optService === currentService;
+
+        const row = document.createElement('div');
+        row.className = 'quote-option' + (isSelected ? ' selected' : '');
+        row.dataset.carrier = optCarrier;
+        row.dataset.service = optService;
+        row.dataset.price = optPrice;
+
+        const info = document.createElement('div');
+        info.className = 'qo-info';
+        const strong = document.createElement('strong');
+        strong.textContent = optCarrier;
+        const span = document.createElement('span');
+        span.textContent = optService;
+        const small = document.createElement('small');
+        small.textContent = [option.mode || '', option.eta || ''].filter(Boolean).join(' · ');
+        info.appendChild(strong);
+        info.appendChild(span);
+        info.appendChild(small);
+
+        const price = document.createElement('div');
+        price.className = 'qo-price';
+        price.textContent = '$' + optPrice.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ';
+        const cur = document.createElement('small');
+        cur.textContent = 'MXN';
+        price.appendChild(cur);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qo-select';
+        btn.textContent = isSelected ? 'Seleccionada' : 'Seleccionar';
+        btn.addEventListener('click', function () { selectQuoteOption(btn); });
+
+        row.appendChild(info);
+        row.appendChild(price);
+        row.appendChild(btn);
+        list.appendChild(row);
+    });
+
+    content.appendChild(list);
+    applyQuoteOptionThemes();
+}
+
+async function requoteShipment(btn) {
+    if (requoteInFlight) return;
+    const wrap = showQuoteOptionsWrap();
     if (!wrap) return;
 
-    if (forceOpen === true) {
-        wrap.hidden = false;
-    } else {
-        wrap.hidden = !wrap.hidden;
+    if (btn) btn.disabled = true;
+    requoteInFlight = true;
+    requoteMessage('Cotizando con las paqueterías…', false);
+
+    const val = function (id) {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+    };
+
+    const body = new URLSearchParams();
+    body.set('shipment_type', val('shipment_type') || 'nacional');
+    body.set('origin_country', val('sender_country') || 'MX');
+    body.set('origin_zip', val('sender_postal_code'));
+    body.set('destination_country', val('receiver_country') || 'MX');
+    body.set('destination_zip', val('receiver_postal_code'));
+    body.set('weight', val('weight'));
+    body.set('length', val('length'));
+    body.set('width', val('width'));
+    body.set('height', val('height'));
+    body.set('declared_value', val('declared_value'));
+    body.set('delivery_type', val('receiver_delivery_type') || 'domicilio');
+
+    if (!body.get('origin_zip') || !body.get('destination_zip') || !body.get('weight')) {
+        requoteMessage('Captura los códigos postales de origen y destino y el peso para volver a cotizar.', true);
+        if (btn) btn.disabled = false;
+        requoteInFlight = false;
+        return;
     }
 
-    if (!wrap.hidden) {
-        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try {
+        const res = await fetch(REQUOTE_ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': REQUOTE_CSRF,
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: body.toString()
+        });
+
+        const payload = await res.json().catch(function () { return {}; });
+        const carrierErrors = Array.isArray(payload.errors) ? payload.errors : [];
+
+        if (!res.ok) {
+            const firstError = payload.errors ? Object.values(payload.errors)[0][0] : (payload.message || ('HTTP ' + res.status));
+            requoteMessage(firstError || 'No se pudo cotizar.', true);
+            return;
+        }
+
+        const results = payload.results || [];
+        if (!results.length) {
+            const detail = carrierErrors.length
+                ? carrierErrors.map(function (e) { return (e.carrier || e.type || 'Paquetería') + ': ' + (e.message || 'Error desconocido'); }).join(' | ')
+                : 'No hay opciones disponibles.';
+            requoteMessage(detail, true);
+            return;
+        }
+
+        if (payload.quote_number) {
+            const quoteInput = document.querySelector('input[name="quote_number"]');
+            if (quoteInput) quoteInput.value = payload.quote_number;
+        }
+
+        renderRequotedOptions(results);
+
+        const currentCarrier = (document.querySelector('input[name="service_carrier"]') || {}).value || '';
+        const currentService = (document.querySelector('input[name="service_name"]') || {}).value || '';
+        const stillExists = results.some(function (o) {
+            return (o.carrier || '') === currentCarrier && (o.service || '') === currentService;
+        });
+        if (!stillExists) {
+            const cheapest = results.slice().sort(function (a, b) { return parseFloat(a.price || 0) - parseFloat(b.price || 0); })[0];
+            const rows = document.querySelectorAll('#quoteOptionsContent .quote-option');
+            for (let i = 0; i < rows.length; i++) {
+                if (rows[i].dataset.carrier === (cheapest.carrier || '') && rows[i].dataset.service === (cheapest.service || '')) {
+                    const selectBtn = rows[i].querySelector('.qo-select');
+                    if (selectBtn) selectQuoteOption(selectBtn);
+                    break;
+                }
+            }
+        } else {
+            document.querySelectorAll('#quoteOptionsContent .quote-option').forEach(function (el) {
+                const isSel = el.dataset.carrier === currentCarrier && el.dataset.service === currentService;
+                el.classList.toggle('selected', isSel);
+                const label = el.querySelector('.qo-select');
+                if (label) label.textContent = isSel ? 'Seleccionada' : 'Seleccionar';
+            });
+        }
+    } catch (err) {
+        requoteMessage('No se pudo volver a cotizar. Revisa los datos e intenta de nuevo.', true);
+    } finally {
+        requoteInFlight = false;
+        if (btn) btn.disabled = false;
     }
 }
 
@@ -1527,6 +1701,30 @@ function restoreShipmentDraft() {
         }
     });
 }
+
+/* Evita doble envío y muestra estado de carga al crear el envío. */
+(function initShipmentSubmitGuard() {
+    const form = document.getElementById('shipmentForm');
+    if (!form) return;
+    let submitting = false;
+    const btn = document.getElementById('createShipmentBtn');
+    const restoreBtn = function () {
+        submitting = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = 'Crear envío <i class="fa-solid fa-arrow-right"></i>';
+        }
+    };
+    form.addEventListener('submit', function (e) {
+        if (submitting) { e.preventDefault(); return; }
+        submitting = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Creando envío…';
+        }
+    });
+    window.addEventListener('pageshow', restoreBtn);
+})();
 
 (function initShipmentDraft() {
     const form = document.getElementById('shipmentForm');
