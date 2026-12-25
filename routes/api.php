@@ -19,7 +19,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware('api.token')->group(function () {
         Route::get('/shipments/{tracking}/ticket-envio', [ShipmentDocumentController::class, 'apiTicketEnvio']);
         Route::get('/shipments/{tracking}/ticket-envio/pdf', [ShipmentDocumentController::class, 'apiTicketEnvioPdf']);
-        Route::match(['get', 'post'], '/shipments/{tracking}/ticket-envio/whatsapp', [ShipmentDocumentController::class, 'apiTicketEnvioWhatsapp']);
     });
 
     // Descarga del PDF por URL firmada temporal (sin API key).

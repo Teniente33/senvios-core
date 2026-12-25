@@ -188,17 +188,6 @@
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.ticket-envio', $shipment) }}" data-doc-title="Ticket de envío">
                             <i class="fa-solid fa-ticket"></i> Ticket de envío (PDF)
                         </button>
-                        @php
-                            $tracking = $shipment->tracking_number ?: ('SEN' . $shipment->id);
-                            $ticketEnvioUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute('api.ticket-envio.pdf', now()->addDays(7), ['shipment' => $shipment->id]);
-                            $waPhone = preg_replace('/\D+/', '', (string) $shipment->receiver_phone);
-                            if (strlen($waPhone) === 10) $waPhone = '52' . $waPhone;
-                            $waText = rawurlencode('Hola ' . ($shipment->receiver_name ?: '') . ', te comparto tu ticket de envío. Guía: ' . $tracking . '. Servicio: ' . ($shipment->service_name ?: 'Envío') . '. Ticket: ' . $ticketEnvioUrl);
-                            $waUrl = 'https://wa.me/' . $waPhone . '?text=' . $waText;
-                        @endphp
-                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="btn-secondary doc-preview-btn">
-                            <i class="fa-brands fa-whatsapp"></i> Enviar ticket de envío por WhatsApp
-                        </a>
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.guia', $shipment) }}" data-doc-title="Guía de envío">
                             <i class="fa-solid fa-barcode"></i> Guía de envío (PDF)
                         </button>

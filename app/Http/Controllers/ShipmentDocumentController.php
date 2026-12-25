@@ -159,8 +159,7 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
-     * API: datos del ticket de envío y enlace de WhatsApp.
-     * Con ?format=pdf devuelve el PDF.
+     * API: datos del ticket de envío. Con ?format=pdf devuelve el PDF.
      */
     public function apiTicketEnvio(Request $request, string $tracking)
     {
@@ -188,11 +187,6 @@ class ShipmentDocumentController extends Controller
                 'url' => $pdfUrl,
                 'expires_at' => $expiresAt->toIso8601String(),
             ],
-            'whatsapp' => $this->ticketEnvioWhatsapp(
-                is_string($request->query('phone')) ? $request->query('phone') : null,
-                $shipment,
-                $pdfUrl
-            ),
         ]);
     }
 
@@ -208,31 +202,6 @@ class ShipmentDocumentController extends Controller
             $request,
             $this->ticketEnvioFilename($shipment)
         );
-    }
-
-    /**
-     * API: enlace de WhatsApp con el mensaje y la URL firmada del ticket.
-     */
-    public function apiTicketEnvioWhatsapp(Request $request, string $tracking)
-    {
-        $shipment = $this->resolveShipmentForUser($request, $tracking);
-        $expiresAt = now()->addDays(7);
-        $pdfUrl = URL::temporarySignedRoute('api.ticket-envio.pdf', $expiresAt, ['shipment' => $shipment->id]);
-        $phone = $request->input('phone');
-
-        return response()->json([
-            'ok' => true,
-            'ticket' => [
-                'filename' => $this->ticketEnvioFilename($shipment),
-                'url' => $pdfUrl,
-                'expires_at' => $expiresAt->toIso8601String(),
-            ],
-            'whatsapp' => $this->ticketEnvioWhatsapp(
-                is_string($phone) ? $phone : null,
-                $shipment,
-                $pdfUrl
-            ),
-        ]);
     }
 
     /**
@@ -351,41 +320,6 @@ class ShipmentDocumentController extends Controller
         abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
 
         return $shipment;
-    }
-
-    /**
-     * Mensaje y enlace de WhatsApp con la URL del ticket de envío.
-     */
-    private function ticketEnvioWhatsapp(?string $phone, Shipment $shipment, string $pdfUrl): array
-    {
-        $phone = $this->normalizeWhatsappPhone($phone ?: $shipment->receiver_phone);
-        $tracking = (string) ($shipment->tracking_number ?: 'SEN' . $shipment->id);
-        $name = trim((string) $shipment->receiver_name);
-        $greeting = $name !== '' ? 'Hola ' . $name : 'Hola';
-
-        $message = $greeting . ', te comparto tu ticket de envío.'
-            . ' Guía: ' . $tracking
-            . '. Servicio: ' . ($shipment->service_name ?: 'Envío')
-            . '. Ticket: ' . $pdfUrl;
-
-        return [
-            'phone' => $phone,
-            'message' => $message,
-            'url' => 'https://wa.me/' . ($phone ?: '') . '?text=' . rawurlencode($message),
-        ];
-    }
-
-    private function normalizeWhatsappPhone(?string $phone): ?string
-    {
-        $digits = preg_replace('/\D+/', '', (string) $phone);
-        if ($digits === '') {
-            return null;
-        }
-        if (strlen($digits) === 10) {
-            $digits = '52' . $digits;
-        }
-
-        return $digits;
     }
 
     /**

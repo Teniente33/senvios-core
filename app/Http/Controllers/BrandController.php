@@ -20,7 +20,6 @@ class BrandController extends Controller
             'contact_email' => ['nullable','email','max:255'],
             'phone' => ['nullable','string','max:40'],
             'website' => ['nullable','url','max:255'],
-            'whatsapp' => ['nullable','string','max:40'],
             'tiktok' => ['nullable','url','max:255'],
             'instagram' => ['nullable','url','max:255'],
             'facebook' => ['nullable','url','max:255'],
@@ -28,7 +27,6 @@ class BrandController extends Controller
             'custom_css' => ['nullable','string','max:5000'],
         ]);
         $socials = [
-            'whatsapp' => $data['whatsapp'] ?? null,
             'tiktok' => $data['tiktok'] ?? null,
             'instagram' => $data['instagram'] ?? null,
             'facebook' => $data['facebook'] ?? null,

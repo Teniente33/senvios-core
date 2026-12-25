@@ -40,8 +40,6 @@
         <div class="card" style="margin-bottom:16px;">
             <h2 class="section-title" style="margin-top:0;"><i class="fa-solid fa-share-nodes" style="color:#059669;margin-right:8px;"></i>Redes sociales</h2>
             @php $s = $brand->socials ?? []; @endphp
-            <label>WhatsApp</label>
-            <input type="text" name="whatsapp" value="{{ old('whatsapp',$s['whatsapp'] ?? '') }}" @if($errors->has('whatsapp')) aria-invalid="true" aria-describedby="whatsapp-error" @endif>
             <label style="margin-top:10px;display:block;">TikTok</label>
             <input type="url" name="tiktok" value="{{ old('tiktok',$s['tiktok'] ?? '') }}" @if($errors->has('tiktok')) aria-invalid="true" aria-describedby="tiktok-error" @endif>
             <label style="margin-top:10px;display:block;">Instagram</label>

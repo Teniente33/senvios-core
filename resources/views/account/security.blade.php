@@ -55,7 +55,7 @@
             <span class="acct-head-icon"><i class="fa-solid fa-plug" aria-hidden="true"></i></span>
             <div>
                 <h2>API de consumo</h2>
-                <p>Usa tu API key para consultar el ticket de envío y enviarlo por WhatsApp.</p>
+                <p>Usa tu API key para consultar el ticket de envío.</p>
             </div>
         </div>
 
@@ -98,9 +98,8 @@
             <p style="margin:0 0 8px;font-weight:700;">Endpoints</p>
             <p class="muted" style="margin:0 0 4px;">Envía la API key en <code>Authorization: Bearer TU_API_KEY</code> o <code>X-API-Key</code>.</p>
             <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;">
-                <li><code>GET /api/v1/shipments/{guia}/ticket-envio</code> — datos del ticket de envío y enlace de WhatsApp.</li>
+                <li><code>GET /api/v1/shipments/{guia}/ticket-envio</code> — datos del ticket de envío.</li>
                 <li><code>GET /api/v1/shipments/{guia}/ticket-envio/pdf</code> — PDF del ticket de envío (sin datos monetarios).</li>
-                <li><code>POST /api/v1/shipments/{guia}/ticket-envio/whatsapp</code> — enlace de WhatsApp (opcional: <code>phone</code>).</li>
             </ul>
         </div>
     </div>
