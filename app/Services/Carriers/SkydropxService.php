@@ -602,6 +602,13 @@ class SkydropxService
             }
         }
 
+        // La API de Skydropx exige `reference` no vacío en address_from/address_to.
+        // Si el usuario no capturó referencias, se usa la calle/colonia/ciudad.
+        if (blank($address['reference'] ?? null)) {
+            $fallback = trim((string) ($value('address') ?: $value('colony') ?: $value('city') ?: 'N/A'));
+            $address['reference'] = $fallback !== '' ? $fallback : 'N/A';
+        }
+
         return $address;
     }
 
