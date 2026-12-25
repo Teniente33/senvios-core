@@ -430,6 +430,25 @@
                 <div id="quoteOptionsContent">
                 <p class="quote-options-note">Elige otra paquetería. Tus datos capturados se conservan.</p>
                 @if (! empty($quoteOptions))
+                    @php
+                        $logoFiles = [
+                            'logo-senvios' => 'senvios.svg', 'logo-dhl' => 'dhl.svg', 'logo-fedex' => 'fedex.svg',
+                            'logo-ups' => 'ups.svg', 'logo-estafeta' => 'estafeta.svg', 'logo-paq' => 'paquetexpress.png',
+                            'logo-99min' => '99minutos.svg', 'logo-sandex' => 'sandex.svg', 'logo-puntopost' => 'puntopost.webp',
+                            'logo-tresguerras' => 'tresguerras.png', 'logo-lalamove' => 'lalamove.png', 'logo-pullman' => 'pullman.png',
+                            'logo-afimex' => 'afimex.webp', 'logo-coordi' => 'coordi.webp', 'logo-estrellablanca' => 'estrella-blanca.svg',
+                            'logo-yaslan' => 'yaslan.svg', 'logo-ampm' => 'ampm.svg', 'logo-jyt' => 'jyt.svg',
+                            'logo-carssa' => 'carssa.svg', 'logo-zr' => 'zr.svg', 'logo-skydropx' => 'skydropx.svg',
+                        ];
+                        $logoByCarrier = [
+                            'senvios' => 'logo-senvios', 'dhl' => 'logo-dhl', 'fedex' => 'logo-fedex', 'ups' => 'logo-ups',
+                            'estafeta' => 'logo-estafeta', 'paquete' => 'logo-paq', '99minutos' => 'logo-99min',
+                            'sandex' => 'logo-sandex', 'punto' => 'logo-puntopost', 'tresguerras' => 'logo-tresguerras',
+                            'lalamove' => 'logo-lalamove', 'pullman' => 'logo-pullman', 'afimex' => 'logo-afimex',
+                            'coordi' => 'logo-coordi', 'estrella' => 'logo-estrellablanca', 'yaslan' => 'logo-yaslan',
+                            'ampm' => 'logo-ampm', 'jyt' => 'logo-jyt', 'carssa' => 'logo-carssa', 'skydropx' => 'logo-skydropx',
+                        ];
+                    @endphp
                     <div class="quote-options-list">
                         @foreach ($quoteOptions as $option)
                             @php
@@ -437,11 +456,26 @@
                                 $optService = $option['service'] ?? '';
                                 $optPrice = $option['price'] ?? 0;
                                 $isSelected = $optCarrier === $selectedCarrier && $optService === $selectedService;
+                                $optLogoClass = $option['logoClass'] ?? '';
+                                if ($optLogoClass === '') {
+                                    $optCarrierNorm = preg_replace('/[^a-z0-9]/', '', mb_strtolower($optCarrier));
+                                    foreach ($logoByCarrier as $needle => $cls) {
+                                        if (str_contains($optCarrierNorm, $needle)) { $optLogoClass = $cls; break; }
+                                    }
+                                }
+                                $optLogoFile = $logoFiles[$optLogoClass] ?? null;
                             @endphp
                             <div class="quote-option {{ $isSelected ? 'selected' : '' }}"
                                  data-carrier="{{ $optCarrier }}"
                                  data-service="{{ $optService }}"
                                  data-price="{{ $optPrice }}">
+                                <div class="qo-logo {{ $optLogoFile ? 'has-logo' : $optLogoClass }}">
+                                    @if ($optLogoFile)
+                                        <img src="{{ asset('images/carriers/'.$optLogoFile) }}" alt="{{ $optCarrier }}" loading="lazy" onerror="this.parentNode.classList.remove('has-logo'); this.parentNode.classList.add('{{ $optLogoClass }}'); this.parentNode.textContent='{{ $optCarrier }}';">
+                                    @else
+                                        {{ mb_substr($optCarrier, 0, 3) }}
+                                    @endif
+                                </div>
                                 <div class="qo-info">
                                     <strong>{{ $optCarrier }}</strong>
                                     <span>{{ $optService }}</span>
@@ -702,6 +736,27 @@
     .quote-options-list { display: grid; gap: 8px; }
     .quote-option { display: flex; align-items: center; gap: 12px; border: 1px solid #e6e9f2; border-radius: 12px; padding: 12px 14px; background: #fff; }
     .quote-option.selected { border-color: #6d28d9; background: #faf9ff; }
+    .qo-logo { width: 64px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 900; font-size: 11px; flex-shrink: 0; letter-spacing: -.3px; }
+    .qo-logo.has-logo { background: #fff; padding: 3px 4px; border: 1px solid #e2e8f0; }
+    .qo-logo.has-logo img { max-width: 100%; max-height: 28px; width: auto; height: auto; object-fit: contain; display: block; }
+    .logo-dhl { background: #ffcc00; color: #7a2e00; }
+    .logo-fedex { background: #4d148c; color: white; }
+    .logo-ups { background: #340f0a; color: #ffb500; }
+    .logo-senvios { background: var(--gradient); color: #fff; }
+    .logo-estafeta { background: #db0032; color: white; }
+    .logo-redpack { background: #e11d48; color: white; }
+    .logo-paq { background: #0057b8; color: white; }
+    .logo-99min { background: #ff7a00; color: white; }
+    .logo-sandex { background: #e30613; color: white; }
+    .logo-puntopost { background: #00a651; color: white; }
+    .logo-tresguerras { background: #1e88e5; color: white; }
+    .logo-lalamove { background: #f85f0f; color: white; }
+    .logo-pullman { background: #c8102e; color: white; }
+    .logo-afimex { background: #003b73; color: white; }
+    .logo-coordi { background: #00a3a1; color: white; }
+    .logo-estrellablanca { background: #0055a5; color: white; }
+    .logo-yaslan { background: #16a34a; color: white; }
+    .logo-ampm { background: #ff5a00; color: white; }
     .qo-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
     .qo-info strong { font-size: 13px; color: #0f172a; }
     .qo-info span { font-size: 12.5px; color: #334155; }
@@ -926,6 +981,57 @@ function requoteMessage(text, isError) {
     content.appendChild(p);
 }
 
+const QUOTE_LOGO_BASE = '{{ asset('images/carriers') }}';
+const QUOTE_LOGO_FILES = {
+    'logo-senvios': 'senvios.svg', 'logo-dhl': 'dhl.svg', 'logo-fedex': 'fedex.svg', 'logo-ups': 'ups.svg',
+    'logo-estafeta': 'estafeta.svg', 'logo-paq': 'paquetexpress.png', 'logo-99min': '99minutos.svg',
+    'logo-sandex': 'sandex.svg', 'logo-puntopost': 'puntopost.webp', 'logo-tresguerras': 'tresguerras.png',
+    'logo-lalamove': 'lalamove.png', 'logo-pullman': 'pullman.png', 'logo-afimex': 'afimex.webp',
+    'logo-coordi': 'coordi.webp', 'logo-estrellablanca': 'estrella-blanca.svg', 'logo-yaslan': 'yaslan.svg',
+    'logo-ampm': 'ampm.svg', 'logo-jyt': 'jyt.svg', 'logo-carssa': 'carssa.svg', 'logo-zr': 'zr.svg',
+    'logo-skydropx': 'skydropx.svg'
+};
+const QUOTE_LOGO_BY_CARRIER = [
+    ['senvios', 'logo-senvios'], ['dhl', 'logo-dhl'], ['fedex', 'logo-fedex'], ['ups', 'logo-ups'],
+    ['estafeta', 'logo-estafeta'], ['paquete', 'logo-paq'], ['99minutos', 'logo-99min'],
+    ['sandex', 'logo-sandex'], ['punto', 'logo-puntopost'], ['tresguerras', 'logo-tresguerras'],
+    ['lalamove', 'logo-lalamove'], ['pullman', 'logo-pullman'], ['afimex', 'logo-afimex'],
+    ['coordi', 'logo-coordi'], ['estrella', 'logo-estrellablanca'], ['yaslan', 'logo-yaslan'],
+    ['ampm', 'logo-ampm'], ['jyt', 'logo-jyt'], ['carssa', 'logo-carssa'], ['skydropx', 'logo-skydropx']
+];
+
+function resolveQuoteLogoClass(logoClass, carrier) {
+    if (logoClass) return logoClass;
+    const norm = String(carrier || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    for (let i = 0; i < QUOTE_LOGO_BY_CARRIER.length; i++) {
+        if (norm.indexOf(QUOTE_LOGO_BY_CARRIER[i][0]) !== -1) return QUOTE_LOGO_BY_CARRIER[i][1];
+    }
+    return 'logo-senvios';
+}
+
+function createQuoteLogo(logoClass, carrier) {
+    const cls = resolveQuoteLogoClass(logoClass, carrier);
+    const file = QUOTE_LOGO_FILES[cls];
+    const box = document.createElement('div');
+    if (!file) {
+        box.className = 'qo-logo ' + cls;
+        box.textContent = String(carrier || '').substring(0, 3);
+        return box;
+    }
+    box.className = 'qo-logo has-logo';
+    const img = document.createElement('img');
+    img.src = QUOTE_LOGO_BASE + '/' + file;
+    img.alt = carrier || '';
+    img.loading = 'lazy';
+    img.onerror = function () {
+        box.classList.remove('has-logo');
+        box.classList.add(cls);
+        box.textContent = carrier || '';
+    };
+    box.appendChild(img);
+    return box;
+}
+
 function renderRequotedOptions(items) {
     const content = document.getElementById('quoteOptionsContent');
     if (!content) return;
@@ -953,6 +1059,7 @@ function renderRequotedOptions(items) {
         row.dataset.carrier = optCarrier;
         row.dataset.service = optService;
         row.dataset.price = optPrice;
+        row.dataset.logoClass = resolveQuoteLogoClass(option.logoClass || '', optCarrier);
 
         const info = document.createElement('div');
         info.className = 'qo-info';
@@ -979,6 +1086,7 @@ function renderRequotedOptions(items) {
         btn.textContent = isSelected ? 'Seleccionada' : 'Seleccionar';
         btn.addEventListener('click', function () { selectQuoteOption(btn); });
 
+        row.appendChild(createQuoteLogo(option.logoClass || '', optCarrier));
         row.appendChild(info);
         row.appendChild(price);
         row.appendChild(btn);
