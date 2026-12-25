@@ -21,6 +21,16 @@ class CarrierManager
         $results = [];
         $this->errors = [];
 
+        // Motor Universal: solo se usa cuando CARRIER_ENGINE_ENABLED=true.
+        // Asi el flujo actual queda intacto hasta validar cada integracion.
+        if (config('carriers.engine.enabled', false)) {
+            $engine = app(\App\Services\Carriers\Engine\CarrierIntegrationEngine::class);
+            $results = $engine->quote($payload);
+            $this->errors = $engine->errors();
+
+            return $results;
+        }
+
         foreach (CarrierAccount::active()->get() as $account) {
             $driver = $this->driverFor($account);
 

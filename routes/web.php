@@ -178,6 +178,12 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/admin/carriers', [AdminCarrierController::class, 'index'])
         ->name('admin.carriers.index');
 
+    Route::get('/admin/carriers/proveedores', [AdminCarrierController::class, 'providers'])
+        ->name('admin.carriers.providers.index');
+
+    Route::put('/admin/carriers/proveedores/{providerKey}', [AdminCarrierController::class, 'updateProvider'])
+        ->name('admin.carriers.providers.update');
+
     Route::post('/admin/carriers', [AdminCarrierController::class, 'store'])
         ->name('admin.carriers.store');
 
@@ -186,6 +192,9 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
     Route::post('/admin/carriers/{carrierAccount}/toggle', [AdminCarrierController::class, 'toggle'])
         ->name('admin.carriers.toggle');
+
+    Route::post('/admin/carriers/{carrierAccount}/test', [AdminCarrierController::class, 'testConnection'])
+        ->name('admin.carriers.test');
 
     Route::delete('/admin/carriers/{carrierAccount}', [AdminCarrierController::class, 'destroy'])
         ->name('admin.carriers.destroy');
@@ -278,6 +287,8 @@ Route::middleware('auth')->group(function () {
 Route::post('/webhooks/stp', [StpWebhookController::class, 'handle'])->name('webhooks.stp');
 Route::post('/webhooks/paypal', [PayPalWebhookController::class, 'handle'])->name('webhooks.paypal');
 Route::post('/webhooks/mercadopago', [MercadoPagoWebhookController::class, 'handle'])->name('webhooks.mercadopago');
+Route::post('/webhooks/carriers/{provider}', [\App\Http\Controllers\CarrierWebhookController::class, 'handle'])
+    ->name('webhooks.carriers');
 
 /*
 |--------------------------------------------------------------------------

@@ -10,6 +10,9 @@
                 <p class="ph-sub">Cuentas de paquetería: administra las cuentas y APIs con las que cotizas.</p>
             </div>
             <div class="ph-actions">
+                <a href="{{ route('admin.carriers.providers.index') }}" class="btn-mini ghost">
+                    <i class="fa-solid fa-plug" aria-hidden="true"></i> Proveedores y capacidades
+                </a>
                 <button type="button" class="btn-add-carrier" onclick="toggleCarrierForm()">
                     <i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar Carrier
                 </button>
@@ -50,6 +53,17 @@
                     <label for="name">Código (nombre o alias para identificar)</label>
                     <input type="text" id="name" name="name" maxlength="255" value="{{ old('name') }}" placeholder="Ej. DHL Home1" required @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>
                 </div>
+                <div>
+                    <label for="priority">Prioridad (menor = antes)</label>
+                    <input type="number" id="priority" name="priority" min="1" max="999" value="{{ old('priority', 100) }}">
+                </div>
+                <div>
+                    <label for="environment">Ambiente</label>
+                    <select id="environment" name="environment">
+                        <option value="sandbox" @selected(old('environment', 'sandbox') === 'sandbox')>Sandbox (pruebas)</option>
+                        <option value="production" @selected(old('environment') === 'production')>Producción</option>
+                    </select>
+                </div>
                 <div id="credentialFieldsContainer" class="credential-fields" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     {{-- Campos dinámicos según carrier --}}
                 </div>
@@ -81,6 +95,17 @@
                 <div>
                     <label for="edit_name">Código (nombre o alias para identificar)</label>
                     <input type="text" id="edit_name" name="name" maxlength="255" value="{{ old('edit_id') ? old('name') : '' }}" placeholder="Ej. DHL Home1" required>
+                </div>
+                <div>
+                    <label for="edit_priority">Prioridad (menor = antes)</label>
+                    <input type="number" id="edit_priority" name="priority" min="1" max="999" value="{{ old('priority', 100) }}">
+                </div>
+                <div>
+                    <label for="edit_environment">Ambiente</label>
+                    <select id="edit_environment" name="environment">
+                        <option value="sandbox">Sandbox (pruebas)</option>
+                        <option value="production">Producción</option>
+                    </select>
                 </div>
                 <div id="editCredentialFieldsContainer" class="credential-fields" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
                     {{-- Campos dinámicos según carrier --}}
@@ -123,6 +148,8 @@
                     <th>Código</th>
                     <th>Carrier</th>
                     <th>API key</th>
+                    <th>Prioridad</th>
+                    <th>Ambiente</th>
                     <th>Estado</th>
                     <th>Fecha</th>
                     <th></th>
@@ -143,16 +170,33 @@
                             </div>
                         </td>
                         <td class="mono">{{ $account->apiKeyHint() }}</td>
-                        <td><span class="pill {{ $account->is_active ? 'paid' : 'cancelled' }}">{{ $account->is_active ? 'Activa' : 'Inactiva' }}</span></td>
+                        <td>{{ $account->priority }}</td>
+                        <td>{{ $account->environmentMode() === 'production' ? 'Producción' : 'Sandbox' }}</td>
+                        <td>
+                            <span class="pill {{ $account->is_active ? 'paid' : 'cancelled' }}">{{ $account->is_active ? 'Activa' : 'Inactiva' }}</span>
+                            @if ($account->last_tested_at)
+                                <div class="muted" title="{{ $account->last_test_message }}">
+                                    Prueba {{ $account->last_test_status === 'ok' ? 'OK' : 'con error' }} · {{ $account->last_tested_at->format('d/m H:i') }}
+                                </div>
+                            @endif
+                        </td>
                         <td>{{ $account->created_at?->format('d/m/Y H:i') }}</td>
                         <td class="actions">
                             <button type="button" class="btn-mini edit"
                                     data-id="{{ $account->id }}"
                                     data-name="{{ $account->name }}"
                                     data-carrier="{{ $account->carrier }}"
+                                    data-priority="{{ $account->priority }}"
+                                    data-environment="{{ $account->environmentMode() }}"
                                     onclick="openEditCarrier(this)">
                                 <i class="fa-solid fa-pen" aria-hidden="true"></i> Editar
                             </button>
+                            <form method="POST" action="{{ route('admin.carriers.test', $account) }}">
+                                @csrf
+                                <button type="submit" class="btn-mini ghost">
+                                    <i class="fa-solid fa-plug-circle-check" aria-hidden="true"></i> Probar conexión
+                                </button>
+                            </form>
                             <form method="POST" action="{{ route('admin.carriers.toggle', $account) }}">
                                 @csrf
                                 <button type="submit" class="btn-mini {{ $account->is_active ? 'warn' : 'success' }}">
@@ -170,7 +214,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="pad">Sin cuentas registradas. Agrega una para cotizar.</td></tr>
+                    <tr><td colspan="8" class="pad">Sin cuentas registradas. Agrega una para cotizar.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -337,6 +381,10 @@
             if (idInput) idInput.value = btn.dataset.id;
             document.getElementById('edit_carrier').value = btn.dataset.carrier;
             document.getElementById('edit_name').value = btn.dataset.name;
+            var editPriority = document.getElementById('edit_priority');
+            if (editPriority && btn.dataset.priority) editPriority.value = btn.dataset.priority;
+            var editEnvironment = document.getElementById('edit_environment');
+            if (editEnvironment && btn.dataset.environment) editEnvironment.value = btn.dataset.environment;
             updateEditAuthNote();
             card.style.display = '';
             card.scrollIntoView({ behavior: 'smooth', block: 'start' });

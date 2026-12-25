@@ -14,6 +14,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PaymentGateway::class, StpGateway::class);
+
+        // Registro unico de proveedores del motor de paqueterias: permite
+        // agregar adaptadores en tiempo de ejecucion sin tocar el nucleo.
+        $this->app->singleton(\App\Services\Carriers\Engine\AdapterFactory::class);
     }
 
     /**

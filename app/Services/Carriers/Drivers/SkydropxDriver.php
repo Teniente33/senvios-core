@@ -15,9 +15,9 @@ class SkydropxDriver implements CarrierInterface
 {
     protected SkydropxService $service;
 
-    public function __construct(protected CarrierAccount $account)
+    public function __construct(protected CarrierAccount $account, ?SkydropxService $service = null)
     {
-        $this->service = new SkydropxService($account);
+        $this->service = $service ?? new SkydropxService($account);
     }
 
     public function quote(array $payload): array

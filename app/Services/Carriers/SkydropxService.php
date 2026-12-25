@@ -18,14 +18,16 @@ class SkydropxService
 {
     protected ?PostalCodeService $postal;
 
-    public function __construct(protected ?CarrierAccount $account = null)
+    public function __construct(protected ?CarrierAccount $account = null, protected ?string $mode = null)
     {
         $this->postal = app(PostalCodeService::class);
     }
 
     public function isSandbox(): bool
     {
-        return strtolower((string) config('services.skydropx.mode', 'sandbox')) !== 'production';
+        $mode = $this->mode ?? (string) config('services.skydropx.mode', 'sandbox');
+
+        return strtolower($mode) !== 'production';
     }
 
     public function baseUrl(): string

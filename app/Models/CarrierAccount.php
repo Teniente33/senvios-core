@@ -156,6 +156,13 @@ class CarrierAccount extends Model
         'api_key',
         'credentials',
         'is_active',
+        'priority',
+        'environment',
+        'capabilities',
+        'settings',
+        'last_tested_at',
+        'last_test_status',
+        'last_test_message',
     ];
 
     protected $hidden = [
@@ -167,11 +174,38 @@ class CarrierAccount extends Model
         'api_key' => 'encrypted',
         'credentials' => 'encrypted:array',
         'is_active' => 'boolean',
+        'priority' => 'integer',
+        'capabilities' => 'array',
+        'settings' => 'array',
+        'last_tested_at' => 'datetime',
     ];
 
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Cuentas activas ordenadas por prioridad (menor = antes).
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('priority')->orderBy('id');
+    }
+
+    /**
+     * Ambiente efectivo de la cuenta (sandbox/producción).
+     */
+    public function environmentMode(): string
+    {
+        $env = strtolower(trim((string) ($this->environment ?? '')));
+
+        return $env === 'production' ? 'production' : 'sandbox';
+    }
+
+    public function isSandbox(): bool
+    {
+        return $this->environmentMode() !== 'production';
     }
 
     public function carrierLabel(): string
