@@ -213,10 +213,12 @@ class ShipmentController extends Controller
         $data = $request->validated();
         $user = $request->user();
 
-        $quote = Quote::where('quote_number', $data['quote_number'])
-            ->where('user_id', $user->id)
-            ->where('status', 'calculated')
-            ->first();
+        $quote = $this->resolveQuoteForShipment(
+            $user,
+            (string) ($data['quote_number'] ?? ''),
+            (string) ($data['service_carrier'] ?? ''),
+            (string) ($data['service_name'] ?? '')
+        );
 
         if (! $quote) {
             return back()->withInput()->withErrors([
@@ -508,6 +510,34 @@ class ShipmentController extends Controller
         }
 
         return $shipmentData;
+    }
+
+    /**
+     * Devuelve la cotización del usuario. Si no llega el folio (por ejemplo,
+     * al enviar el formulario sin el parámetro en la URL), la busca por el
+     * servicio elegido entre las cotizaciones calculadas más recientes.
+     */
+    protected function resolveQuoteForShipment(User $user, string $quoteNumber, string $carrier, string $service): ?Quote
+    {
+        $base = Quote::where('user_id', $user->id)->where('status', 'calculated');
+
+        if (trim($quoteNumber) !== '') {
+            return (clone $base)->where('quote_number', trim($quoteNumber))->first();
+        }
+
+        if (trim($carrier) === '' || trim($service) === '') {
+            return null;
+        }
+
+        $quotes = (clone $base)->latest()->get();
+
+        foreach ($quotes as $quote) {
+            if ($this->findServiceInQuote($quote, $carrier, $service)) {
+                return $quote;
+            }
+        }
+
+        return null;
     }
 
     /**

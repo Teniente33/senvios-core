@@ -80,7 +80,7 @@ class StoreShipmentRequest extends FormRequest
             'update_package' => ['nullable', 'boolean'],
             'package_id' => ['nullable', 'integer'],
 
-            'quote_number' => ['required', 'string', 'max:50'],
+            'quote_number' => ['nullable', 'string', 'max:50'],
             'service_carrier' => ['nullable', 'string', 'max:255'],
             'service_name' => ['nullable', 'string', 'max:255'],
         ];
