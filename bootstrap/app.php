@@ -31,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/stp',
             'webhooks/paypal',
             'webhooks/mercadopago',
+            'webhooks/stripe',
             'webhooks/carriers/*',
         ]);
 

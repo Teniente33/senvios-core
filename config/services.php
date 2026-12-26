@@ -69,6 +69,8 @@ return [
         'paypal_fee_rate' => (float) env('PAYPAL_FEE_RATE', 3.02),
         'paypal_fee_fixed' => (float) env('PAYPAL_FEE_FIXED', 4.64),
         'paypal_min' => (float) env('PAYPAL_MIN_RECHARGE', 10),
+        'stripe_fee_rate' => (float) env('STRIPE_FEE_RATE', 3.6),
+        'stripe_fee_fixed' => (float) env('STRIPE_FEE_FIXED', 3.00),
         'card_min' => (float) env('CARD_MIN_RECHARGE', 10),
     ],
 
@@ -97,6 +99,20 @@ return [
         'access_token' => env('MERCADOPAGO_ACCESS_TOKEN'),
         'public_key' => env('MERCADOPAGO_PUBLIC_KEY'),
         'webhook_secret' => env('MERCADOPAGO_WEBHOOK_SECRET'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stripe (recargas con tarjeta mediante Stripe Checkout)
+    |--------------------------------------------------------------------------
+    */
+
+    'stripe' => [
+        'mode' => env('STRIPE_MODE', 'test'),
+        'secret' => env('STRIPE_SECRET_KEY'),
+        'publishable' => env('STRIPE_PUBLISHABLE_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'base_url' => env('STRIPE_BASE_URL', 'https://api.stripe.com'),
     ],
 
     /*

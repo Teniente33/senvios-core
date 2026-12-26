@@ -70,6 +70,7 @@ class WalletRecharge extends Model
             'paypal' => 'PayPal',
             'mercadopago' => 'Mercado Pago',
             'tarjeta' => 'Tarjeta de débito o crédito',
+            'stripe' => 'Tarjeta (Stripe)',
             default => strtoupper($this->method),
         };
     }
@@ -112,6 +113,7 @@ class WalletRecharge extends Model
         return match ($this->method) {
             'paypal' => $this->paymentData('paypal')['approve_url'] ?? null,
             'mercadopago' => $this->paymentData('mercadopago')['init_point'] ?? null,
+            'stripe' => $this->paymentData('stripe')['url'] ?? null,
             default => null,
         };
     }

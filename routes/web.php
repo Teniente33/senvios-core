@@ -21,6 +21,7 @@ use App\Http\Controllers\ShipmentDocumentController;
 use App\Http\Controllers\ShipmentQuoteController;
 use App\Http\Controllers\ShipmentTrackingController;
 use App\Http\Controllers\StpWebhookController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\ExtraChargeController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\PickupController;
@@ -291,6 +292,7 @@ Route::middleware('auth')->group(function () {
 Route::post('/webhooks/stp', [StpWebhookController::class, 'handle'])->name('webhooks.stp');
 Route::post('/webhooks/paypal', [PayPalWebhookController::class, 'handle'])->name('webhooks.paypal');
 Route::post('/webhooks/mercadopago', [MercadoPagoWebhookController::class, 'handle'])->name('webhooks.mercadopago');
+Route::post('/webhooks/stripe', [StripeWebhookController::class, 'handle'])->name('webhooks.stripe');
 Route::post('/webhooks/carriers/{provider}', [\App\Http\Controllers\CarrierWebhookController::class, 'handle'])
     ->name('webhooks.carriers');
 

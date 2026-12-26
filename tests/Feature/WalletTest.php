@@ -603,6 +603,131 @@ class WalletTest extends TestCase
         $this->assertDatabaseCount('wallet_transactions', 0);
     }
 
+    public function test_stripe_checkout_creates_session_and_webhook_credits(): void
+    {
+        config()->set('services.stripe.secret', 'sk_test_123');
+        config()->set('services.stripe.publishable', 'pk_test_123');
+        config()->set('services.stripe.webhook_secret', 'whsec_test');
+        config()->set('services.stripe.base_url', 'https://api.stripe.com');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response([
+                'id' => 'cs_test_1',
+                'url' => 'https://checkout.stripe.com/c/pay/cs_test_1',
+                'payment_status' => 'unpaid',
+                'status' => 'open',
+                'payment_intent' => 'pi_test_1',
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 1000, 'method' => 'stripe'])
+            ->assertOk()
+            ->assertJsonPath('method', 'stripe')
+            ->assertJsonPath('deposit', 1000)
+            ->assertJsonPath('fee', 39)
+            ->assertJsonPath('credits', 961)
+            ->assertJsonPath('redirect_url', 'https://checkout.stripe.com/c/pay/cs_test_1');
+
+        $recharge = WalletRecharge::firstOrFail();
+
+        $this->assertSame('stripe', $recharge->method);
+        $this->assertSame('pending', $recharge->status);
+        $this->assertSame('cs_test_1', data_get($recharge->provider_payload, 'stripe.session_id'));
+
+        Http::assertSent(fn ($request) => $request->url() === 'https://api.stripe.com/v1/checkout/sessions'
+            && $request->hasHeader('Authorization', 'Bearer sk_test_123')
+            && $request['line_items'][0]['price_data']['unit_amount'] === 100000
+            && $request['client_reference_id'] === $recharge->recharge_number);
+
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions/cs_test_1' => Http::response([
+                'id' => 'cs_test_1',
+                'status' => 'complete',
+                'payment_status' => 'paid',
+                'amount_total' => 100000,
+                'currency' => 'mxn',
+                'client_reference_id' => $recharge->recharge_number,
+            ], 200),
+        ]);
+
+        $event = [
+            'id' => 'evt_test_1',
+            'type' => 'checkout.session.completed',
+            'data' => ['object' => [
+                'id' => 'cs_test_1',
+                'client_reference_id' => $recharge->recharge_number,
+                'payment_status' => 'paid',
+            ]],
+        ];
+        $payload = json_encode($event);
+        $ts = (string) time();
+        $signature = hash_hmac('sha256', $ts.'.'.$payload, 'whsec_test');
+
+        $this->call('POST', '/webhooks/stripe', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_STRIPE_SIGNATURE' => 't='.$ts.',v1='.$signature,
+        ], $payload)->assertOk()->assertJsonPath('ok', true);
+
+        $this->assertSame('paid', $recharge->fresh()->status);
+        $this->assertSame('961.00', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+        $this->assertDatabaseCount('wallet_transactions', 1);
+    }
+
+    public function test_stripe_webhook_rejects_invalid_signature(): void
+    {
+        config()->set('services.stripe.secret', 'sk_test_123');
+        config()->set('services.stripe.webhook_secret', 'whsec_test');
+
+        $this->postJson('/webhooks/stripe', [
+            'type' => 'checkout.session.completed',
+            'data' => ['object' => ['id' => 'cs_test_1']],
+        ], ['Stripe-Signature' => 't=1700000000,v1=firma-mala'])->assertStatus(401);
+
+        $this->assertDatabaseCount('wallet_recharges', 0);
+    }
+
+    public function test_stripe_return_confirms_paid_session(): void
+    {
+        config()->set('services.stripe.secret', 'sk_test_123');
+        config()->set('services.stripe.base_url', 'https://api.stripe.com');
+
+        $user = User::factory()->create();
+
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response([
+                'id' => 'cs_test_2',
+                'url' => 'https://checkout.stripe.com/c/pay/cs_test_2',
+                'payment_status' => 'unpaid',
+                'status' => 'open',
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->postJson('/wallet/recharges', ['amount' => 500, 'method' => 'stripe'])->assertOk();
+        $recharge = WalletRecharge::firstOrFail();
+
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions/cs_test_2' => Http::response([
+                'id' => 'cs_test_2',
+                'status' => 'complete',
+                'payment_status' => 'paid',
+                'amount_total' => 50000,
+                'currency' => 'mxn',
+                'client_reference_id' => $recharge->recharge_number,
+            ], 200),
+        ]);
+
+        $this->actingAs($user)->get('/wallet/recharges/'.$recharge->id.'?stripe=success&session_id=cs_test_2')
+            ->assertOk()
+            ->assertSee('Recarga confirmada');
+
+        $recharge->refresh();
+
+        $this->assertSame('paid', $recharge->status);
+        $this->assertSame('479.00', Wallet::where('user_id', $user->id)->firstOrFail()->balance);
+    }
+
     public function test_admin_can_confirm_recharge_and_credit_manual_balance(): void
     {
         $admin = $this->makeAdmin();

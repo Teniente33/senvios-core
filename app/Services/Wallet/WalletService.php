@@ -14,7 +14,7 @@ use RuntimeException;
 
 class WalletService
 {
-    public const METHODS = ['spei', 'codi', 'oxxo', 'paypal', 'mercadopago', 'tarjeta'];
+    public const METHODS = ['spei', 'codi', 'oxxo', 'paypal', 'mercadopago', 'tarjeta', 'stripe'];
 
     public function __construct(protected PaymentGatewayManager $gateways) {}
 
@@ -38,10 +38,15 @@ class WalletService
             'mercadopago' => (float) config('services.stp.mercadopago_fee_rate', 2.55),
             'tarjeta' => (float) config('services.stp.card_fee_rate', 2.55),
             'paypal' => (float) config('services.stp.paypal_fee_rate', 3.02),
+            'stripe' => (float) config('services.stp.stripe_fee_rate', 3.6),
             default => 0.0,
         };
 
-        $fixed = $method === 'paypal' ? (float) config('services.stp.paypal_fee_fixed', 4.64) : 0.0;
+        $fixed = match ($method) {
+            'paypal' => (float) config('services.stp.paypal_fee_fixed', 4.64),
+            'stripe' => (float) config('services.stp.stripe_fee_fixed', 3.00),
+            default => 0.0,
+        };
         $deposit = round($deposit, 2);
         $fee = min($deposit, round($deposit * $rate / 100 + $fixed, 2));
 
@@ -56,7 +61,7 @@ class WalletService
 
     public static function minFor(string $method): float
     {
-        if (in_array($method, ['paypal', 'mercadopago', 'tarjeta'], true)) {
+        if (in_array($method, ['paypal', 'mercadopago', 'tarjeta', 'stripe'], true)) {
             return (float) config('services.stp.paypal_min', 10);
         }
 
@@ -110,6 +115,7 @@ class WalletService
                 'provider' => match (true) {
                     in_array($method, ['spei', 'codi'], true) => 'stp',
                     $method === 'paypal' => 'paypal',
+                    $method === 'stripe' => 'stripe',
                     default => 'mercadopago',
                 },
                 'status' => 'pending',

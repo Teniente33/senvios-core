@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\WalletRecharge;
 use App\Services\Payments\MercadoPagoGateway;
 use App\Services\Payments\PayPalGateway;
+use App\Services\Payments\StripeGateway;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +17,7 @@ class WalletRechargeController extends Controller
     {
         $data = $request->validate([
             'amount' => ['required', 'numeric'],
-            'method' => ['nullable', 'in:spei,codi,oxxo,paypal,mercadopago,tarjeta'],
+            'method' => ['nullable', 'in:spei,codi,oxxo,paypal,mercadopago,tarjeta,stripe'],
             'token' => ['nullable', 'string', 'max:255'],
             'payment_method_id' => ['nullable', 'string', 'max:60'],
             'installments' => ['nullable', 'integer', 'min:1', 'max:36'],
@@ -67,7 +68,8 @@ class WalletRechargeController extends Controller
         WalletRecharge $recharge,
         WalletService $wallets,
         PayPalGateway $paypal,
-        MercadoPagoGateway $mercadoPago
+        MercadoPagoGateway $mercadoPago,
+        StripeGateway $stripe
     ) {
         abort_unless($recharge->user_id === $request->user()->id, 403);
 
@@ -75,7 +77,7 @@ class WalletRechargeController extends Controller
 
         if ($recharge->isPending()) {
             $paymentId = $request->query('payment_id') ?? $request->query('collection_id');
-            $this->syncPendingRecharge($recharge, $wallets, $paypal, $mercadoPago, $paymentId ? (string) $paymentId : null, true);
+            $this->syncPendingRecharge($recharge, $wallets, $paypal, $mercadoPago, $stripe, $paymentId ? (string) $paymentId : null, true);
             $recharge->refresh();
         }
 
@@ -95,6 +97,7 @@ class WalletRechargeController extends Controller
         WalletService $wallets,
         PayPalGateway $paypal,
         MercadoPagoGateway $mercadoPago,
+        StripeGateway $stripe,
         ?string $paymentId = null,
         bool $fromReturn = false
     ): void {
@@ -119,6 +122,33 @@ class WalletRechargeController extends Controller
                         'error' => $e->getMessage(),
                     ]);
                 }
+            }
+
+            return;
+        }
+
+        if ($recharge->method === 'stripe') {
+            $sessionId = null;
+
+            if ($fromReturn && request()->filled('session_id')) {
+                $sessionId = (string) request()->query('session_id');
+            }
+
+            try {
+                $result = $stripe->checkPayment($recharge, $sessionId);
+            } catch (RuntimeException $e) {
+                Log::warning('Stripe: no se pudo verificar al regresar', [
+                    'recharge' => $recharge->recharge_number,
+                    'error' => $e->getMessage(),
+                ]);
+
+                return;
+            }
+
+            if (($result['status'] ?? null) === 'approved' && is_array($result['payment'] ?? null)) {
+                $wallets->markRechargePaid($recharge, $result['payment']);
+            } elseif (($result['status'] ?? null) === 'failed' && is_array($result['payment'] ?? null)) {
+                $wallets->markRechargeFailed($recharge, $result['payment']);
             }
 
             return;
@@ -170,14 +200,15 @@ class WalletRechargeController extends Controller
         WalletRecharge $recharge,
         WalletService $wallets,
         PayPalGateway $paypal,
-        MercadoPagoGateway $mercadoPago
+        MercadoPagoGateway $mercadoPago,
+        StripeGateway $stripe
     ) {
         abort_unless($recharge->user_id === $request->user()->id, 403);
 
         $recharge->loadMissing('wallet');
 
         if ($recharge->isPending()) {
-            $this->syncPendingRecharge($recharge, $wallets, $paypal, $mercadoPago, null, false);
+            $this->syncPendingRecharge($recharge, $wallets, $paypal, $mercadoPago, $stripe, null, false);
             $recharge->refresh();
         }
 

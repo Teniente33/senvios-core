@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Pickup;
 use App\Models\Shipment;
 use App\Services\Payments\StpGateway;
+use App\Services\Payments\StripeGateway;
 use App\Services\Wallet\WalletService;
 use Illuminate\Http\Request;
 use RuntimeException;
 
 class WalletController extends Controller
 {
-    public function index(Request $request, WalletService $wallets, StpGateway $stp)
+    public function index(Request $request, WalletService $wallets, StpGateway $stp, StripeGateway $stripe)
     {
         $user = $request->user();
         $wallet = $wallets->walletFor($user);
@@ -56,11 +57,15 @@ class WalletController extends Controller
             'beneficiary' => (string) config('services.stp.beneficiary', 'Shipkraken SAPI DE CV'),
             'beneficiaryRfc' => (string) config('services.stp.beneficiary_rfc', 'SHI171108R23'),
             'mpPublicKey' => (string) config('services.mercadopago.public_key'),
+            'stripeEnabled' => $stripe->isEnabled(),
+            'stripePublicKey' => $stripe->publicKey(),
             'userEmail' => (string) $user->email,
             'fees' => [
                 'oxxo' => (float) config('services.stp.oxxo_fee_rate', 4.52),
                 'mercadopago' => (float) config('services.stp.mercadopago_fee_rate', 2.55),
                 'tarjeta' => (float) config('services.stp.card_fee_rate', 2.55),
+                'stripe' => (float) config('services.stp.stripe_fee_rate', 3.6),
+                'stripe_fixed' => (float) config('services.stp.stripe_fee_fixed', 3.00),
                 'paypal' => (float) config('services.stp.paypal_fee_rate', 3.02),
                 'paypal_fixed' => (float) config('services.stp.paypal_fee_fixed', 4.64),
                 'low_min' => (float) config('services.stp.paypal_min', 10),

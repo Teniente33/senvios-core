@@ -10,13 +10,15 @@ use RuntimeException;
  * - SPEI / CoDi -> STP
  * - PayPal -> PayPal REST Checkout Orders v2
  * - Mercado Pago / OXXO / Tarjeta -> Mercado Pago (Checkout Pro y Payments API)
+ * - Stripe -> Stripe Checkout (tarjeta hospedada)
  */
 class PaymentGatewayManager
 {
     public function __construct(
         protected StpGateway $stp,
         protected PayPalGateway $paypal,
-        protected MercadoPagoGateway $mercadopago
+        protected MercadoPagoGateway $mercadopago,
+        protected StripeGateway $stripe
     ) {}
 
     public function forMethod(string $method): PaymentGateway
@@ -25,6 +27,7 @@ class PaymentGatewayManager
             'spei', 'codi' => $this->stp,
             'paypal' => $this->paypal,
             'mercadopago', 'oxxo', 'tarjeta' => $this->mercadopago,
+            'stripe' => $this->stripe,
             default => throw new RuntimeException('Método de pago no soportado.'),
         };
     }

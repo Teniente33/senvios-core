@@ -162,6 +162,8 @@
                         <p class="muted">
                             @if ($recharge->method === 'tarjeta')
                                 Completa el pago con tarjeta. Mercado Pago procesa el cobro de forma segura.
+                            @elseif ($recharge->method === 'stripe')
+                                Completa el pago con tarjeta. Stripe procesa el cobro de forma segura.
                             @else
                                 Tu orden de recarga quedó registrada. Completa el pago en la pasarela para acreditar los créditos.
                             @endif
@@ -170,7 +172,7 @@
                         @if ($payUrl)
                             <p style="margin: 0 0 14px;">
                                 <a href="{{ $payUrl }}" class="btn-primary">
-                                    {{ $recharge->method === 'paypal' ? 'Pagar con PayPal' : 'Continuar en Mercado Pago' }}
+                                    {{ $recharge->method === 'paypal' ? 'Pagar con PayPal' : ($recharge->method === 'stripe' ? 'Pagar con tarjeta (Stripe)' : 'Continuar en Mercado Pago') }}
                                 </a>
                             </p>
                         @endif

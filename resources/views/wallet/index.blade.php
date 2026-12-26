@@ -194,6 +194,13 @@
                             <span class="method-box"><span class="method-logo codi-logo"><i class="fa-solid fa-qrcode"></i> CoDi</span></span>
                             <span class="method-name">CoDi</span>
                         </button>
+
+                        @if ($stripeEnabled)
+                        <button type="button" class="method-item" onclick="openPanel('stripe')">
+                            <span class="method-box"><span class="method-logo card-logo"><i class="fa-brands fa-stripe"></i></span></span>
+                            <span class="method-name">Tarjeta (Stripe)</span>
+                        </button>
+                        @endif
                     </div>
 
                     <div class="methods-extra">
@@ -465,6 +472,37 @@
                     </div>
                 </section>
 
+                {{-- ── Stripe (tarjeta) ── --}}
+                @if ($stripeEnabled)
+                <section id="panelStripe" class="cm-panel">
+                    <div class="cm-title-sub">Tarjeta (Stripe)</div>
+                    <p class="cm-text">Agrega créditos con tarjeta de débito o crédito. Stripe cobra un {{ number_format($fees['stripe'], 2) }}% + ${{ number_format($fees['stripe_fixed'], 2) }} por transacción y procesa el cobro de forma segura.</p>
+
+                    <form id="formStripe" onsubmit="submitRecharge(event, 'stripe')" class="cm-box">
+                        <label for="stripe_amount">Cuánto vas a agregar</label>
+                        <div class="money-input">
+                            <span>$</span>
+                            <input type="number" step="0.01" min="{{ $fees['low_min'] }}" max="{{ $maxRecharge }}" id="stripe_amount" name="amount" value="1000" required oninput="updateQuote('stripe')">
+                            <em>MXN</em>
+                        </div>
+                        <small class="cm-hint">El monto mínimo es de ${{ number_format($fees['low_min'], 2) }} MXN · El cobro lo procesa Stripe de forma segura.</small>
+
+                        <div class="summary-box">
+                            <div class="quote-line"><span>Depósito:</span><b id="stripe_deposit">$0.00</b></div>
+                            <div class="quote-line"><span>Costo por transacción Stripe ({{ number_format($fees['stripe'], 2) }}% + ${{ number_format($fees['stripe_fixed'], 2) }}):</span><b id="stripe_fee">-$0.00</b></div>
+                            <div class="quote-line total"><span>Créditos a agregar:</span><b id="stripe_credits">$0.00</b></div>
+                        </div>
+
+                        <button type="submit" class="btn-purple"><i class="fa-brands fa-stripe"></i> Pagar con tarjeta</button>
+                        <div class="cm-error" data-error></div>
+                    </form>
+
+                    <div class="cm-footer">
+                        <button type="button" class="btn-back-panel" onclick="showMethods()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+                    </div>
+                </section>
+                @endif
+
                 {{-- ── CoDi ── --}}
                 <section id="panelCodi" class="cm-panel">
                     <div class="cm-title-sub">CoDi (STP)</div>
@@ -542,6 +580,7 @@
                 mercadopago: 'panelMercadopago',
                 tarjeta: 'panelTarjeta',
                 codi: 'panelCodi',
+                stripe: 'panelStripe',
             };
             const target = names[method];
             if (!target) return;
@@ -563,6 +602,7 @@
             if (method === 'paypal') updateQuote('paypal');
             if (method === 'mercadopago') updateQuote('mercadopago');
             if (method === 'tarjeta') updateQuote('tarjeta');
+            if (method === 'stripe') updateQuote('stripe');
         }
 
         function formatMoney(n) {
@@ -575,13 +615,14 @@
             if (method === 'oxxo') rate = RECHARGE_FEES.oxxo;
             if (method === 'mercadopago') rate = RECHARGE_FEES.mercadopago;
             if (method === 'tarjeta') rate = RECHARGE_FEES.tarjeta;
+            if (method === 'stripe') { rate = RECHARGE_FEES.stripe; fixed = RECHARGE_FEES.stripe_fixed; }
             if (method === 'paypal') { rate = RECHARGE_FEES.paypal; fixed = RECHARGE_FEES.paypal_fixed; }
             const fee = Math.min(base, Math.round((base * rate / 100 + fixed) * 100) / 100);
             return { deposit: base, fee: fee, credits: Math.max(0, Math.round((base - fee) * 100) / 100) };
         }
 
         function updateQuote(method) {
-            const input = document.getElementById(({ paypal: 'paypal_amount', oxxo: 'oxxo_amount', mercadopago: 'mp_amount', tarjeta: 'card_amount' })[method]);
+            const input = document.getElementById(({ paypal: 'paypal_amount', oxxo: 'oxxo_amount', mercadopago: 'mp_amount', tarjeta: 'card_amount', stripe: 'stripe_amount' })[method]);
             if (!input) return;
             const q = calcQuote(method, input.value);
 
@@ -608,6 +649,11 @@
                 set('card_deposit', formatMoney(q.deposit));
                 set('card_fee', '-' + formatMoney(q.fee));
                 set('card_credits', formatMoney(q.credits));
+            }
+            if (method === 'stripe') {
+                set('stripe_deposit', formatMoney(q.deposit));
+                set('stripe_fee', '-' + formatMoney(q.fee));
+                set('stripe_credits', formatMoney(q.credits));
             }
         }
 
