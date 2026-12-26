@@ -95,14 +95,14 @@ window.initSenviosPostalLookup = function (prefix, endpoint) {
         renderColonies([]);
 
         try {
-            const res = await fetch(endpoint + '?cp=' + encodeURIComponent(cp) + '&country=' + encodeURIComponent(country), {
+            const res = await (window.senviosFetch || fetch)(endpoint + '?cp=' + encodeURIComponent(cp) + '&country=' + encodeURIComponent(country), {
                 headers: { Accept: 'application/json' }
             });
             const payload = await res.json().catch(function () { return {}; });
 
             if (currentId !== requestId) return;
 
-            if (!res.ok || !payload.success || !payload.data) {
+            if (!payload.success || !payload.data) {
                 setStatus('error', payload.message || 'Código postal no encontrado. Puedes escribir la colonia, ciudad y estado manualmente.');
                 return;
             }
@@ -121,7 +121,8 @@ window.initSenviosPostalLookup = function (prefix, endpoint) {
             setStatus('ok', '✓ ' + cp + ' · ' + [data.city, data.state, data.country].filter(Boolean).join(', '));
         } catch (err) {
             if (currentId !== requestId) return;
-            setStatus('error', 'No se pudo consultar el código postal. Puedes escribir los datos manualmente.');
+            const msg = (err && err.message) ? err.message : 'No se pudo consultar el código postal. Puedes escribir los datos manualmente.';
+            setStatus('error', msg + ' Puedes escribir los datos manualmente.');
         }
     }
 

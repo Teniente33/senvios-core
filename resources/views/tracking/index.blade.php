@@ -15,7 +15,7 @@
             @csrf
             <input type="text" id="trackingInput" name="tracking_number"
                    placeholder="Ej. SNV1A2B3C4D5"
-                   value="{{ request('q') }}" required autocomplete="off">
+                   value="{{ request('q') }}" required autocomplete="off" autocapitalize="characters">
             <button type="submit" id="trackBtn"><i class="fa-solid fa-magnifying-glass"></i> Rastrear</button>
             <button type="button" id="clearBtn" class="btn-clear"><i class="fa-solid fa-xmark"></i> Limpiar</button>
         </form>
@@ -124,10 +124,10 @@
             }
 
             async function search(number) {
-                loadingBox.hidden = false;
-                resultBox.innerHTML = '';
+                loadingBox.hidden = true;
+                if (window.SenviosUI) window.SenviosUI.skeleton(resultBox, 'tracking', 1); else resultBox.innerHTML = '';
                 try {
-                    const res = await fetch(form.action, {
+                    const res = await (window.senviosFetch || fetch)(form.action, {
                         method: 'POST',
                         headers: {
                             'X-CSRF-TOKEN': token,
@@ -137,12 +137,13 @@
                         body: JSON.stringify({ tracking_number: number }),
                     });
                     const data = await res.json();
-                    loadingBox.hidden = true;
 
-                    if (!res.ok || !data.success) {
+                    if (!data.success) {
+                        if (window.SenviosUI) window.SenviosUI.clearSkeleton(resultBox);
                         resultBox.innerHTML = `<div class="error-box">${escapeHtml(data.message || 'No se encontró el envío.')}</div>`;
                         return;
                     }
+                    if (window.SenviosUI) window.SenviosUI.clearSkeleton(resultBox);
 
                     const s = data.shipment;
                     const events = data.events || [];
@@ -212,7 +213,8 @@
                     resultBox.innerHTML = summaryHtml;
                 } catch (err) {
                     loadingBox.hidden = true;
-                    resultBox.innerHTML = '<div class="error-box">Error al consultar el rastreo.</div>';
+                    if (window.SenviosUI) window.SenviosUI.clearSkeleton(resultBox);
+                    resultBox.innerHTML = `<div class="error-box">${escapeHtml((err && err.message) ? err.message : 'Error al consultar el rastreo.')}</div>`;
                 }
             }
 

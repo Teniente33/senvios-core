@@ -665,6 +665,7 @@
 </script>
 
 @include('partials.password-ui')
+@include('partials.ui-feedback')
 
 </body>
 </html>

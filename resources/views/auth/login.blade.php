@@ -250,7 +250,7 @@
                         <i class="fa-solid fa-envelope me-1"></i> Correo electrónico
                     </label>
                     <input type="email" class="form-control" id="email" name="email"
-                           value="{{ old('email') }}" placeholder="tu@correo.com" required autofocus>
+                           value="{{ old('email') }}" placeholder="tu@correo.com" autocomplete="username" required autofocus>
                     <div class="invalid-feedback">Ingresa un correo válido.</div>
                 </div>
 
@@ -262,7 +262,7 @@
                     <div class="input-group">
                         <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
                         <input type="password" class="form-control" id="password" name="password"
-                               placeholder="••••••••" required minlength="6">
+                               placeholder="••••••••" autocomplete="current-password" required minlength="6">
                     </div>
                     <button class="toggle-pass" type="button" id="togglePassword" aria-label="Mostrar u ocultar contraseña">
                         <i class="fa-regular fa-eye"></i>

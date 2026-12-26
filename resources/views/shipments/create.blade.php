@@ -72,7 +72,7 @@
                 <div class="grid-2">
                     <div>
                         <label>País*</label>
-                        <select name="sender_country" id="sender_country">
+                        <select name="sender_country" id="sender_country" autocomplete="country">
                             @foreach (['MX' => '🇲🇽 México', 'US' => '🇺🇸 Estados Unidos', 'CA' => '🇨🇦 Canadá', 'CO' => '🇨🇴 Colombia'] as $code => $label)
                                 <option value="{{ $code }}" @selected(old('sender_country', 'MX') === $code)>{{ $label }}</option>
                             @endforeach
@@ -85,32 +85,32 @@
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
-                        <input type="text" name="sender_address" id="sender_address" value="{{ old('sender_address') }}" @if($errors->has('sender_address')) aria-invalid="true" aria-describedby="sender_address-error" @endif>
+                        <input type="text" name="sender_address" id="sender_address" value="{{ old('sender_address') }}" autocomplete="street-address" @if($errors->has('sender_address')) aria-invalid="true" aria-describedby="sender_address-error" @endif>
                     </div>
                     <div>
                         <label>Número interior</label>
-                        <input type="text" name="sender_interior" id="sender_interior" value="{{ old('sender_interior') }}" @if($errors->has('sender_interior')) aria-invalid="true" aria-describedby="sender_interior-error" @endif>
+                        <input type="text" name="sender_interior" id="sender_interior" value="{{ old('sender_interior') }}" autocomplete="address-line2" @if($errors->has('sender_interior')) aria-invalid="true" aria-describedby="sender_interior-error" @endif>
                     </div>
                     <div>
                         <label>Referencia*</label>
-                        <input type="text" name="sender_references" id="sender_references" value="{{ old('sender_references') }}" placeholder="Ej. entre calle 5 y 7" @if($errors->has('sender_references')) aria-invalid="true" aria-describedby="sender_references-error" @endif>
+                        <input type="text" name="sender_references" id="sender_references" value="{{ old('sender_references') }}" placeholder="Ej. entre calle 5 y 7" autocomplete="off" @if($errors->has('sender_references')) aria-invalid="true" aria-describedby="sender_references-error" @endif>
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony', request('sender_colony')) }}" @if($errors->has('sender_colony')) aria-invalid="true" aria-describedby="sender_colony-error" @endif>
+                        <input type="text" name="sender_colony" id="sender_colony" value="{{ old('sender_colony', request('sender_colony')) }}" autocomplete="address-level3" @if($errors->has('sender_colony')) aria-invalid="true" aria-describedby="sender_colony-error" @endif>
                         <div class="cp-colonies" id="sender_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
-                        <input type="text" name="sender_city" id="sender_city" value="{{ old('sender_city') }}" @if($errors->has('sender_city')) aria-invalid="true" aria-describedby="sender_city-error" @endif>
+                        <input type="text" name="sender_city" id="sender_city" value="{{ old('sender_city') }}" autocomplete="address-level2" @if($errors->has('sender_city')) aria-invalid="true" aria-describedby="sender_city-error" @endif>
                     </div>
                     <div>
                         <label>Estado*</label>
-                        <input type="text" name="sender_state" id="sender_state" value="{{ old('sender_state') }}" @if($errors->has('sender_state')) aria-invalid="true" aria-describedby="sender_state-error" @endif>
+                        <input type="text" name="sender_state" id="sender_state" value="{{ old('sender_state') }}" autocomplete="address-level1" @if($errors->has('sender_state')) aria-invalid="true" aria-describedby="sender_state-error" @endif>
                     </div>
                     <div>
                         <label>Información adicional</label>
-                        <input type="text" name="sender_additional_info" id="sender_additional_info" value="{{ old('sender_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('sender_additional_info')) aria-invalid="true" aria-describedby="sender_additional_info-error" @endif>
+                        <input type="text" name="sender_additional_info" id="sender_additional_info" value="{{ old('sender_additional_info') }}" placeholder="Ej. casa blanca y reja negra." autocomplete="off" @if($errors->has('sender_additional_info')) aria-invalid="true" aria-describedby="sender_additional_info-error" @endif>
                     </div>
                 </div>
                 </div>
@@ -120,26 +120,26 @@
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
-                        <input type="text" name="sender_name" id="sender_name" value="{{ old('sender_name') }}" required @if($errors->has('sender_name')) aria-invalid="true" aria-describedby="sender_name-error" @endif>
+                        <input type="text" name="sender_name" id="sender_name" value="{{ old('sender_name', auth()->user()?->name) }}" autocomplete="name" required @if($errors->has('sender_name')) aria-invalid="true" aria-describedby="sender_name-error" @endif>
                     </div>
                     <div>
                         <label>Teléfono*</label>
                         <div class="phone-field">
                             <span class="phone-prefix">🇲🇽 +52</span>
-                            <input type="text" name="sender_phone" id="sender_phone" value="{{ old('sender_phone') }}" placeholder="123-456-7890" @if($errors->has('sender_phone')) aria-invalid="true" aria-describedby="sender_phone-error" @endif>
+                            <input type="text" name="sender_phone" id="sender_phone" value="{{ old('sender_phone', auth()->user()?->phone) }}" placeholder="123-456-7890" inputmode="tel" autocomplete="tel-national" @if($errors->has('sender_phone')) aria-invalid="true" aria-describedby="sender_phone-error" @endif>
                         </div>
                     </div>
                     <div>
                         <label>Correo electrónico*</label>
-                        <input type="email" name="sender_email" id="sender_email" value="{{ old('sender_email') }}" @if($errors->has('sender_email')) aria-invalid="true" aria-describedby="sender_email-error" @endif>
+                        <input type="email" name="sender_email" id="sender_email" value="{{ old('sender_email', auth()->user()?->email) }}" autocomplete="email" @if($errors->has('sender_email')) aria-invalid="true" aria-describedby="sender_email-error" @endif>
                     </div>
                     <div>
                         <label>Empresa</label>
-                        <input type="text" name="sender_company" id="sender_company" value="{{ old('sender_company') }}" @if($errors->has('sender_company')) aria-invalid="true" aria-describedby="sender_company-error" @endif>
+                        <input type="text" name="sender_company" id="sender_company" value="{{ old('sender_company', auth()->user()?->company) }}" autocomplete="organization" @if($errors->has('sender_company')) aria-invalid="true" aria-describedby="sender_company-error" @endif>
                     </div>
                     <div>
                         <label>RFC</label>
-                        <input type="text" name="sender_rfc" id="sender_rfc" value="{{ old('sender_rfc') }}" maxlength="20" placeholder="RFC registrado ante el SAT" style="text-transform:uppercase" @if($errors->has('sender_rfc')) aria-invalid="true" aria-describedby="sender_rfc-error" @endif>
+                        <input type="text" name="sender_rfc" id="sender_rfc" value="{{ old('sender_rfc') }}" maxlength="20" placeholder="RFC registrado ante el SAT" style="text-transform:uppercase" autocomplete="off" @if($errors->has('sender_rfc')) aria-invalid="true" aria-describedby="sender_rfc-error" @endif>
                     </div>
                 </div>
                 </div>
@@ -180,7 +180,7 @@
                 <div class="grid-2">
                     <div>
                         <label>País*</label>
-                        <select name="receiver_country" id="receiver_country">
+                        <select name="receiver_country" id="receiver_country" autocomplete="country">
                             @foreach (['MX' => '🇲🇽 México', 'US' => '🇺🇸 Estados Unidos', 'CA' => '🇨🇦 Canadá', 'CO' => '🇨🇴 Colombia'] as $code => $label)
                                 <option value="{{ $code }}" @selected(old('receiver_country', 'MX') === $code)>{{ $label }}</option>
                             @endforeach
@@ -193,32 +193,32 @@
                     </div>
                     <div class="full">
                         <label>Calle y número*</label>
-                        <input type="text" name="receiver_address" id="receiver_address" value="{{ old('receiver_address') }}" @if($errors->has('receiver_address')) aria-invalid="true" aria-describedby="receiver_address-error" @endif>
+                        <input type="text" name="receiver_address" id="receiver_address" value="{{ old('receiver_address') }}" autocomplete="street-address" @if($errors->has('receiver_address')) aria-invalid="true" aria-describedby="receiver_address-error" @endif>
                     </div>
                     <div>
                         <label>Número interior</label>
-                        <input type="text" name="receiver_interior" id="receiver_interior" value="{{ old('receiver_interior') }}" @if($errors->has('receiver_interior')) aria-invalid="true" aria-describedby="receiver_interior-error" @endif>
+                        <input type="text" name="receiver_interior" id="receiver_interior" value="{{ old('receiver_interior') }}" autocomplete="address-line2" @if($errors->has('receiver_interior')) aria-invalid="true" aria-describedby="receiver_interior-error" @endif>
                     </div>
                     <div>
                         <label>Referencia</label>
-                        <input type="text" name="receiver_references" id="receiver_references" value="{{ old('receiver_references') }}" @if($errors->has('receiver_references')) aria-invalid="true" aria-describedby="receiver_references-error" @endif>
+                        <input type="text" name="receiver_references" id="receiver_references" value="{{ old('receiver_references') }}" autocomplete="off" @if($errors->has('receiver_references')) aria-invalid="true" aria-describedby="receiver_references-error" @endif>
                     </div>
                     <div>
                         <label>Colonia*</label>
-                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony', request('receiver_colony')) }}" @if($errors->has('receiver_colony')) aria-invalid="true" aria-describedby="receiver_colony-error" @endif>
+                        <input type="text" name="receiver_colony" id="receiver_colony" value="{{ old('receiver_colony', request('receiver_colony')) }}" autocomplete="address-level3" @if($errors->has('receiver_colony')) aria-invalid="true" aria-describedby="receiver_colony-error" @endif>
                         <div class="cp-colonies" id="receiver_cp_colonies"></div>
                     </div>
                     <div>
                         <label>Ciudad*</label>
-                        <input type="text" name="receiver_city" id="receiver_city" value="{{ old('receiver_city') }}" @if($errors->has('receiver_city')) aria-invalid="true" aria-describedby="receiver_city-error" @endif>
+                        <input type="text" name="receiver_city" id="receiver_city" value="{{ old('receiver_city') }}" autocomplete="address-level2" @if($errors->has('receiver_city')) aria-invalid="true" aria-describedby="receiver_city-error" @endif>
                     </div>
                     <div>
                         <label>Estado*</label>
-                        <input type="text" name="receiver_state" id="receiver_state" value="{{ old('receiver_state') }}" @if($errors->has('receiver_state')) aria-invalid="true" aria-describedby="receiver_state-error" @endif>
+                        <input type="text" name="receiver_state" id="receiver_state" value="{{ old('receiver_state') }}" autocomplete="address-level1" @if($errors->has('receiver_state')) aria-invalid="true" aria-describedby="receiver_state-error" @endif>
                     </div>
                     <div>
                         <label>Información adicional</label>
-                        <input type="text" name="receiver_additional_info" id="receiver_additional_info" value="{{ old('receiver_additional_info') }}" placeholder="Ej. casa blanca y reja negra." @if($errors->has('receiver_additional_info')) aria-invalid="true" aria-describedby="receiver_additional_info-error" @endif>
+                        <input type="text" name="receiver_additional_info" id="receiver_additional_info" value="{{ old('receiver_additional_info') }}" placeholder="Ej. casa blanca y reja negra." autocomplete="off" @if($errors->has('receiver_additional_info')) aria-invalid="true" aria-describedby="receiver_additional_info-error" @endif>
                     </div>
                 </div>
                 </div>
@@ -228,26 +228,26 @@
                 <div class="grid-2">
                     <div class="full">
                         <label>Nombre completo*</label>
-                        <input type="text" name="receiver_name" id="receiver_name" value="{{ old('receiver_name') }}" required @if($errors->has('receiver_name')) aria-invalid="true" aria-describedby="receiver_name-error" @endif>
+                        <input type="text" name="receiver_name" id="receiver_name" value="{{ old('receiver_name') }}" autocomplete="name" required @if($errors->has('receiver_name')) aria-invalid="true" aria-describedby="receiver_name-error" @endif>
                     </div>
                     <div>
                         <label>Teléfono</label>
                         <div class="phone-field">
                             <span class="phone-prefix">🇲🇽 +52</span>
-                            <input type="text" name="receiver_phone" id="receiver_phone" value="{{ old('receiver_phone') }}" placeholder="123-456-7890" @if($errors->has('receiver_phone')) aria-invalid="true" aria-describedby="receiver_phone-error" @endif>
+                            <input type="text" name="receiver_phone" id="receiver_phone" value="{{ old('receiver_phone') }}" placeholder="123-456-7890" inputmode="tel" autocomplete="tel-national" @if($errors->has('receiver_phone')) aria-invalid="true" aria-describedby="receiver_phone-error" @endif>
                         </div>
                     </div>
                     <div>
                         <label>Correo electrónico</label>
-                        <input type="email" name="receiver_email" id="receiver_email" value="{{ old('receiver_email') }}" @if($errors->has('receiver_email')) aria-invalid="true" aria-describedby="receiver_email-error" @endif>
+                        <input type="email" name="receiver_email" id="receiver_email" value="{{ old('receiver_email') }}" autocomplete="email" @if($errors->has('receiver_email')) aria-invalid="true" aria-describedby="receiver_email-error" @endif>
                     </div>
                     <div>
                         <label>Empresa</label>
-                        <input type="text" name="receiver_company" id="receiver_company" value="{{ old('receiver_company') }}" @if($errors->has('receiver_company')) aria-invalid="true" aria-describedby="receiver_company-error" @endif>
+                        <input type="text" name="receiver_company" id="receiver_company" value="{{ old('receiver_company') }}" autocomplete="organization" @if($errors->has('receiver_company')) aria-invalid="true" aria-describedby="receiver_company-error" @endif>
                     </div>
                     <div>
                         <label>RFC</label>
-                        <input type="text" name="receiver_rfc" id="receiver_rfc" value="{{ old('receiver_rfc') }}" maxlength="20" placeholder="RFC del destinatario (opcional)" style="text-transform:uppercase" @if($errors->has('receiver_rfc')) aria-invalid="true" aria-describedby="receiver_rfc-error" @endif>
+                        <input type="text" name="receiver_rfc" id="receiver_rfc" value="{{ old('receiver_rfc') }}" maxlength="20" placeholder="RFC del destinatario (opcional)" style="text-transform:uppercase" autocomplete="off" @if($errors->has('receiver_rfc')) aria-invalid="true" aria-describedby="receiver_rfc-error" @endif>
                     </div>
                 </div>
                 </div>
@@ -1105,6 +1105,8 @@ async function requoteShipment(btn) {
     if (btn) btn.disabled = true;
     requoteInFlight = true;
     requoteMessage('Cotizando con las paqueterías…', false);
+    const requoteContent = document.getElementById('quoteOptionsContent');
+    if (requoteContent && window.SenviosUI) window.SenviosUI.skeleton(requoteContent, 'options', 3);
 
     const val = function (id) {
         const el = document.getElementById(id);
@@ -1132,7 +1134,7 @@ async function requoteShipment(btn) {
     }
 
     try {
-        const res = await fetch(REQUOTE_ENDPOINT, {
+        const res = await (window.senviosFetch || fetch)(REQUOTE_ENDPOINT, {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': REQUOTE_CSRF,
@@ -1191,7 +1193,7 @@ async function requoteShipment(btn) {
             });
         }
     } catch (err) {
-        requoteMessage('No se pudo volver a cotizar. Revisa los datos e intenta de nuevo.', true);
+        requoteMessage((err && err.message) ? err.message : 'No se pudo volver a cotizar. Revisa los datos e intenta de nuevo.', true);
     } finally {
         requoteInFlight = false;
         if (btn) btn.disabled = false;
@@ -1791,6 +1793,7 @@ function saveShipmentDraft() {
         }
     });
     try { sessionStorage.setItem(SHIPMENT_DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
+    if (window.SenviosUI) window.SenviosUI.saveState(SHIPMENT_DRAFT_KEY, data);
 }
 
 function restoreShipmentDraft() {
@@ -1798,6 +1801,7 @@ function restoreShipmentDraft() {
     if (!form || !RESTORE_SHIPMENT_DRAFT) return;
     let data = null;
     try { data = JSON.parse(sessionStorage.getItem(SHIPMENT_DRAFT_KEY) || 'null'); } catch (e) {}
+    if (!data && window.SenviosUI) data = window.SenviosUI.loadState(SHIPMENT_DRAFT_KEY);
     if (!data) return;
     form.querySelectorAll('input[name], select[name], textarea[name]').forEach(function (el) {
         if (el.type === 'checkbox') {
@@ -1842,7 +1846,9 @@ function restoreShipmentDraft() {
     form.addEventListener('change', saveShipmentDraft);
     form.addEventListener('submit', function () {
         try { sessionStorage.removeItem(SHIPMENT_DRAFT_KEY); } catch (e) {}
+        if (window.SenviosUI) window.SenviosUI.clearState(SHIPMENT_DRAFT_KEY);
     });
+    window.addEventListener('pagehide', saveShipmentDraft);
 })();
 
 document.addEventListener('DOMContentLoaded', function () {

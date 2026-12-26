@@ -886,7 +886,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
             &nbsp;Origen
           </label>
           <div class="inline-fields">
-            <select id="origin_country" name="origin_country">
+            <select id="origin_country" name="origin_country" autocomplete="country">
               <option value="MX" selected>🇲🇽 MX</option>
               <option value="US">🇺🇸 US</option>
               <option value="CA">🇨🇦 CA</option>
@@ -897,7 +897,8 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
                    value="{{ $defaultOriginZip ?? '62000' }}"
                    placeholder="Código postal"
                    maxlength="10"
-                   autocomplete="off">
+                   inputmode="numeric"
+                   autocomplete="postal-code">
           </div>
           <div class="cp-status idle" id="origin_status">
             <div class="cp-spin"></div>
@@ -913,7 +914,7 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
             &nbsp;Destino
           </label>
           <div class="inline-fields">
-            <select id="destination_country" name="destination_country">
+            <select id="destination_country" name="destination_country" autocomplete="country">
               <option value="MX" selected>🇲🇽 MX</option>
               <option value="US">🇺🇸 US</option>
               <option value="CA">🇨🇦 CA</option>
@@ -924,7 +925,8 @@ canvas#fxChart { width: 100% !important; max-height: 90px; }
                    value="{{ $defaultDestinationZip ?? '77001' }}"
                    placeholder="Código postal"
                    maxlength="10"
-                   autocomplete="off">
+                   inputmode="numeric"
+                   autocomplete="postal-code">
           </div>
           <div class="cp-status idle" id="destination_status">
             <div class="cp-spin"></div>
@@ -1510,11 +1512,13 @@ function saveQuoteState() {
     });
   });
   try { sessionStorage.setItem(QUOTE_STATE_KEY, JSON.stringify(data)); } catch (e) {}
+  if (window.SenviosUI) window.SenviosUI.saveState(QUOTE_STATE_KEY, data);
 }
 
 function restoreQuoteState() {
   let data = null;
   try { data = JSON.parse(sessionStorage.getItem(QUOTE_STATE_KEY) || 'null'); } catch (e) {}
+  if (!data && window.SenviosUI) data = window.SenviosUI.loadState(QUOTE_STATE_KEY);
   if (!data || !data.fields) return;
   const form = document.getElementById('quoteForm');
   if (!form) return;
@@ -1645,13 +1649,16 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
 
   const btn = document.getElementById('btnCotizar');
   btn.disabled = true;
-  setLoading('Consultando carriers…');
-
   updateTotalWeight();
+
+  const resultsEl = document.getElementById('results');
+  const errorsBox = document.getElementById('quoteErrors');
+  if (errorsBox) { errorsBox.style.display = 'none'; errorsBox.innerHTML = ''; }
+  if (resultsEl && window.SenviosUI) window.SenviosUI.skeleton(resultsEl, 'quote', 4);
 
   try {
     const formData = new FormData(this);
-    const res = await fetch(SENVIOS.quotesEndpoint, {
+    const res = await (window.senviosFetch || fetch)(SENVIOS.quotesEndpoint, {
       method: 'POST',
       headers: {
         'X-CSRF-TOKEN': SENVIOS.csrfToken,
@@ -1659,12 +1666,6 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
       },
       body: formData,
     });
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const firstError = errData.errors ? Object.values(errData.errors)[0][0] : null;
-      throw new Error(firstError || `HTTP ${res.status}`);
-    }
 
     const data = await res.json();
     const carrierErrors = Array.isArray(data.errors) ? data.errors : [];
@@ -1692,7 +1693,13 @@ document.getElementById('quoteForm').addEventListener('submit', async function(e
     document.getElementById('resultToolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   } catch (err) {
-    showToast('Error al cotizar: ' + err.message, true);
+    const msg = (err && err.message) ? err.message : 'No se pudo completar la cotización.';
+    showToast('Error al cotizar: ' + msg, true);
+    if (resultsEl && window.SenviosUI) window.SenviosUI.clearSkeleton(resultsEl);
+    if (resultsEl) {
+      resultsEl.className = 'results-list';
+      resultsEl.innerHTML = '<div class="quote-errors" role="alert"><strong><i class="fa-solid fa-triangle-exclamation"></i> No se pudo cotizar</strong><ul><li>' + escapeHtml(msg) + '</li></ul></div>';
+    }
     console.error('[Senvios]', err);
   } finally {
     hideLoading();
@@ -2068,6 +2075,7 @@ FX.load();
     quoteForm.addEventListener('input', saveQuoteState);
     quoteForm.addEventListener('change', saveQuoteState);
   }
+  window.addEventListener('pagehide', saveQuoteState);
   var p = new URLSearchParams(window.location.search);
   var oz = p.get('origin_zip'), dz = p.get('destination_zip'), w = p.get('weight');
   if (oz) { var e = document.getElementById('origin_zip'); if (e) e.value = oz; }

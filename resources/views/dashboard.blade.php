@@ -782,19 +782,22 @@
                     refresh.classList.add('is-loading');
                 }
                 box.hidden = false;
-                if (!viaRefresh) {
-                    box.classList.remove('error');
+                box.classList.remove('error');
+                if (window.SenviosUI) {
+                    window.SenviosUI.skeleton(box, 'cards', 1);
+                } else if (!viaRefresh) {
                     box.innerHTML = '<span style="color:#64748b;font-size:14px;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando rastreo…</span>';
                 }
                 try {
-                    var res = await fetch(form.action, {
+                    var res = await (window.senviosFetch || fetch)(form.action, {
                         method: 'POST',
                         headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'Content-Type': 'application/json' },
                         body: JSON.stringify({ tracking_number: number })
                     });
                     var data = await res.json();
                     if (refresh) refresh.classList.remove('is-loading');
-                    if (!res.ok || !data.success) {
+                    if (window.SenviosUI) window.SenviosUI.clearSkeleton(box);
+                    if (!data.success) {
                         box.classList.add('error');
                         box.innerHTML = esc(data.message || 'No se encontró el envío.');
                         return;
@@ -822,8 +825,9 @@
                     nowLabel();
                 } catch (e) {
                     if (refresh) refresh.classList.remove('is-loading');
+                    if (window.SenviosUI) window.SenviosUI.clearSkeleton(box);
                     box.classList.add('error');
-                    box.innerHTML = 'Error al consultar el rastreo.';
+                    box.innerHTML = esc((e && e.message) ? e.message : 'Error al consultar el rastreo.');
                 }
             }
 
