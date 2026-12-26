@@ -469,6 +469,80 @@ class SkydropxCarrierTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_create_shipment_waits_for_label_and_label_route_redirects(): void
+    {
+        config()->set('services.skydropx.shipment_poll_attempts', 3);
+        $account = $this->skydropxAccount();
+
+        Http::fake([
+            'sb-pro.skydropx.com/api/v1/oauth/token' => Http::response([
+                'access_token' => 'tok-sandbox',
+                'expires_in' => 7200,
+            ], 200),
+            'sb-pro.skydropx.com/api/v1/shipments' => Http::response([
+                'data' => [
+                    'id' => 'ship-label',
+                    'attributes' => [
+                        'tracking_number' => 'TRKLABEL1',
+                        'master_tracking_number' => 'TRKLABEL1',
+                        'tracking_status' => 'in_creation',
+                    ],
+                ],
+            ], 201),
+            'sb-pro.skydropx.com/api/v1/shipments/ship-label' => Http::sequence()
+                ->push(['data' => ['id' => 'ship-label', 'attributes' => [
+                    'tracking_number' => 'TRKLABEL1',
+                    'tracking_status' => 'in_creation',
+                ]]], 200)
+                ->push(['data' => ['id' => 'ship-label', 'attributes' => [
+                    'tracking_number' => 'TRKLABEL1',
+                    'label_url' => 'https://labels.example/TRKLABEL1.pdf',
+                    'tracking_status' => 'created',
+                ]]], 200)
+                ->push(['data' => ['id' => 'ship-label', 'attributes' => [
+                    'tracking_number' => 'TRKLABEL1',
+                    'label_url' => 'https://labels.example/TRKLABEL1.pdf',
+                    'tracking_status' => 'created',
+                ]]], 200),
+        ]);
+
+        $result = (new SkydropxService($account))->createShipment([
+            'rate_id' => 'rate-label',
+            'sender_name' => 'Remitente',
+            'sender_postal_code' => '62000',
+            'receiver_name' => 'Destinatario',
+            'receiver_postal_code' => '64000',
+        ]);
+
+        $this->assertSame('https://labels.example/TRKLABEL1.pdf', $result['label_url']);
+
+        $user = User::factory()->create();
+        $shipment = Shipment::create([
+            'user_id' => $user->id,
+            'tracking_number' => 'TRKLABEL1',
+            'status' => 'pending',
+            'service_name' => 'FedEx - FedEx Express Saver (By Skydropx)',
+            'provider_shipment_id' => 'ship-label',
+            'label_url' => 'https://labels.example/TRKLABEL1.pdf',
+            'sender_name' => 'Remitente',
+            'receiver_name' => 'Destinatario',
+            'weight' => 1,
+        ]);
+
+        $this->actingAs($user)->get('/shipments/'.$shipment->id)
+            ->assertOk()
+            ->assertSee('Etiqueta de envío (PDF)');
+
+        $this->actingAs($user)->get('/shipments/'.$shipment->id.'/label')
+            ->assertRedirect('https://labels.example/TRKLABEL1.pdf');
+
+        $shipment->update(['label_url' => null]);
+
+        $this->actingAs($user)->get('/shipments/'.$shipment->id.'/label')
+            ->assertRedirect('https://labels.example/TRKLABEL1.pdf');
+        $this->assertSame('https://labels.example/TRKLABEL1.pdf', $shipment->fresh()->label_url);
+    }
+
     public function test_service_creates_shipment_in_sandbox_and_tracks_it(): void
     {
         $account = $this->skydropxAccount();

@@ -106,6 +106,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('shipments.guia');
     Route::get('/shipments/{shipment}/etiqueta', [ShipmentDocumentController::class, 'etiqueta'])
         ->name('shipments.etiqueta');
+    Route::get('/shipments/{shipment}/label', [ShipmentDocumentController::class, 'label'])
+        ->name('shipments.label');
 
 });
 

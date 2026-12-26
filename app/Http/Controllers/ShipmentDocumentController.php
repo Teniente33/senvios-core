@@ -81,6 +81,51 @@ class ShipmentDocumentController extends Controller
     }
 
     /**
+     * Etiqueta de paqueterías externas (SkydropX). Redirige al PDF de la
+     * etiqueta y, si todavía no se guardó, la consulta en ese momento.
+     */
+    public function label(Request $request, Shipment $shipment)
+    {
+        $user = $request->user();
+        abort_unless($shipment->user_id === $user->id || $user->hasRole('super_admin'), 403);
+
+        if (filled($shipment->label_url)) {
+            return redirect()->away($shipment->label_url);
+        }
+
+        abort_unless($this->isSkydropxShipment($shipment) && filled($shipment->provider_shipment_id), 404);
+
+        $account = CarrierAccount::where('carrier', 'skydropx')->where('is_active', true)->first();
+        abort_unless($account !== null, 404);
+
+        try {
+            $url = (new \App\Services\Carriers\SkydropxService($account))
+                ->fetchLabelUrl((string) $shipment->provider_shipment_id);
+        } catch (\Throwable $e) {
+            logger()->warning('SkydropX: no se pudo obtener la etiqueta del envío '.$shipment->id.': '.$e->getMessage());
+            $url = null;
+        }
+
+        if (blank($url)) {
+            return back()->withErrors([
+                'etiqueta' => 'La etiqueta aún no está disponible en la paquetería. Intenta de nuevo en unos minutos.',
+            ]);
+        }
+
+        $shipment->forceFill(['label_url' => $url])->save();
+
+        return redirect()->away($url);
+    }
+
+    /**
+     * Indica si el envío se creó a través de SkydropX.
+     */
+    private function isSkydropxShipment(Shipment $shipment): bool
+    {
+        return str_contains(mb_strtolower((string) $shipment->service_name), 'skydropx');
+    }
+
+    /**
      * Datos comunes de marca y códigos para la guía y la etiqueta.
      */
     private function documentData(Request $request, Shipment $shipment): array

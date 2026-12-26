@@ -178,6 +178,9 @@
 
                 <div class="card">
                     <h3>Documentos</h3>
+                    @if ($errors->has('etiqueta'))
+                        <div class="warn-box" style="margin:0 0 10px;">{{ $errors->first('etiqueta') }}</div>
+                    @endif
                     <div style="display:flex; flex-direction:column; gap:8px;">
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.commercial-invoice', $shipment) }}" data-doc-title="Factura comercial">
                             <i class="fa-solid fa-file-invoice"></i> Factura comercial (PDF)
@@ -195,6 +198,10 @@
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.etiqueta', $shipment) }}" data-doc-title="Etiqueta de envío">
                             <i class="fa-solid fa-tag"></i> Etiqueta de envío (PDF)
                         </button>
+                        @elseif (filled($shipment->label_url) || (filled($shipment->provider_shipment_id) && str_contains(mb_strtolower((string) $shipment->service_name), 'skydropx')))
+                        <a href="{{ route('shipments.label', $shipment) }}" target="_blank" rel="noopener" class="btn-secondary doc-preview-btn">
+                            <i class="fa-solid fa-tag"></i> Etiqueta de envío (PDF)
+                        </a>
                         @endif
                         <button type="button" class="btn-secondary doc-preview-btn" data-doc-url="{{ route('shipments.carta-porte', $shipment) }}" data-doc-title="Carta porte">
                             <i class="fa-solid fa-truck"></i> Carta porte (PDF)

@@ -435,8 +435,9 @@ class SkydropxService
                 $attributes = [];
             }
 
-            // Con tracking o etiqueta disponible ya se puede guardar el envío.
-            if (! empty($attributes['label_url']) || ! empty($attributes['tracking_number']) || ! empty($attributes['master_tracking_number'])) {
+            // Espera a que SkydropX genere la etiqueta; el tracking puede
+            // llegar antes que la label_url.
+            if (! empty($attributes['label_url'])) {
                 return ['attributes' => $attributes];
             }
 
@@ -446,6 +447,28 @@ class SkydropxService
         }
 
         return ['attributes' => $attributes];
+    }
+
+    /**
+     * Obtiene la etiqueta de un envío ya creado en SkydropX.
+     */
+    public function fetchLabelUrl(string $shipmentId): ?string
+    {
+        $response = $this->client()->get($this->baseUrl().'/shipments/'.rawurlencode($shipmentId));
+
+        if (! $response->successful()) {
+            throw new RuntimeException('SkydropX: no se pudo consultar el envío (HTTP '.$response->status().'): '.$this->errorMessage($response->json(), $response->body()));
+        }
+
+        $data = (array) $response->json();
+        $attributes = $data['data']['attributes'] ?? $data['attributes'] ?? $data['shipment'] ?? $data;
+        if (! is_array($attributes)) {
+            return null;
+        }
+
+        $url = trim((string) ($attributes['label_url'] ?? ''));
+
+        return $url !== '' ? $url : null;
     }
 
     /**
