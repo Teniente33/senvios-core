@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <title>Guía de envío {{ $brand }}</title>
     <style>
-        @page { margin: 12px 14px; }
+        @page { margin: 0; }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 1px 3px; font-family: DejaVu Sans, sans-serif; font-size: 7.5px; color: #0f172a; }
+        body { margin: 0; padding: 3px 5px; font-family: DejaVu Sans, sans-serif; font-size: 7.5px; color: #0f172a; }
         table { border-collapse: collapse; width: 100%; }
         td, th { vertical-align: top; }
         .layout td { border: none; padding: 0; }
@@ -32,7 +32,7 @@
         .barcode-box { border: 0.9px solid #1d4ed8; padding: 3px; text-align: center; }
         .legal { font-size: 5.8px; line-height: 7.6px; text-align: justify; }
         .sign { border-top: 0.8px solid #1e293b; text-align: center; padding-top: 2px; font-size: 6px; margin: 0 10px; }
-        .contrato-page { font-size: 5.3px; line-height: 6.35px; }
+        .contrato-page { font-size: 5.3px; line-height: 6.35px; padding: 12px 14px; }
         .contrato-page td, .contrato-page .c-def, .contrato-page .c-decl, .contrato-page .c-clause { text-align: justify; }
         .c-title { font-size: 8.5px; font-weight: bold; color: #1e3a8a; text-align: center; padding-bottom: 2px; border-bottom: 0.75px solid #60a5fa; }
         .c-head { font-weight: bold; color: #1e3a8a; font-size: 6px; margin-top: 2px; }
