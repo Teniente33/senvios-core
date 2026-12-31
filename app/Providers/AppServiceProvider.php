@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Services\Payments\Contracts\PaymentGateway;
 use App\Services\Payments\StpGateway;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +28,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Límite de la API de consumo: 60 peticiones por minuto por API key.
+        RateLimiter::for('api-key', function (Request $request) {
+            $token = trim((string) ($request->bearerToken() ?: $request->header('X-API-Key', '')));
+
+            return Limit::perMinute(60)->by($token !== '' ? hash('sha256', $token) : $request->ip());
+        });
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\MigratioApiController;
 use App\Http\Controllers\ShipmentDocumentController;
 use App\Services\Observability\LogmothTracer;
 use Illuminate\Support\Facades\Route;
@@ -16,9 +17,24 @@ use Illuminate\Support\Facades\Cache;
 
 Route::prefix('v1')->group(function () {
 
-    Route::middleware('api.token')->group(function () {
+    Route::middleware(['api.token', 'throttle:api-key'])->group(function () {
+        Route::get('/me', [MigratioApiController::class, 'me']);
+        Route::get('/postal-codes/{cp}', [MigratioApiController::class, 'postalCode']);
+
+        Route::post('/quotes', [MigratioApiController::class, 'storeQuote']);
+        Route::get('/quotes/{quote_number}', [MigratioApiController::class, 'showQuote']);
+
+        Route::get('/shipments', [MigratioApiController::class, 'indexShipments']);
+        Route::post('/shipments', [MigratioApiController::class, 'storeShipment']);
+        Route::get('/shipments/{tracking}', [MigratioApiController::class, 'showShipment']);
+        Route::get('/shipments/{tracking}/label', [MigratioApiController::class, 'label']);
+        Route::get('/shipments/{tracking}/guia', [MigratioApiController::class, 'guia']);
         Route::get('/shipments/{tracking}/ticket-envio', [ShipmentDocumentController::class, 'apiTicketEnvio']);
         Route::get('/shipments/{tracking}/ticket-envio/pdf', [ShipmentDocumentController::class, 'apiTicketEnvioPdf']);
+
+        Route::get('/tracking/{tracking}', [MigratioApiController::class, 'tracking']);
+
+        Route::post('/pickups', [MigratioApiController::class, 'storePickup']);
     });
 
     // Descarga del PDF por URL firmada temporal (sin API key).
